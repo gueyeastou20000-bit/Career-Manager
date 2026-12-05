@@ -13,6 +13,6 @@ public sealed partial class PlaceholderPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        TitleText.Text = e.Parameter as string ?? "Page";
+        Empty.Title = e.Parameter as string ?? "Section";
     }
 }

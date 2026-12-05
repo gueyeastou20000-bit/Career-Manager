@@ -2,20 +2,15 @@
 <Page
     x:Class="Carreer_manager.Pages.PlaceholderPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Carreer_manager.Components">
 
     <Grid Padding="24">
-        <Border
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            Style="{StaticResource CmCardStyle}">
-            <StackPanel Spacing="8">
-                <TextBlock
-                    x:Name="TitleText"
-                    Style="{StaticResource CmSectionTitleStyle}"
-                    Text="Page" />
-                <TextBlock Style="{StaticResource CmMutedTextStyle}" Text="Cette section est en cours de développement." />
-            </StackPanel>
+        <Border Style="{StaticResource CmCardStyle}">
+            <controls:EmptyState
+                x:Name="Empty"
+                Glyph="&#xE946;"
+                Message="Cette section est en cours de développement." />
         </Border>
     </Grid>
 </Page>

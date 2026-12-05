@@ -39,6 +39,7 @@ public static class NavigationCatalog
 
         // Bas du menu
         new("settings",     "Paramètres",      "\uE713", typeof(PlaceholderPage), Everyone, IsFooter: true),
+        new("about",        "À propos",        "\uE946", typeof(InfoPage),        Everyone, IsFooter: true),
     };
 
     public static IEnumerable<NavItemDef> ItemsFor(NavRole role, bool footer) =>
