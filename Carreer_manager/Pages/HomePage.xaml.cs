@@ -1,15 +1,11 @@
 using Microsoft.UI.Xaml.Controls;
 
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
+namespace Carreer_manager.Pages;
 
-namespace Carreer_manager.Pages
+public sealed partial class HomePage : Page
 {
-    public sealed partial class HomePage : Page
+    public HomePage()
     {
-        public HomePage()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

@@ -32,4 +32,21 @@
     <x:Double x:Key="CmSpacingL">24</x:Double>
     <CornerRadius x:Key="CmRadius">10</CornerRadius>
     <Thickness x:Key="CmPagePadding">24</Thickness>
+        <!-- Couleurs complémentaires du tableau de bord -->
+    <Color x:Key="CmBlueColor">#2F6BFF</Color>
+    <Color x:Key="CmPurpleColor">#8B5CF6</Color>
+    <Color x:Key="CmGoldColor">#F5A524</Color>
+    <SolidColorBrush x:Key="CmBlueBrush" Color="{StaticResource CmBlueColor}"/>
+    <SolidColorBrush x:Key="CmPurpleBrush" Color="{StaticResource CmPurpleColor}"/>
+    <SolidColorBrush x:Key="CmGoldBrush" Color="{StaticResource CmGoldColor}"/>
+
+    <LinearGradientBrush x:Key="CmHeroBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#0F2A1C" Offset="0"/>
+        <GradientStop Color="#141817" Offset="0.6"/>
+        <GradientStop Color="#0B0D0C" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CmAiBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#3B2A8C" Offset="0"/>
+        <GradientStop Color="#1B1540" Offset="1"/>
+    </LinearGradientBrush>
 </ResourceDictionary>
