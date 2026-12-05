@@ -4,33 +4,33 @@ namespace Carreer_manager.Services.Navigation;
 
 public static class NavigationCatalog
 {
-    private static readonly UserRole[] StaffRoles =
-    [
+    private static readonly UserRole[] StaffRoles = new UserRole[]
+    {
         UserRole.Scout,
         UserRole.VideoAnalyst,
         UserRole.Manager,
         UserRole.DataModerator,
         UserRole.SystemAdmin
-    ];
+    };
 
-    private static readonly UserRole[] AdminRoles =
-    [
+    private static readonly UserRole[] AdminRoles = new UserRole[]
+    {
         UserRole.DataModerator,
         UserRole.SystemAdmin
-    ];
+    };
 
-    private static readonly UserRole[] AllRoles =
-    [
+    private static readonly UserRole[] AllRoles = new UserRole[]
+    {
         UserRole.Scout,
         UserRole.VideoAnalyst,
         UserRole.Manager,
         UserRole.Player,
         UserRole.DataModerator,
         UserRole.SystemAdmin
-    ];
+    };
 
-    public static IReadOnlyList<AppRoute> AllRoutes { get; } =
-    [
+    public static IReadOnlyList<AppRoute> AllRoutes { get; } = new AppRoute[]
+    {
         new("Home", "Accueil", "\uE80F", "General", AllRoles),
 
         // Espace Scouting & Analyse
@@ -40,8 +40,8 @@ public static class NavigationCatalog
         new("ScoutAssistant", "Assistant Scout IA", "\uE99A", "Scouting", StaffRoles),
 
         // Espace Joueur
-        new("MyProfile", "Mon Profil Joueur", "\uE77B", "PlayerPortal", [UserRole.Player]),
-        new("MyStats", "Mes Stats & Matchs", "\uE9D9", "PlayerPortal", [UserRole.Player]),
+        new("MyProfile", "Mon Profil Joueur", "\uE77B", "PlayerPortal", new UserRole[] { UserRole.Player }),
+        new("MyStats", "Mes Stats & Matchs", "\uE9D9", "PlayerPortal", new UserRole[] { UserRole.Player }),
 
         // Espace Gestion / Back-Office
         new("AuditTickets", "Contrôle Qualité (QA)", "\uE7BA", "Admin", AdminRoles),
@@ -50,8 +50,8 @@ public static class NavigationCatalog
 
         // Paramètres
         new("Settings", "Paramètres", "\uE713", "General", AllRoles)
-    ];
+    };
 
     public static IReadOnlyList<AppRoute> GetRoutesForRole(UserRole role)
-        => AllRoutes.Where(r => r.IsAccessibleTo(role)).ToList();
+        => AllRoutes.Where(r => r.IsAccessibleTo(role)).ToArray();
 }
