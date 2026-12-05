@@ -1,4 +1,5 @@
-﻿using Carreer_manager.Enums;
+﻿
+using Carreer_manager.Enums;
 using Carreer_manager.Pages;
 using Microsoft.UI.Xaml.Controls;
 
@@ -11,13 +12,24 @@ public sealed class NavigationService : INavigationService
     private NavigationView? _navigationView;
     private bool _isUpdatingMenu;
 
-    public NavigationService(IReadOnlyDictionary<string, Type>? routeMap = null)
+    public NavigationService(
+        IReadOnlyDictionary<string, Type>? routeMap = null)
     {
-        _routeMap = routeMap ?? new Dictionary<string, Type>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["Home"] = typeof(HomePage),
-            ["Settings"] = typeof(SettingsPage)
-        };
+        _routeMap = routeMap ??
+            new Dictionary<string, Type>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["Home"] = typeof(HomePage),
+                ["Settings"] = typeof(SettingsPage),
+                ["Players"] = typeof(PlaceholderPage),
+                ["PitchMap"] = typeof(PlaceholderPage),
+                ["Reports"] = typeof(PlaceholderPage),
+                ["ScoutAssistant"] = typeof(PlaceholderPage),
+                ["MyProfile"] = typeof(PlaceholderPage),
+                ["MyStats"] = typeof(PlaceholderPage),
+                ["AuditTickets"] = typeof(PlaceholderPage),
+                ["UsersRoles"] = typeof(PlaceholderPage),
+                ["AdminAssistant"] = typeof(PlaceholderPage)
+            };
     }
 
     public UserRole CurrentRole { get; set; } = UserRole.Scout;
@@ -26,6 +38,7 @@ public sealed class NavigationService : INavigationService
     {
         _frame = frame;
         _navigationView = navigationView;
+
         RefreshMenuForRole(CurrentRole);
         NavigateTo("Home");
     }
@@ -33,31 +46,44 @@ public sealed class NavigationService : INavigationService
     public void RefreshMenuForRole(UserRole role)
     {
         CurrentRole = role;
+
         if (_navigationView is null)
-        {
             return;
-        }
 
         _isUpdatingMenu = true;
+
         try
         {
             _navigationView.MenuItems.Clear();
 
+            string? currentSection = null;
+
             foreach (AppRoute route in NavigationCatalog.GetRoutesForRole(role))
             {
-                if (string.Equals(route.Key, "Settings", StringComparison.OrdinalIgnoreCase))
-                {
+                if (route.Key == "Settings")
                     continue;
+
+                if (currentSection != route.Section)
+                {
+                    currentSection = route.Section;
+
+                    _navigationView.MenuItems.Add(
+                        new NavigationViewItemHeader
+                        {
+                            Content = GetSectionTitle(currentSection)
+                        });
                 }
 
-                var item = new NavigationViewItem
-                {
-                    Content = route.Title,
-                    Tag = route.Key,
-                    Icon = new FontIcon { Glyph = route.Glyph }
-                };
-
-                _navigationView.MenuItems.Add(item);
+                _navigationView.MenuItems.Add(
+                    new NavigationViewItem
+                    {
+                        Content = route.Title,
+                        Tag = route.Key,
+                        Icon = new FontIcon
+                        {
+                            Glyph = route.Glyph
+                        }
+                    });
             }
         }
         finally
@@ -69,29 +95,26 @@ public sealed class NavigationService : INavigationService
     public bool NavigateTo(string routeKey)
     {
         if (_frame is null || _isUpdatingMenu)
-        {
             return false;
-        }
 
         AppRoute? route = NavigationCatalog.AllRoutes
-            .FirstOrDefault(r => string.Equals(r.Key, routeKey, StringComparison.OrdinalIgnoreCase));
+            .FirstOrDefault(r =>
+                string.Equals(
+                    r.Key,
+                    routeKey,
+                    StringComparison.OrdinalIgnoreCase));
 
         if (route is null || !route.IsAccessibleTo(CurrentRole))
-        {
             return false;
-        }
 
         if (!_routeMap.TryGetValue(route.Key, out Type? pageType))
-        {
             return false;
-        }
 
-        if (_frame.CurrentSourcePageType == pageType)
-        {
+        if (_frame.CurrentSourcePageType == pageType &&
+            pageType != typeof(PlaceholderPage))
             return true;
-        }
 
-        return _frame.Navigate(pageType);
+        return _frame.Navigate(pageType, route.Key);
     }
 
     public bool GoBack()
@@ -103,5 +126,17 @@ public sealed class NavigationService : INavigationService
         }
 
         return false;
+    }
+
+    private static string GetSectionTitle(string section)
+    {
+        return section switch
+        {
+            "General" => "GÉNÉRAL",
+            "Scouting" => "SCOUTING & ANALYSE",
+            "PlayerPortal" => "ESPACE JOUEUR",
+            "Admin" => "ADMINISTRATION",
+            _ => section.ToUpperInvariant()
+        };
     }
 }

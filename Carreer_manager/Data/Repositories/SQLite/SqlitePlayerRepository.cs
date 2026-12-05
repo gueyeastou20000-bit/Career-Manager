@@ -1,0 +1,263 @@
+﻿
+using System.Globalization;
+using Carreer_manager.Data.Repositories.Contracts;
+using Carreer_manager.Enums;
+using Carreer_manager.Models;
+using Microsoft.Data.Sqlite;
+
+namespace Carreer_manager.Data.Repositories.SQLite;
+
+/// <summary>
+/// Implémentation SQLite de l'accès aux profils des joueurs.
+/// </summary>
+public sealed class SqlitePlayerRepository : IPlayerRepository
+{
+    private readonly DatabaseConnectionFactory _connectionFactory;
+
+    public SqlitePlayerRepository(DatabaseConnectionFactory connectionFactory)
+    {
+        ArgumentNullException.ThrowIfNull(connectionFactory);
+        _connectionFactory = connectionFactory;
+    }
+
+    public Player? GetById(Guid id)
+    {
+        using var connection = _connectionFactory.CreateOpenConnection();
+        using var command = connection.CreateCommand();
+
+        command.CommandText = """
+            SELECT Id, ClubId, FullName, BirthDate, PrimaryPosition,
+                   StrongFoot, CurrentClub, PhotoPath, PhotoUpdatedAt, Status
+            FROM Players
+            WHERE Id = $id;
+            """;
+
+        command.Parameters.AddWithValue("$id", id.ToString("D"));
+
+        using var reader = command.ExecuteReader();
+
+        return reader.Read() ? ReadPlayer(reader) : null;
+    }
+
+    public IReadOnlyList<Player> GetAll()
+    {
+        var players = new List<Player>();
+
+        using var connection = _connectionFactory.CreateOpenConnection();
+        using var command = connection.CreateCommand();
+
+        command.CommandText = """
+            SELECT Id, ClubId, FullName, BirthDate, PrimaryPosition,
+                   StrongFoot, CurrentClub, PhotoPath, PhotoUpdatedAt, Status
+            FROM Players
+            ORDER BY FullName COLLATE NOCASE;
+            """;
+
+        using var reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            players.Add(ReadPlayer(reader));
+        }
+
+        return players;
+    }
+
+    public IReadOnlyList<Player> GetByClubId(Guid clubId)
+    {
+        var players = new List<Player>();
+
+        using var connection = _connectionFactory.CreateOpenConnection();
+        using var command = connection.CreateCommand();
+
+        command.CommandText = """
+            SELECT Id, ClubId, FullName, BirthDate, PrimaryPosition,
+                   StrongFoot, CurrentClub, PhotoPath, PhotoUpdatedAt, Status
+            FROM Players
+            WHERE ClubId = $clubId
+            ORDER BY FullName COLLATE NOCASE;
+            """;
+
+        command.Parameters.AddWithValue("$clubId", clubId.ToString("D"));
+
+        using var reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            players.Add(ReadPlayer(reader));
+        }
+
+        return players;
+    }
+
+    public void Add(Player player)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        ValidatePlayer(player);
+
+        using var connection = _connectionFactory.CreateOpenConnection();
+        using var command = connection.CreateCommand();
+
+        command.CommandText = """
+            INSERT INTO Players (
+                Id, ClubId, FullName, BirthDate, PrimaryPosition,
+                StrongFoot, CurrentClub, PhotoPath, PhotoUpdatedAt, Status
+            )
+            VALUES (
+                $id, $clubId, $fullName, $birthDate, $primaryPosition,
+                $strongFoot, $currentClub, $photoPath, $photoUpdatedAt, $status
+            );
+            """;
+
+        AddPlayerParameters(command, player);
+
+        command.ExecuteNonQuery();
+    }
+
+    public void Update(Player player)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        ValidatePlayer(player);
+
+        using var connection = _connectionFactory.CreateOpenConnection();
+        using var command = connection.CreateCommand();
+
+        command.CommandText = """
+            UPDATE Players
+            SET ClubId = $clubId,
+                FullName = $fullName,
+                BirthDate = $birthDate,
+                PrimaryPosition = $primaryPosition,
+                StrongFoot = $strongFoot,
+                CurrentClub = $currentClub,
+                PhotoPath = $photoPath,
+                PhotoUpdatedAt = $photoUpdatedAt,
+                Status = $status
+            WHERE Id = $id;
+            """;
+
+        AddPlayerParameters(command, player);
+
+        int affectedRows = command.ExecuteNonQuery();
+
+        if (affectedRows == 0)
+        {
+            throw new KeyNotFoundException(
+                $"Aucun joueur trouvé avec l'identifiant {player.Id}.");
+        }
+    }
+
+    public void UpdateStatus(Guid playerId, ValidationStatus status)
+    {
+        if (playerId == Guid.Empty)
+            throw new ArgumentException("L'identifiant du joueur est invalide.", nameof(playerId));
+
+        if (!Enum.IsDefined(typeof(ValidationStatus), status))
+            throw new ArgumentOutOfRangeException(nameof(status));
+
+        using var connection = _connectionFactory.CreateOpenConnection();
+        using var command = connection.CreateCommand();
+
+        command.CommandText = """
+            UPDATE Players
+            SET Status = $status
+            WHERE Id = $id;
+            """;
+
+        command.Parameters.AddWithValue("$id", playerId.ToString("D"));
+        command.Parameters.AddWithValue("$status", (int)status);
+
+        int affectedRows = command.ExecuteNonQuery();
+
+        if (affectedRows == 0)
+        {
+            throw new KeyNotFoundException(
+                $"Aucun joueur trouvé avec l'identifiant {playerId}.");
+        }
+    }
+
+    private static Player ReadPlayer(SqliteDataReader reader)
+    {
+        var status = (ValidationStatus)reader.GetInt32(9);
+
+        if (!Enum.IsDefined(typeof(ValidationStatus), status))
+        {
+            throw new InvalidOperationException(
+                $"Statut de validation inconnu dans la base : {(int)status}.");
+        }
+
+        return new Player
+        {
+            Id = Guid.Parse(reader.GetString(0)),
+            ClubId = reader.IsDBNull(1)
+                ? null
+                : Guid.Parse(reader.GetString(1)),
+            FullName = reader.GetString(2),
+            BirthDate = DateOnly.ParseExact(
+                reader.GetString(3),
+                "yyyy-MM-dd",
+                CultureInfo.InvariantCulture),
+            PrimaryPosition = reader.GetString(4),
+            StrongFoot = reader.GetString(5),
+            CurrentClub = reader.GetString(6),
+            PhotoPath = reader.IsDBNull(7) ? null : reader.GetString(7),
+            PhotoUpdatedAt = reader.IsDBNull(8)
+                ? null
+                : DateTimeOffset.Parse(
+                    reader.GetString(8),
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.RoundtripKind),
+            Status = status
+        };
+    }
+
+    private static void AddPlayerParameters(
+        SqliteCommand command,
+        Player player)
+    {
+        command.Parameters.AddWithValue("$id", player.Id.ToString("D"));
+
+        command.Parameters.AddWithValue(
+            "$clubId",
+            player.ClubId.HasValue
+                ? player.ClubId.Value.ToString("D")
+                : DBNull.Value);
+
+        command.Parameters.AddWithValue("$fullName", player.FullName);
+
+        command.Parameters.AddWithValue(
+            "$birthDate",
+            player.BirthDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+
+        command.Parameters.AddWithValue("$primaryPosition", player.PrimaryPosition);
+        command.Parameters.AddWithValue("$strongFoot", player.StrongFoot);
+        command.Parameters.AddWithValue("$currentClub", player.CurrentClub);
+
+        command.Parameters.AddWithValue(
+            "$photoPath",
+            player.PhotoPath is null ? DBNull.Value : player.PhotoPath);
+
+        command.Parameters.AddWithValue(
+            "$photoUpdatedAt",
+            player.PhotoUpdatedAt.HasValue
+                ? player.PhotoUpdatedAt.Value.ToString("O", CultureInfo.InvariantCulture)
+                : DBNull.Value);
+
+        command.Parameters.AddWithValue("$status", (int)player.Status);
+    }
+
+    private static void ValidatePlayer(Player player)
+    {
+        if (player.Id == Guid.Empty)
+            throw new ArgumentException("L'identifiant du joueur est invalide.");
+
+        if (string.IsNullOrWhiteSpace(player.FullName))
+            throw new ArgumentException("Le nom du joueur est obligatoire.");
+
+        if (string.IsNullOrWhiteSpace(player.PrimaryPosition))
+            throw new ArgumentException("La position du joueur est obligatoire.");
+
+        if (!Enum.IsDefined(typeof(ValidationStatus), player.Status))
+            throw new ArgumentOutOfRangeException(nameof(player.Status));
+    }
+}

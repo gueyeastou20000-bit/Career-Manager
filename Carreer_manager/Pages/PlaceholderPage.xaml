@@ -1,0 +1,75 @@
+<Page
+    x:Class="Carreer_manager.Pages.PlaceholderPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid
+        Background="{StaticResource CM.BackgroundBrush}"
+        Padding="36">
+
+        <StackPanel Spacing="22"
+                    VerticalAlignment="Top"
+                    MaxWidth="850">
+
+            <TextBlock
+                x:Name="SectionText"
+                Style="{StaticResource CM.MutedText}" />
+
+            <TextBlock
+                x:Name="TitleText"
+                Style="{StaticResource CM.PageTitle}"
+                TextWrapping="Wrap" />
+
+            <Border Style="{StaticResource CM.Card}"
+                    Margin="0,12,0,0">
+
+                <StackPanel Spacing="14">
+
+                    <TextBlock
+                        Text="Espace de travail"
+                        Style="{StaticResource CM.SectionTitle}" />
+
+                    <TextBlock
+                        x:Name="DescriptionText"
+                        Style="{StaticResource CM.BodyText}"
+                        TextWrapping="Wrap" />
+
+                    <Border
+                        Background="{StaticResource CM.SurfaceBrush}"
+                        CornerRadius="7"
+                        Padding="14">
+
+                        <StackPanel Spacing="6">
+
+                            <TextBlock
+                                Text="ÉTAT DU MODULE"
+                                Style="{StaticResource CM.MutedText}" />
+
+                            <StackPanel
+                                Orientation="Horizontal"
+                                Spacing="8">
+
+                                <Ellipse
+                                    Width="8"
+                                    Height="8"
+                                    Fill="{StaticResource CM.WarningBrush}" />
+
+                                <TextBlock
+                                    Text="Interface en attente d'implémentation"
+                                    Foreground="{StaticResource CM.WarningBrush}"
+                                    FontSize="13" />
+
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock
+                        Text="Cet espace accueillera progressivement les fonctionnalités de ce module."
+                        Style="{StaticResource CM.MutedText}"
+                        TextWrapping="Wrap" />
+
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Page>
