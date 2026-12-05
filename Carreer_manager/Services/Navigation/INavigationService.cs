@@ -1,4 +1,4 @@
-﻿using Carreer_manager.Enums;
+﻿using Carreer_manager.Domain.Enums;
 using Microsoft.UI.Xaml.Controls;
 
 namespace Carreer_manager.Services.Navigation;

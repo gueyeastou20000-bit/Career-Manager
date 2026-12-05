@@ -1,4 +1,4 @@
-﻿using Carreer_manager.Enums;
+﻿using Carreer_manager.Domain.Enums;
 
 namespace Carreer_manager.Services.AI;
 
