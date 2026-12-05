@@ -1,4 +1,6 @@
 ﻿using Carreer_manager.Data;
+using Carreer_manager.Data.Repositories.Contracts;
+using Carreer_manager.Data.Repositories.SQLite;
 using Microsoft.UI.Xaml;
 
 namespace Carreer_manager
@@ -12,9 +14,21 @@ namespace Carreer_manager
             InitializeComponent();
         }
 
+        // Initialisation centrale de la base de données.
         public static DatabaseInitializer Database { get; } = new();
 
-        protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
+        // Repositories partagés entre les différents modules.
+        public static IPlayerRepository Players { get; } =
+            new SqlitePlayerRepository(Database.ConnectionFactory);
+
+        public static IScoutingReportRepository ScoutingReports { get; } =
+            new SqliteScoutingReportRepository(Database.ConnectionFactory);
+
+        public static IDataAuditTicketRepository AuditTickets { get; } =
+            new SqliteDataAuditTicketRepository(Database.ConnectionFactory);
+
+        protected override void OnLaunched(
+            Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
             Database.Initialize();
 

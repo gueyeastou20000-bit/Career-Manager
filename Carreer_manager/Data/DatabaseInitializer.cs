@@ -43,6 +43,7 @@ public sealed class DatabaseInitializer
                 new InitialSchemaMigration()
             });
     }
+    internal DatabaseConnectionFactory ConnectionFactory => _connectionFactory;
 
     public string ConnectionString => new SqliteConnectionStringBuilder
     {
