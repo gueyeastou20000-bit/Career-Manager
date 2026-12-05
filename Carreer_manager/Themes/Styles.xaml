@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- PRIMARY BUTTON -->
+    <Style x:Key="CM.PrimaryButton" TargetType="Button">
+        <Setter Property="Background"
+                Value="{StaticResource CM.MoneyGreenBrush}" />
+        <Setter Property="Foreground"
+            Value="{StaticResource CM.BackgroundBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="18,10" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="MinHeight" Value="40" />
+    </Style>
+
+    <!-- SECONDARY BUTTON -->
+    <Style x:Key="CM.SecondaryButton" TargetType="Button">
+        <Setter Property="Background"
+                Value="{StaticResource CM.CardBrush}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource CM.TextPrimaryBrush}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource CM.BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="18,10" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="MinHeight" Value="40" />
+    </Style>
+
+    <!-- DANGER BUTTON -->
+    <Style x:Key="CM.DangerButton" TargetType="Button">
+        <Setter Property="Background"
+                Value="{StaticResource CM.DangerBrush}" />
+        <Setter Property="Foreground"
+            Value="{StaticResource CM.TextPrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="18,10" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CornerRadius" Value="7" />
+    </Style>
+
+    <!-- INPUT -->
+    <Style x:Key="CM.Input" TargetType="TextBox">
+        <Setter Property="Background"
+                Value="{StaticResource CM.SurfaceBrush}" />
+        <Setter Property="Foreground"
+                Value="{StaticResource CM.TextPrimaryBrush}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource CM.BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="12,9" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="MinHeight" Value="42" />
+    </Style>
+
+    <!-- CARD -->
+    <Style x:Key="CM.Card" TargetType="Border">
+        <Setter Property="Background"
+                Value="{StaticResource CM.CardBrush}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource CM.BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="18" />
+    </Style>
+
+    <!-- SECTION PANEL -->
+    <Style x:Key="CM.Panel" TargetType="Border">
+        <Setter Property="Background"
+                Value="{StaticResource CM.SurfaceBrush}" />
+        <Setter Property="BorderBrush"
+                Value="{StaticResource CM.BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+</ResourceDictionary>

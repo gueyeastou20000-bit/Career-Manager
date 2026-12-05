@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style x:Key="CM.PageTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground"
+                Value="{StaticResource CM.TextPrimaryBrush}" />
+    </Style>
+
+    <Style x:Key="CM.SectionTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground"
+                Value="{StaticResource CM.TextPrimaryBrush}" />
+    </Style>
+
+    <Style x:Key="CM.Subtitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground"
+                Value="{StaticResource CM.TextSecondaryBrush}" />
+    </Style>
+
+    <Style x:Key="CM.BodyText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground"
+                Value="{StaticResource CM.TextPrimaryBrush}" />
+    </Style>
+
+    <Style x:Key="CM.MutedText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground"
+                Value="{StaticResource CM.TextSecondaryBrush}" />
+    </Style>
+
+    <Style x:Key="CM.MetricValue" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground"
+            Value="{StaticResource CM.LightGreenBrush}" />
+    </Style>
+
+</ResourceDictionary>
