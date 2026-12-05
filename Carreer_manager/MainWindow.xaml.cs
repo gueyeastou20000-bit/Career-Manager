@@ -1,15 +1,16 @@
-using Carreer_manager.Pages;
+﻿using Carreer_manager.Enums;
+using Carreer_manager.Services.Navigation;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
 
 namespace Carreer_manager
 {
     public sealed partial class MainWindow : Window
     {
+        private readonly INavigationService _navigationService = new NavigationService();
+        private bool _isInitializingRoles;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -18,6 +19,14 @@ namespace Carreer_manager
             SetTitleBar(AppTitleBar);
             AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
             AppWindow.SetIcon("Assets/AppIcon.ico");
+
+            _isInitializingRoles = true;
+            RoleComboBox.ItemsSource = Enum.GetValues<UserRole>();
+            RoleComboBox.SelectedItem = _navigationService.CurrentRole;
+            _isInitializingRoles = false;
+
+            _navigationService.Initialize(NavFrame, NavView);
+            SelectFirstMenuItem();
         }
 
         private void TitleBar_PaneToggleRequested(TitleBar sender, object args)
@@ -27,28 +36,38 @@ namespace Carreer_manager
 
         private void TitleBar_BackRequested(TitleBar sender, object args)
         {
-            NavFrame.GoBack();
+            _navigationService.GoBack();
+        }
+
+        private void RoleComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isInitializingRoles || RoleComboBox.SelectedItem is not UserRole selectedRole)
+            {
+                return;
+            }
+
+            _navigationService.RefreshMenuForRole(selectedRole);
+            _navigationService.NavigateTo("Home");
+            SelectFirstMenuItem();
         }
 
         private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
         {
             if (args.IsSettingsSelected)
             {
-                NavFrame.Navigate(typeof(SettingsPage));
+                _navigationService.NavigateTo("Settings");
             }
-            else if (args.SelectedItem is NavigationViewItem item)
+            else if (args.SelectedItem is NavigationViewItem item && item.Tag is string routeKey)
             {
-                switch (item.Tag)
-                {
-                    case "home":
-                        NavFrame.Navigate(typeof(HomePage));
-                        break;
-                    case "about":
-                        NavFrame.Navigate(typeof(AboutPage));
-                        break;
-                    default:
-                        throw new InvalidOperationException($"Unknown navigation item tag: {item.Tag}");
-                }
+                _navigationService.NavigateTo(routeKey);
+            }
+        }
+
+        private void SelectFirstMenuItem()
+        {
+            if (NavView.MenuItems.Count > 0)
+            {
+                NavView.SelectedItem = NavView.MenuItems[0];
             }
         }
     }

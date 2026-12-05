@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <Window
     x:Class="Carreer_manager.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -36,21 +36,18 @@
             IsBackButtonVisible="Collapsed"
             IsPaneToggleButtonVisible="False"
             SelectionChanged="NavView_SelectionChanged">
-            <NavigationView.MenuItems>
-                <NavigationViewItem
-                    Content="Home"
-                    IsSelected="True"
-                    Tag="home">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE80F;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="About" Tag="about">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xEA3A;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-            </NavigationView.MenuItems>
+            <NavigationView.PaneFooter>
+                <StackPanel Padding="12,8" Spacing="6">
+                    <TextBlock
+                        FontSize="12"
+                        Opacity="0.75"
+                        Text="Rôle actif (test)" />
+                    <ComboBox
+                        x:Name="RoleComboBox"
+                        HorizontalAlignment="Stretch"
+                        SelectionChanged="RoleComboBox_SelectionChanged" />
+                </StackPanel>
+            </NavigationView.PaneFooter>
             <Frame x:Name="NavFrame" />
         </NavigationView>
     </Grid>
