@@ -1,4 +1,4 @@
-﻿using Carreer_manager.Enums;
+using Carreer_manager.Enums;
 
 namespace Carreer_manager.Models;
 
@@ -14,6 +14,9 @@ public sealed class Player
     public string? PhotoPath { get; set; }
     public DateTimeOffset? PhotoUpdatedAt { get; set; }
     public ValidationStatus Status { get; set; } = ValidationStatus.PendingVerification;
+
+    /// <summary>Libellé de consultation : nom du joueur suivi de son identifiant stable.</summary>
+    public string DisplayName => $"{FullName} ({Id:D})";
 
     public int CalculateAge(DateOnly? referenceDate = null)
     {

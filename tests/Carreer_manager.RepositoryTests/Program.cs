@@ -1,4 +1,4 @@
-﻿
+
 using Carreer_manager.Data;
 using Carreer_manager.Data.Repositories.SQLite;
 using Carreer_manager.Enums;
@@ -102,6 +102,166 @@ try
 
         if (!saved.Any(r => r.Id == report.Id))
             throw new Exception("Le rapport n'a pas été retrouvé.");
+    });
+
+    // Consultation combinée : aucune commande d'écriture n'est exécutée par Search.
+    Check("Consultation GUID, liste, nom et filtres combinés sans altérer l'historique", () =>
+    {
+        Guid clubId = Guid.NewGuid();
+        using (var connection = factory.CreateOpenConnection())
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "INSERT INTO Clubs (Id, Name) VALUES ($id, $name);";
+            command.Parameters.AddWithValue("$id", clubId.ToString("D"));
+            command.Parameters.AddWithValue("$name", "Search Test Club");
+            command.ExecuteNonQuery();
+
+            command.Parameters.Clear();
+            command.CommandText = "UPDATE Players SET ClubId = $clubId WHERE Id = $id;";
+            command.Parameters.AddWithValue("$clubId", clubId.ToString("D"));
+            command.Parameters.AddWithValue("$id", player.Id.ToString("D"));
+            command.ExecuteNonQuery();
+
+            command.Parameters.Clear();
+            command.CommandText = """
+                INSERT INTO PlayerSeasonStats (
+                    Id, PlayerId, Season, Competition, UpdatedAt)
+                VALUES ($id, $playerId, $season, $competition, $updatedAt);
+                """;
+            command.Parameters.AddWithValue("$id", Guid.NewGuid().ToString("D"));
+            command.Parameters.AddWithValue("$playerId", player.Id.ToString("D"));
+            command.Parameters.AddWithValue("$season", "2025/2026");
+            command.Parameters.AddWithValue("$competition", "Test League");
+            command.Parameters.AddWithValue("$updatedAt", DateTimeOffset.UtcNow.ToString("O"));
+            command.ExecuteNonQuery();
+
+            command.Parameters.Clear();
+            command.CommandText = """
+                INSERT INTO MatchPerformances (Id, PlayerId, MatchDate, Opponent)
+                VALUES ($id, $playerId, $matchDate, $opponent);
+                """;
+            command.Parameters.AddWithValue("$id", Guid.NewGuid().ToString("D"));
+            command.Parameters.AddWithValue("$playerId", player.Id.ToString("D"));
+            command.Parameters.AddWithValue("$matchDate", "2025-10-15");
+            command.Parameters.AddWithValue("$opponent", "Historical Test Opponent");
+            command.ExecuteNonQuery();
+        }
+
+        var specialCharacterPlayer = new Player
+        {
+            FullName = "Special 100%_\\Target",
+            BirthDate = new DateOnly(2001, 2, 3),
+            PrimaryPosition = "Forward"
+        };
+        players.Add(specialCharacterPlayer);
+
+        var unicodePlayer = new Player
+        {
+            FullName = "Émile Unicode",
+            BirthDate = new DateOnly(2000, 4, 5),
+            PrimaryPosition = "Midfielder"
+        };
+        players.Add(unicodePlayer);
+
+        var before = players.GetById(player.Id)
+            ?? throw new Exception("Le joueur préparé est introuvable.");
+        int reportCountBefore = reports.GetByPlayerId(player.Id).Count;
+        int statsCountBefore;
+        int matchCountBefore;
+        using (var connection = factory.CreateOpenConnection())
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "SELECT COUNT(*) FROM PlayerSeasonStats WHERE PlayerId = $id;";
+            command.Parameters.AddWithValue("$id", player.Id.ToString("D"));
+            statsCountBefore = Convert.ToInt32(command.ExecuteScalar());
+
+            command.CommandText = "SELECT COUNT(*) FROM MatchPerformances WHERE PlayerId = $id;";
+            matchCountBefore = Convert.ToInt32(command.ExecuteScalar());
+        }
+
+        var byId = players.GetById(player.Id);
+        if (byId is null || byId.Id != player.Id ||
+            byId.DisplayName != $"{byId.FullName} ({player.Id:D})")
+            throw new Exception("La consultation GUID ou le libellé nom+GUID est incorrect.");
+
+        if (!players.GetAll().Any(p => p.Id == player.Id))
+            throw new Exception("La liste complète n'inclut pas le joueur.");
+
+        if (!players.Search(name: "test pla").Any(p => p.Id == player.Id))
+            throw new Exception("La recherche partielle par nom est incorrecte.");
+
+        if (!players.Search(clubId: clubId).Any(p => p.Id == player.Id))
+            throw new Exception("Le filtre par club est incorrect.");
+
+        if (!players.Search(status: ValidationStatus.PendingVerification).Any(p => p.Id == player.Id))
+            throw new Exception("Le filtre par statut est incorrect.");
+
+        var combined = players.Search("TEST PLA", clubId, ValidationStatus.PendingVerification);
+        if (combined.Count != 1 || combined[0].Id != player.Id)
+            throw new Exception("La combinaison des filtres n'est pas correcte.");
+
+        foreach (string literal in new[] { "%", "_", "\\" })
+        {
+            var literalMatches = players.Search(name: literal);
+            if (literalMatches.Count != 1 || literalMatches[0].Id != specialCharacterPlayer.Id)
+                throw new Exception($"Le caractère LIKE {literal} n'a pas été traité littéralement.");
+        }
+
+        int allPlayersCount = players.GetAll().Count;
+        if (players.Search(name: string.Empty).Count != allPlayersCount ||
+            players.Search(name: "   ").Count != allPlayersCount)
+            throw new Exception("Un nom vide ou composé d'espaces aurait dû ignorer le filtre nom.");
+
+        if (players.Search(name: "émile").Any(p => p.Id == unicodePlayer.Id))
+            throw new Exception("Le comportement SQLite LIKE Unicode ne correspond pas à sa portée documentée.");
+
+        var after = players.GetById(player.Id)
+            ?? throw new Exception("Le joueur a disparu après les consultations.");
+        if (after.Id != before.Id || after.ClubId != before.ClubId ||
+            after.Status != before.Status || after.FullName != before.FullName)
+            throw new Exception("Une recherche a modifié les données du joueur.");
+
+        if (reports.GetByPlayerId(player.Id).Count != reportCountBefore)
+            throw new Exception("Une recherche a modifié les rapports historiques.");
+
+        using (var connection = factory.CreateOpenConnection())
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = "SELECT COUNT(*) FROM PlayerSeasonStats WHERE PlayerId = $id;";
+            command.Parameters.AddWithValue("$id", player.Id.ToString("D"));
+            if (Convert.ToInt32(command.ExecuteScalar()) != statsCountBefore)
+                throw new Exception("Une recherche a modifié les statistiques historiques.");
+
+            command.CommandText = "SELECT COUNT(*) FROM MatchPerformances WHERE PlayerId = $id;";
+            if (Convert.ToInt32(command.ExecuteScalar()) != matchCountBefore)
+                throw new Exception("Une recherche a modifié les performances de match historiques.");
+        }
+    });
+
+    Check("Rejet des filtres avec GUID de club ou statut invalides", () =>
+    {
+        bool rejectedClub = false;
+        try
+        {
+            players.Search(clubId: Guid.Empty);
+        }
+        catch (ArgumentException)
+        {
+            rejectedClub = true;
+        }
+
+        bool rejectedStatus = false;
+        try
+        {
+            players.Search(status: (ValidationStatus)999);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            rejectedStatus = true;
+        }
+
+        if (!rejectedClub || !rejectedStatus)
+            throw new Exception("Un filtre invalide a été accepté.");
     });
 
     // 3. Refuser une note supérieure à 10.
