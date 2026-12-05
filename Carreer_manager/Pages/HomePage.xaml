@@ -2,14 +2,10 @@
 <Page
     x:Class="Carreer_manager.Pages.HomePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Carreer_manager.Components">
 
     <Page.Resources>
-        <Style x:Key="StatValueStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="28" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource CmTextBrush}" />
-        </Style>
         <Style x:Key="CardHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource CmSectionTitleStyle}">
             <Setter Property="FontSize" Value="16" />
         </Style>
@@ -27,15 +23,15 @@
 
             <!-- ===== Bannière d'accueil ===== -->
             <Border
-                MinHeight="160"
+                Height="240"
                 Background="{StaticResource CmHeroBrush}"
                 BorderBrush="{StaticResource CmBorderBrush}"
                 BorderThickness="1"
                 CornerRadius="14">
                 <Grid>
-                    <!-- Photo à droite (Assets\hero.jpg). Si le fichier est absent, seul le dégradé s'affiche. -->
                     <Image
                         HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
                         Source="ms-appx:///Assets/hero.jpg"
                         Stretch="UniformToFill" />
                     <Grid>
@@ -80,89 +76,44 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <Border Style="{StaticResource CmCardStyle}">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <Border Width="48" Height="48" Background="{StaticResource CmPrimaryBrush}" CornerRadius="24">
-                            <FontIcon Foreground="White" Glyph="&#xE716;" />
-                        </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource StatValueStyle}" Text="248" />
-                            <TextBlock Style="{StaticResource SmallMutedStyle}" Text="Joueurs enregistrés" TextTrimming="CharacterEllipsis" />
-                            <TextBlock FontSize="12" Foreground="{StaticResource CmAccentBrush}" Text="▲ +12%" />
-                        </StackPanel>
-                        <Polyline Grid.Column="2" Width="60" Height="30" VerticalAlignment="Bottom"
-                                  Points="0,28 12,22 25,25 38,12 50,15 60,2"
-                                  Stroke="{StaticResource CmAccentBrush}" StrokeThickness="2" />
-                    </Grid>
-                </Border>
+                <controls:StatCard
+                    Title="Joueurs enregistrés"
+                    Value="248"
+                    Trend="▲ +12%"
+                    Glyph="&#xE716;"
+                    IconBrush="{StaticResource CmPrimaryBrush}"
+                    LineBrush="{StaticResource CmAccentBrush}"
+                    SparklinePoints="0,28 12,22 25,25 38,12 50,15 60,2" />
 
-                <Border Grid.Column="1" Style="{StaticResource CmCardStyle}">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <Border Width="48" Height="48" Background="{StaticResource CmBlueBrush}" CornerRadius="24">
-                            <FontIcon Foreground="White" Glyph="&#xE7FC;" />
-                        </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource StatValueStyle}" Text="156" />
-                            <TextBlock Style="{StaticResource SmallMutedStyle}" Text="Matchs organisés" TextTrimming="CharacterEllipsis" />
-                            <TextBlock FontSize="12" Foreground="{StaticResource CmAccentBrush}" Text="▲ +8%" />
-                        </StackPanel>
-                        <Polyline Grid.Column="2" Width="60" Height="30" VerticalAlignment="Bottom"
-                                  Points="0,26 12,24 25,20 38,22 50,12 60,5"
-                                  Stroke="{StaticResource CmBlueBrush}" StrokeThickness="2" />
-                    </Grid>
-                </Border>
+                <controls:StatCard
+                    Grid.Column="1"
+                    Title="Matchs organisés"
+                    Value="156"
+                    Trend="▲ +8%"
+                    Glyph="&#xE7FC;"
+                    IconBrush="{StaticResource CmBlueBrush}"
+                    LineBrush="{StaticResource CmBlueBrush}"
+                    SparklinePoints="0,26 12,24 25,20 38,22 50,12 60,5" />
 
-                <Border Grid.Column="2" Style="{StaticResource CmCardStyle}">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <Border Width="48" Height="48" Background="{StaticResource CmPurpleBrush}" CornerRadius="24">
-                            <FontIcon Foreground="White" Glyph="&#xE8A5;" />
-                        </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource StatValueStyle}" Text="42" />
-                            <TextBlock Style="{StaticResource SmallMutedStyle}" Text="Rapports de scouting" TextTrimming="CharacterEllipsis" />
-                            <TextBlock FontSize="12" Foreground="{StaticResource CmAccentBrush}" Text="▲ +15%" />
-                        </StackPanel>
-                        <Polyline Grid.Column="2" Width="60" Height="30" VerticalAlignment="Bottom"
-                                  Points="0,27 12,20 25,24 38,14 50,16 60,4"
-                                  Stroke="{StaticResource CmPurpleBrush}" StrokeThickness="2" />
-                    </Grid>
-                </Border>
+                <controls:StatCard
+                    Grid.Column="2"
+                    Title="Rapports de scouting"
+                    Value="42"
+                    Trend="▲ +15%"
+                    Glyph="&#xE8A5;"
+                    IconBrush="{StaticResource CmPurpleBrush}"
+                    LineBrush="{StaticResource CmPurpleBrush}"
+                    SparklinePoints="0,27 12,20 25,24 38,14 50,16 60,4" />
 
-                <Border Grid.Column="3" Style="{StaticResource CmCardStyle}">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <Border Width="48" Height="48" Background="{StaticResource CmGoldBrush}" CornerRadius="24">
-                            <FontIcon Foreground="White" Glyph="&#xE734;" />
-                        </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource StatValueStyle}" Text="12" />
-                            <TextBlock Style="{StaticResource SmallMutedStyle}" Text="Talents détectés" TextTrimming="CharacterEllipsis" />
-                            <TextBlock FontSize="12" Foreground="{StaticResource CmAccentBrush}" Text="▲ +20%" />
-                        </StackPanel>
-                        <Polyline Grid.Column="2" Width="60" Height="30" VerticalAlignment="Bottom"
-                                  Points="0,25 12,26 25,18 38,20 50,10 60,3"
-                                  Stroke="{StaticResource CmGoldBrush}" StrokeThickness="2" />
-                    </Grid>
-                </Border>
+                <controls:StatCard
+                    Grid.Column="3"
+                    Title="Talents détectés"
+                    Value="12"
+                    Trend="▲ +20%"
+                    Glyph="&#xE734;"
+                    IconBrush="{StaticResource CmGoldBrush}"
+                    LineBrush="{StaticResource CmGoldBrush}"
+                    SparklinePoints="0,25 12,26 25,18 38,20 50,10 60,3" />
             </Grid>
 
             <!-- ===== Activité / Performance / Prochain match ===== -->
@@ -354,6 +305,7 @@
                         </StackPanel>
 
                         <Button HorizontalAlignment="Stretch" Content="Voir les détails →"
+                                Click="OnDetailsClick"
                                 Style="{StaticResource CmPrimaryButtonStyle}" />
                     </StackPanel>
                 </Border>
@@ -459,7 +411,8 @@
                         <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="White" Text="Assistant IA" />
                         <TextBlock Foreground="#CFC8F5" TextWrapping="Wrap"
                                    Text="Analysez, trouvez, décidez avec l'intelligence artificielle." />
-                        <Button Padding="16,6" Background="{StaticResource CmPurpleBrush}" Foreground="White" Content="Commencer →" />
+                        <Button Padding="16,6" Background="{StaticResource CmPurpleBrush}" Foreground="White"
+                                Content="Commencer →" Click="OnAiStartClick" />
                     </StackPanel>
                 </Border>
             </Grid>

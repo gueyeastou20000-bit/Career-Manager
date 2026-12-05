@@ -33,8 +33,7 @@
 
             <!-- ===== En-tête : titre, recherche, notifications, session ===== -->
             <NavigationView.Header>
-                <!-- Marge droite de 150 : laisse la place aux boutons de la fenêtre -->
-                <Grid Margin="24,10,150,8" ColumnSpacing="16">
+                <Grid Margin="-32,10,150,8" ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -70,15 +69,18 @@
                                 FontSize="14"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource CmTextBrush}"
-                                Text="Invité" />
+                                Text="Astou Gueye" />
                             <TextBlock
                                 x:Name="SessionRoleText"
                                 HorizontalAlignment="Right"
                                 FontSize="12"
                                 Style="{StaticResource CmMutedTextStyle}"
-                                Text="Non connecté" />
+                                Text="Manager" />
                         </StackPanel>
-                        <PersonPicture Width="40" Height="40" />
+                        <PersonPicture
+                            Width="40"
+                            Height="40"
+                            DisplayName="Astou Gueye" />
                     </StackPanel>
                 </Grid>
             </NavigationView.Header>
@@ -142,55 +144,26 @@
                 </Border>
             </NavigationView.PaneFooter>
 
-            <!-- ===== Entrées du menu ===== -->
-            <NavigationView.MenuItems>
-                <NavigationViewItem
-                    Content="Tableau de bord"
-                    IsSelected="True"
-                    Tag="dashboard">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE80F;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="Joueurs" Tag="players">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE716;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="Matchs" Tag="matches">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE7FC;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="Rapports" Tag="reports">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE9F9;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem Content="Assistant IA" Tag="ai">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE99A;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-            </NavigationView.MenuItems>
-
-            <NavigationView.FooterMenuItems>
-                <NavigationViewItem Content="Paramètres" Tag="settings">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE713;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-            </NavigationView.FooterMenuItems>
-
+            <!-- Les entrées du menu sont construites par le code (NavigationCatalog). -->
             <Frame x:Name="NavFrame" />
         </NavigationView>
 
-        <!-- Zone invisible pour déplacer la fenêtre (à droite du menu, tout en haut) -->
+        <!-- Zone invisible pour déplacer la fenêtre -->
         <Grid
             x:Name="AppTitleBar"
             Height="28"
             Margin="240,0,0,0"
             VerticalAlignment="Top"
             Background="Transparent" />
+
+        <!-- Notifications (UiNotifications) -->
+        <InfoBar
+            x:Name="ToastBar"
+            MaxWidth="420"
+            Margin="24"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            IsClosable="True"
+            IsOpen="False" />
     </Grid>
 </Window>

@@ -1,6 +1,6 @@
 using System;
-using System.Collections.Generic;
-using Carreer_manager.Pages;
+using Carreer_manager.Navigation;
+using Carreer_manager.Services;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -10,31 +10,103 @@ namespace Carreer_manager;
 
 public sealed partial class MainWindow : Window
 {
-    // Catalogue de routes : Tag du menu -> (page, titre affiché dans l'en-tête).
-    // Quand un membre livre sa page, il remplace PlaceholderPage par la sienne.
-    private static readonly Dictionary<string, (Type Page, string Title)> Routes = new()
-    {
-        ["dashboard"] = (typeof(HomePage), "Tableau de bord"),
-        ["players"]   = (typeof(PlaceholderPage), "Joueurs"),
-        ["matches"]   = (typeof(PlaceholderPage), "Matchs"),
-        ["reports"]   = (typeof(PlaceholderPage), "Rapports"),
-        ["ai"]        = (typeof(PlaceholderPage), "Assistant IA"),
-        ["settings"]  = (typeof(PlaceholderPage), "Paramètres"),
-    };
+    private NavRole _role = NavRole.Manager; // Rôle de démonstration
+    private readonly DispatcherTimer _toastTimer = new() { Interval = TimeSpan.FromSeconds(4) };
 
     public MainWindow()
     {
         InitializeComponent();
 
-        // Pas de barre de titre : le contenu occupe toute la fenêtre.
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         ApplyCaptionButtonColors();
 
-        NavigateTo("dashboard");
+        UiNotifications.Requested += ShowToast;
+        _toastTimer.Tick += (_, _) =>
+        {
+            ToastBar.IsOpen = false;
+            _toastTimer.Stop();
+        };
+        Closed += (_, _) => UiNotifications.Requested -= ShowToast;
+
+        BuildMenu();
     }
 
-    // Boutons réduire / agrandir / fermer en blanc sur fond sombre.
+    // Point d'intégration : après la connexion, le membre 3 appelle SetRole(...)
+    public void SetRole(NavRole role)
+    {
+        _role = role;
+        BuildMenu();
+    }
+
+    private void ShowToast(string title, string message, NotificationKind kind)
+    {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            ToastBar.Title = title;
+            ToastBar.Message = message;
+            ToastBar.Severity = kind switch
+            {
+                NotificationKind.Success => InfoBarSeverity.Success,
+                NotificationKind.Warning => InfoBarSeverity.Warning,
+                NotificationKind.Error => InfoBarSeverity.Error,
+                _ => InfoBarSeverity.Informational
+            };
+            ToastBar.IsOpen = true;
+
+            _toastTimer.Stop();
+            _toastTimer.Start();
+        });
+    }
+
+    private void BuildMenu()
+    {
+        NavView.MenuItems.Clear();
+        NavView.FooterMenuItems.Clear();
+
+        foreach (var item in NavigationCatalog.ItemsFor(_role, footer: false))
+        {
+            NavView.MenuItems.Add(CreateItem(item));
+        }
+
+        foreach (var item in NavigationCatalog.ItemsFor(_role, footer: true))
+        {
+            NavView.FooterMenuItems.Add(CreateItem(item));
+        }
+
+        if (NavView.MenuItems.Count > 0)
+        {
+            NavView.SelectedItem = NavView.MenuItems[0];
+        }
+    }
+
+    private static NavigationViewItem CreateItem(NavItemDef def) => new()
+    {
+        Content = def.Title,
+        Tag = def.Tag,
+        Icon = new FontIcon { Glyph = def.Glyph }
+    };
+
+    private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        if (args.SelectedItemContainer?.Tag is string tag)
+        {
+            NavigateTo(tag);
+        }
+    }
+
+    private void NavigateTo(string tag)
+    {
+        var item = NavigationCatalog.Find(tag);
+        if (item is null || !NavigationCatalog.IsAllowed(tag, _role))
+        {
+            return; // Page inconnue ou non autorisée pour ce rôle
+        }
+
+        PageTitleText.Text = item.Title;
+        NavFrame.Navigate(item.PageType, item.Title);
+    }
+
     private void ApplyCaptionButtonColors()
     {
         var titleBar = AppWindow.TitleBar;
@@ -48,31 +120,5 @@ public sealed partial class MainWindow : Window
         titleBar.ButtonHoverForegroundColor = Colors.White;
         titleBar.ButtonPressedBackgroundColor = Color.FromArgb(100, 255, 255, 255);
         titleBar.ButtonPressedForegroundColor = Colors.White;
-    }
-
-    // Point d'intégration pour l'authentification (membre 3).
-    public void SetSession(string name, string role)
-    {
-        SessionNameText.Text = name;
-        SessionRoleText.Text = role;
-    }
-
-    private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
-    {
-        if (args.SelectedItemContainer?.Tag is string tag)
-        {
-            NavigateTo(tag);
-        }
-    }
-
-    private void NavigateTo(string tag)
-    {
-        if (!Routes.TryGetValue(tag, out var route))
-        {
-            return;
-        }
-
-        PageTitleText.Text = route.Title;
-        NavFrame.Navigate(route.Page, route.Title);
     }
 }
