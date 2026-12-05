@@ -37,25 +37,59 @@ public sealed class DatabaseInitializer
         command.CommandText = """
             PRAGMA foreign_keys = ON;
 
+            CREATE TABLE IF NOT EXISTS Leagues (
+                Id TEXT PRIMARY KEY,
+                Name TEXT NOT NULL,
+                Country TEXT NOT NULL DEFAULT '',
+                Tier INTEGER NOT NULL DEFAULT 1,
+                LogoPath TEXT NULL,
+                LogoUpdatedAt TEXT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS Clubs (
+                Id TEXT PRIMARY KEY,
+                LeagueId TEXT NULL,
+                Name TEXT NOT NULL,
+                Country TEXT NOT NULL DEFAULT '',
+                City TEXT NOT NULL DEFAULT '',
+                LogoPath TEXT NULL,
+                LogoUpdatedAt TEXT NULL,
+                CONSTRAINT FK_Clubs_Leagues FOREIGN KEY (LeagueId)
+                    REFERENCES Leagues (Id) ON DELETE SET NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS IX_Clubs_LeagueId
+                ON Clubs (LeagueId);
+
             CREATE TABLE IF NOT EXISTS Users (
                 Id TEXT PRIMARY KEY,
                 OrganizationId TEXT NULL,
                 LinkedPlayerId TEXT NULL,
                 FullName TEXT NOT NULL,
                 Email TEXT NOT NULL UNIQUE,
+                PhotoPath TEXT NULL,
+                PhotoUpdatedAt TEXT NULL,
                 Role INTEGER NOT NULL,
                 IsActive INTEGER NOT NULL DEFAULT 1
             );
 
             CREATE TABLE IF NOT EXISTS Players (
                 Id TEXT PRIMARY KEY,
+                ClubId TEXT NULL,
                 FullName TEXT NOT NULL,
                 BirthDate TEXT NOT NULL,
                 PrimaryPosition TEXT NOT NULL,
                 StrongFoot TEXT NOT NULL DEFAULT 'Right',
                 CurrentClub TEXT NOT NULL DEFAULT '',
-                Status INTEGER NOT NULL DEFAULT 0
+                PhotoPath TEXT NULL,
+                PhotoUpdatedAt TEXT NULL,
+                Status INTEGER NOT NULL DEFAULT 0,
+                CONSTRAINT FK_Players_Clubs FOREIGN KEY (ClubId)
+                    REFERENCES Clubs (Id) ON DELETE SET NULL
             );
+
+            CREATE INDEX IF NOT EXISTS IX_Players_ClubId
+                ON Players (ClubId);
 
             CREATE TABLE IF NOT EXISTS PlayerSeasonStats (
                 Id TEXT PRIMARY KEY,
@@ -145,5 +179,33 @@ public sealed class DatabaseInitializer
             );
             """;
         command.ExecuteNonQuery();
+
+        EnsureColumnExists(connection, "Users", "PhotoPath", "TEXT NULL");
+        EnsureColumnExists(connection, "Users", "PhotoUpdatedAt", "TEXT NULL");
+        EnsureColumnExists(connection, "Players", "ClubId", "TEXT NULL");
+        EnsureColumnExists(connection, "Players", "PhotoPath", "TEXT NULL");
+        EnsureColumnExists(connection, "Players", "PhotoUpdatedAt", "TEXT NULL");
+    }
+
+    private static void EnsureColumnExists(
+        SqliteConnection connection,
+        string tableName,
+        string columnName,
+        string columnDefinition)
+    {
+        using var pragmaCmd = connection.CreateCommand();
+        pragmaCmd.CommandText = $"PRAGMA table_info({tableName});";
+        using var reader = pragmaCmd.ExecuteReader();
+        while (reader.Read())
+        {
+            if (string.Equals(reader.GetString(1), columnName, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+        }
+
+        using var alterCmd = connection.CreateCommand();
+        alterCmd.CommandText = $"ALTER TABLE {tableName} ADD COLUMN {columnName} {columnDefinition};";
+        alterCmd.ExecuteNonQuery();
     }
 }

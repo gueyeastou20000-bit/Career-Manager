@@ -5,11 +5,14 @@ namespace Carreer_manager.Models;
 public sealed class Player
 {
     public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid? ClubId { get; set; }
     public string FullName { get; set; } = string.Empty;
     public DateOnly BirthDate { get; set; }
     public string PrimaryPosition { get; set; } = string.Empty;
     public string StrongFoot { get; set; } = "Right";
     public string CurrentClub { get; set; } = string.Empty;
+    public string? PhotoPath { get; set; }
+    public DateTimeOffset? PhotoUpdatedAt { get; set; }
     public ValidationStatus Status { get; set; } = ValidationStatus.PendingVerification;
 
     public int CalculateAge(DateOnly? referenceDate = null)
