@@ -1,4 +1,4 @@
-﻿<Window
+<Window
     x:Class="Carreer_manager.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -24,9 +24,8 @@
             Title="Career Manager"
             BackRequested="TitleBar_BackRequested"
             IsBackButtonVisible="{x:Bind NavFrame.CanGoBack, Mode=OneWay}"
-            IsPaneToggleButtonVisible="True"
+            IsPaneToggleButtonVisible="False"
             PaneToggleRequested="TitleBar_PaneToggleRequested">
-
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="Assets/AppIcon.ico" />
             </TitleBar.IconSource>
@@ -35,31 +34,36 @@
         <NavigationView
             x:Name="NavView"
             Grid.Row="1"
+            Visibility="Collapsed"
             PaneDisplayMode="Left"
             IsBackButtonVisible="Collapsed"
             IsPaneToggleButtonVisible="False"
             IsSettingsVisible="True"
             IsPaneOpen="True"
             SelectionChanged="NavView_SelectionChanged">
-
             <NavigationView.PaneFooter>
-                <StackPanel Padding="12,12,12,16"
-                            Spacing="8">
-
-                    <TextBlock
-                        Text="PROFIL ACTIF"
-                        Style="{StaticResource CM.MutedText}" />
-
-                    <ComboBox
-                        x:Name="RoleComboBox"
-                        HorizontalAlignment="Stretch"
-                        SelectionChanged="RoleComboBox_SelectionChanged" />
+                <StackPanel Padding="12,12,12,16" Spacing="8">
+                    <TextBlock Text="IDENTITÉ AUTHENTIFIÉE" Style="{StaticResource CM.MutedText}" />
+                    <TextBlock x:Name="AuthenticatedUserNameText" TextWrapping="Wrap" />
+                    <TextBlock x:Name="AuthenticatedUserRoleText" TextWrapping="Wrap" Style="{StaticResource CM.MutedText}" />
+                    <Button Content="Se déconnecter" Click="LogoutButton_Click" HorizontalAlignment="Stretch" />
                 </StackPanel>
             </NavigationView.PaneFooter>
-
-            <Frame
-                x:Name="NavFrame"
-                Background="{StaticResource CM.BackgroundBrush}" />
+            <Frame x:Name="NavFrame" Background="{StaticResource CM.BackgroundBrush}" />
         </NavigationView>
+
+        <Grid x:Name="AuthOverlay" Grid.Row="1" Visibility="Visible">
+            <Border MaxWidth="440" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="32" Background="{StaticResource CM.SurfaceBrush}" BorderBrush="{StaticResource CM.BorderBrush}" BorderThickness="1" CornerRadius="12">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Connexion" FontSize="28" FontWeight="SemiBold" />
+                    <TextBlock Text="Connectez-vous avec votre compte Career Manager." Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" />
+                    <TextBox x:Name="LoginEmailTextBox" Header="Email" PlaceholderText="nom@exemple.com" InputScope="EmailSmtpAddress" />
+                    <PasswordBox x:Name="LoginPasswordBox" Header="Mot de passe" PasswordRevealMode="Peek" />
+                    <ProgressRing x:Name="LoginProgressRing" IsActive="False" Visibility="Collapsed" HorizontalAlignment="Center" />
+                    <InfoBar x:Name="LoginInfoBar" IsOpen="False" IsClosable="False" Severity="Error" />
+                    <Button x:Name="LoginButton" Content="Se connecter" Click="LoginButton_Click" Style="{StaticResource CmPrimaryButtonStyle}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

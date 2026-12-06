@@ -94,6 +94,16 @@ public sealed class NavigationService : INavigationService
         }
     }
 
+    public void ClearMenu()
+    {
+        if (_navigationView is null)
+            return;
+
+        _navigationView.MenuItems.Clear();
+        _navigationView.SelectedItem = null;
+        _frame?.Content = null;
+    }
+
     public bool NavigateTo(string routeKey)
     {
         if (_frame is null || _isUpdatingMenu)
