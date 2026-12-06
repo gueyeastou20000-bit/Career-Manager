@@ -3,6 +3,7 @@ using Carreer_manager.Data.Repositories.Contracts;
 using Carreer_manager.Data.Repositories.SQLite;
 using Microsoft.UI.Xaml;
 
+
 namespace Carreer_manager
 {
     public partial class App : Application
@@ -26,6 +27,9 @@ namespace Carreer_manager
 
         public static IDataAuditTicketRepository AuditTickets { get; } =
             new SqliteDataAuditTicketRepository(Database.ConnectionFactory);
+
+        public static ISettingsRepository Settings { get; } =
+            new SqliteSettingsRepository(Database.ConnectionFactory);
 
         protected override void OnLaunched(
             Microsoft.UI.Xaml.LaunchActivatedEventArgs args)

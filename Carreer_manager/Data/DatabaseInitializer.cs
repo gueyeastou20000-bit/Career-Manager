@@ -38,10 +38,11 @@ public sealed class DatabaseInitializer
         _connectionFactory = new DatabaseConnectionFactory(ConnectionString);
 
         _migrator = new DatabaseMigrator(
-            new IDatabaseMigration[]
-            {
-                new InitialSchemaMigration()
-            });
+    new IDatabaseMigration[]
+    {
+                new InitialSchemaMigration(),
+                new AddUserSettingsMigration()
+    });
     }
     internal DatabaseConnectionFactory ConnectionFactory => _connectionFactory;
 
