@@ -41,7 +41,8 @@ public sealed class DatabaseInitializer
             new IDatabaseMigration[]
             {
                 new InitialSchemaMigration(),
-                new MatchPerformanceSchemaMigration()
+                new MatchPerformanceSchemaMigration(),
+                new AuthSessionSchemaMigration()
             });
     }
     internal DatabaseConnectionFactory ConnectionFactory => _connectionFactory;

@@ -18,8 +18,8 @@ internal static class MatchPersistenceTestSuite
 
         using var fx = new MatchTestFixture();
 
-        check("[Matchs] Schéma en version 2", () =>
-            True(Convert.ToInt32(fx.Scalar("PRAGMA user_version;")) == 2, "La version attendue est 2."));
+        check("[Matchs] Schéma en version 3 (M4 + Auth/Session)", () =>
+            True(Convert.ToInt32(fx.Scalar("PRAGMA user_version;")) == 3, "La version attendue est 3."));
 
         check("[Matchs] Ajout, lecture et mise à jour d'un match", () =>
         {

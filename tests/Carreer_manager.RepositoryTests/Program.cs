@@ -490,6 +490,7 @@ try
     AiOrchestratorTestSuite.Run(Check);
     ScoutAiTestSuite.Run(Check);
     BackOfficeAdminTestSuite.Run(Check);
+    AuthSessionTestSuite.Run(Check);
 
     // Module Match & Performance Analysis (membre 4).
     MatchPersistenceTestSuite.Run(Check);

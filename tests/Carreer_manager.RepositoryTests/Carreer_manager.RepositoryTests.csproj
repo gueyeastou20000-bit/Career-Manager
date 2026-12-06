@@ -8,6 +8,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
 		<PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
 	</ItemGroup>
 
@@ -44,6 +45,12 @@
 
 		<Compile Include="..\..\Carreer_manager\Enums\**\*.cs"
 			 Link="Enums\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Domain\**\*.cs"
+				 Link="Domain\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Contracts\**\*.cs"
+				 Link="Contracts\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Auth\**\*.cs"
+				 Link="Auth\%(RecursiveDir)%(Filename)%(Extension)" />
 
 		<Compile Include="..\..\Carreer_manager\Services\AI\Abstractions\**\*.cs"
 			 Link="AI\Abstractions\%(RecursiveDir)%(Filename)%(Extension)" />
