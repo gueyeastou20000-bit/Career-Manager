@@ -27,6 +27,28 @@ namespace Carreer_manager
         public static IDataAuditTicketRepository AuditTickets { get; } =
             new SqliteDataAuditTicketRepository(Database.ConnectionFactory);
 
+        // --- Module Match & Performance Analysis (membre 4) ---
+        public static IMatchRepository Matches { get; } =
+            new SqliteMatchRepository(Database.ConnectionFactory);
+
+        public static IMatchEventRepository MatchEvents { get; } =
+            new SqliteMatchEventRepository(Database.ConnectionFactory);
+
+        public static IMatchPerformanceRepository MatchPerformances { get; } =
+            new SqliteMatchPerformanceRepository(Database.ConnectionFactory);
+
+        public static IPitchEventRepository PitchEvents { get; } =
+            new SqlitePitchEventRepository(Database.ConnectionFactory);
+
+        public static IPlayerMatchRatingRepository PlayerMatchRatings { get; } =
+            new SqlitePlayerMatchRatingRepository(Database.ConnectionFactory);
+
+        public static IPlayerSeasonStatRepository PlayerSeasonStats { get; } =
+            new SqlitePlayerSeasonStatRepository(Database.ConnectionFactory);
+
+        public static IMatchReferenceDataReader MatchReferenceData { get; } =
+            new SqliteMatchReferenceDataReader(Database.ConnectionFactory);
+
         protected override void OnLaunched(
             Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {

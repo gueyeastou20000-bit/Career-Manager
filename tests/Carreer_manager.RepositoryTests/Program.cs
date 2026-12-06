@@ -488,6 +488,9 @@ try
     IdentityAuthorizationTestSuite.Run(Check);
     AiContextEngineTestSuite.Run(Check);
 
+    // Module Match & Performance Analysis (membre 4).
+    MatchPersistenceTestSuite.Run(Check);
+
     Console.WriteLine();
     Console.WriteLine($"Résultat : {passed} réussi(s), {failed} échec(s).");
 }
