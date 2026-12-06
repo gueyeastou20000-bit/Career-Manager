@@ -83,6 +83,9 @@
                     </Border>
                 </ScrollViewer>
             </PivotItem>
+            <PivotItem Header="Chronologie">
+                <components:MatchTimelinePanel x:Name="TimelinePanel" />
+            </PivotItem>
         </Pivot>
     </Grid>
 </Page>

@@ -491,6 +491,7 @@ try
     // Module Match & Performance Analysis (membre 4).
     MatchPersistenceTestSuite.Run(Check);
     MatchManagementTestSuite.Run(Check);
+    MatchEventTestSuite.Run(Check);
 
     Console.WriteLine();
     Console.WriteLine($"Résultat : {passed} réussi(s), {failed} échec(s).");

@@ -54,6 +54,9 @@ namespace Carreer_manager
         public static IMatchService MatchService { get; } =
             new MatchService(Matches, MatchReferenceData, PlayerMatchRatings);
 
+        public static IMatchEventService MatchEventService { get; } =
+            new MatchEventService(Matches, MatchEvents, MatchPerformances, Players, MatchService);
+
         protected override void OnLaunched(
             Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {

@@ -57,12 +57,13 @@ public sealed partial class MatchDetailPage : Page
         StadiumText.Text = match.Stadium;
 
         FillInformation();
-        LoadAnalysisTabs(matchId);
+        LoadAnalysisTabs(_overview);
     }
 
     /// <summary>Point d'entrée des onglets ajoutés par les autres fonctionnalités du module.</summary>
-    private void LoadAnalysisTabs(Guid matchId)
+    private void LoadAnalysisTabs(MatchOverview overview)
     {
+        TimelinePanel.Load(overview);
     }
 
     private void FillInformation()
