@@ -35,6 +35,7 @@ public static class NavigationCatalog
 
         // Espace Scouting & Analyse
         new("Players", "Joueurs & Stats", "\uE716", "Scouting", StaffRoles),
+        new("Matches", "Matchs", "\uE787", "Scouting", StaffRoles),
         new("PitchMap", "Analyse Terrain", "\uE707", "Scouting", StaffRoles),
         new("Reports", "Rapports Scouts", "\uE8A5", "Scouting", StaffRoles),
         new("ScoutAssistant", "Assistant Scout IA", "\uE99A", "Scouting", StaffRoles),

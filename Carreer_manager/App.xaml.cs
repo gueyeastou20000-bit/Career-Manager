@@ -1,6 +1,7 @@
 ﻿using Carreer_manager.Data;
 using Carreer_manager.Data.Repositories.Contracts;
 using Carreer_manager.Data.Repositories.SQLite;
+using Carreer_manager.Services.Matches;
 using Microsoft.UI.Xaml;
 
 namespace Carreer_manager
@@ -48,6 +49,10 @@ namespace Carreer_manager
 
         public static IMatchReferenceDataReader MatchReferenceData { get; } =
             new SqliteMatchReferenceDataReader(Database.ConnectionFactory);
+
+        // Services publics du module (utilisables par les autres modules).
+        public static IMatchService MatchService { get; } =
+            new MatchService(Matches, MatchReferenceData, PlayerMatchRatings);
 
         protected override void OnLaunched(
             Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
