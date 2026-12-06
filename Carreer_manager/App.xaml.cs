@@ -1,6 +1,7 @@
 ﻿using Carreer_manager.Data;
 using Carreer_manager.Data.Repositories.Contracts;
 using Carreer_manager.Data.Repositories.SQLite;
+using Carreer_manager.Services.Settings;
 using Microsoft.UI.Xaml;
 
 namespace Carreer_manager
@@ -27,12 +28,32 @@ namespace Carreer_manager
         public static IDataAuditTicketRepository AuditTickets { get; } =
             new SqliteDataAuditTicketRepository(Database.ConnectionFactory);
 
+        public static ISettingsRepository Settings { get; } =
+            new SqliteSettingsRepository(Database.ConnectionFactory);
+
+        // Utilisateur local provisoire (à remplacer par l'authentification réelle).
+        public static LocalUserService CurrentUser { get; } =
+            new LocalUserService(Database.ConnectionFactory);
+
+        public static ThemeService Theme { get; } = new();
+
         protected override void OnLaunched(
             Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
             Database.Initialize();
+            CurrentUser.EnsureExists();
 
             _window = new MainWindow();
+
+            var settings = Settings.Get(CurrentUser.CurrentUserId);
+            settings.Theme = Carreer_manager.Enums.AppTheme.System;   
+            Settings.Save(settings);                                  
+
+            if (_window.Content is FrameworkElement root)
+            {
+                Theme.Apply(settings, root);
+            }
+
             _window.Activate();
         }
     }
