@@ -40,7 +40,8 @@ public sealed class DatabaseInitializer
         _migrator = new DatabaseMigrator(
             new IDatabaseMigration[]
             {
-                new InitialSchemaMigration()
+                new InitialSchemaMigration(),
+                new MatchPerformanceSchemaMigration()
             });
     }
     internal DatabaseConnectionFactory ConnectionFactory => _connectionFactory;

@@ -21,6 +21,8 @@ public sealed class NavigationService : INavigationService
                 ["Home"] = typeof(HomePage),
                 ["Settings"] = typeof(SettingsPage),
                 ["Players"] = typeof(PlaceholderPage),
+                ["Matches"] = typeof(MatchesPage),
+                ["PerformanceHistory"] = typeof(PerformanceHistoryPage),
                 ["PitchMap"] = typeof(PlaceholderPage),
                 ["Reports"] = typeof(PlaceholderPage),
                 ["ScoutAssistant"] = typeof(PlaceholderPage),

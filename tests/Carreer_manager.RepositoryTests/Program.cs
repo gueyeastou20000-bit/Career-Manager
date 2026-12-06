@@ -489,6 +489,15 @@ try
     AiContextEngineTestSuite.Run(Check);
     AiOrchestratorTestSuite.Run(Check);
     ScoutAiTestSuite.Run(Check);
+    // Module Match & Performance Analysis (membre 4).
+    MatchPersistenceTestSuite.Run(Check);
+    MatchManagementTestSuite.Run(Check);
+    MatchEventTestSuite.Run(Check);
+    MatchStatisticsTestSuite.Run(Check);
+    PlayerRatingTestSuite.Run(Check);
+    MatchAnalysisTestSuite.Run(Check);
+    PerformanceHistoryTestSuite.Run(Check);
+    MatchImportTestSuite.Run(Check);
 
     Console.WriteLine();
     Console.WriteLine($"Résultat : {passed} réussi(s), {failed} échec(s).");
