@@ -71,6 +71,9 @@ namespace Carreer_manager
         public static IMatchAnalysisService MatchAnalysisService { get; } =
             new MatchAnalysisService(MatchService, MatchPerformances, PitchEvents, MatchEventService, MatchStatisticsService, Players);
 
+        public static IPerformanceHistoryService PerformanceHistoryService { get; } =
+            new PerformanceHistoryService(MatchService, MatchPerformances, PlayerRatingService, Players, PlayerSeasonStats);
+
         protected override void OnLaunched(
             Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {

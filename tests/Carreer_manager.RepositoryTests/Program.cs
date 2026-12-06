@@ -495,6 +495,7 @@ try
     MatchStatisticsTestSuite.Run(Check);
     PlayerRatingTestSuite.Run(Check);
     MatchAnalysisTestSuite.Run(Check);
+    PerformanceHistoryTestSuite.Run(Check);
 
     Console.WriteLine();
     Console.WriteLine($"Résultat : {passed} réussi(s), {failed} échec(s).");
