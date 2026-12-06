@@ -68,6 +68,9 @@ namespace Carreer_manager
         public static IPlayerRatingService PlayerRatingService { get; } =
             new PlayerRatingService(Matches, MatchPerformances, PlayerMatchRatings, Players, MatchEvaluators);
 
+        public static IMatchAnalysisService MatchAnalysisService { get; } =
+            new MatchAnalysisService(MatchService, MatchPerformances, PitchEvents, MatchEventService, MatchStatisticsService, Players);
+
         protected override void OnLaunched(
             Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {

@@ -40,6 +40,9 @@ public static class MatchEventDialog
         clearRelated.Click += (_, _) => related.SelectedItem = null;
         var minute = IntBox(existing?.Minute, 0, MatchEventRules.MaxMinute);
         var added = IntBox(existing?.AddedTime ?? 0, 0, MatchEventRules.MaxAddedTime);
+        // Position facultative, repère de l'équipe (100 = but adverse) ; affichée sur le terrain.
+        var pitchX = DecimalBox(result.PitchX, 0, 100, 0.5);
+        var pitchY = DecimalBox(result.PitchY, 0, 100, 0.5);
         var description = new TextBox { Text = result.Description, PlaceholderText = "Précision facultative (ex. tête, pied gauche…)" };
         var errors = ErrorText();
 
@@ -87,6 +90,9 @@ public static class MatchEventDialog
         content.Children.Add(TwoColumns(Field("Minute", minute), Field("Temps additionnel", added)));
         content.Children.Add(playerField);
         content.Children.Add(relatedField);
+        content.Children.Add(TwoColumns(
+            Field("Position X sur le terrain (0-100, facultatif)", pitchX),
+            Field("Position Y sur le terrain (0-100, facultatif)", pitchY)));
         content.Children.Add(Field("Description", description));
         content.Children.Add(errors);
 
@@ -102,6 +108,14 @@ public static class MatchEventDialog
             result.Minute = ReadInt(minute) ?? -1;
             result.AddedTime = ReadInt(added) ?? 0;
             result.Description = description.Text;
+            result.PitchX = ReadDouble(pitchX);
+            result.PitchY = ReadDouble(pitchY);
+            if (result.PitchX.HasValue != result.PitchY.HasValue)
+            {
+                ShowErrors(errors, new[] { "Renseignez les deux coordonnées ou aucune." });
+                args.Cancel = true;
+                return;
+            }
 
             var problems = MatchEventRules.Validate(result);
             if (problems.Count > 0)

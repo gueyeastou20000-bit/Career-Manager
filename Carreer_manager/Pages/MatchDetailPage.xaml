@@ -89,6 +89,9 @@
             <PivotItem Header="Statistiques">
                 <components:MatchStatisticsPanel x:Name="StatisticsPanel" />
             </PivotItem>
+            <PivotItem Header="Terrain">
+                <components:MatchPitchPanel x:Name="PitchPanel" />
+            </PivotItem>
             <PivotItem Header="Notes">
                 <components:MatchRatingsPanel x:Name="RatingsPanel" />
             </PivotItem>
