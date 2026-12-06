@@ -492,6 +492,7 @@ try
     MatchPersistenceTestSuite.Run(Check);
     MatchManagementTestSuite.Run(Check);
     MatchEventTestSuite.Run(Check);
+    MatchStatisticsTestSuite.Run(Check);
 
     Console.WriteLine();
     Console.WriteLine($"Résultat : {passed} réussi(s), {failed} échec(s).");

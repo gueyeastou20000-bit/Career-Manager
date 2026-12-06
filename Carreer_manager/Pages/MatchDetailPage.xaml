@@ -86,6 +86,9 @@
             <PivotItem Header="Chronologie">
                 <components:MatchTimelinePanel x:Name="TimelinePanel" />
             </PivotItem>
+            <PivotItem Header="Statistiques">
+                <components:MatchStatisticsPanel x:Name="StatisticsPanel" />
+            </PivotItem>
         </Pivot>
     </Grid>
 </Page>
