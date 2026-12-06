@@ -60,6 +60,14 @@ namespace Carreer_manager
         public static IMatchStatisticsService MatchStatisticsService { get; } =
             new MatchStatisticsService(Matches, MatchPerformances, Players, MatchReferenceData);
 
+        // Point d'intégration avec l'authentification (membre 3) : remplacer cette
+        // implémentation par un adaptateur fournissant l'utilisateur authentifié.
+        public static IMatchEvaluatorProvider MatchEvaluators { get; } =
+            new UnavailableMatchEvaluatorProvider();
+
+        public static IPlayerRatingService PlayerRatingService { get; } =
+            new PlayerRatingService(Matches, MatchPerformances, PlayerMatchRatings, Players, MatchEvaluators);
+
         protected override void OnLaunched(
             Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {

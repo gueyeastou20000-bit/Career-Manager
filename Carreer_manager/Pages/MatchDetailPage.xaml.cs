@@ -65,6 +65,7 @@ public sealed partial class MatchDetailPage : Page
     {
         TimelinePanel.Load(overview);
         StatisticsPanel.Load(overview);
+        RatingsPanel.Load(overview);
     }
 
     private void FillInformation()

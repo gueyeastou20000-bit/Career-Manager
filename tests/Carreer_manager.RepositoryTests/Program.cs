@@ -493,6 +493,7 @@ try
     MatchManagementTestSuite.Run(Check);
     MatchEventTestSuite.Run(Check);
     MatchStatisticsTestSuite.Run(Check);
+    PlayerRatingTestSuite.Run(Check);
 
     Console.WriteLine();
     Console.WriteLine($"Résultat : {passed} réussi(s), {failed} échec(s).");
