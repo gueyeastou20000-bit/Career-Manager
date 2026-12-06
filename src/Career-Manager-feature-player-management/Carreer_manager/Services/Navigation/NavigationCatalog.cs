@@ -1,0 +1,57 @@
+﻿using Carreer_manager.Enums;
+
+namespace Carreer_manager.Services.Navigation;
+
+public static class NavigationCatalog
+{
+    private static readonly UserRole[] StaffRoles = new UserRole[]
+    {
+        UserRole.Scout,
+        UserRole.VideoAnalyst,
+        UserRole.Manager,
+        UserRole.DataModerator,
+        UserRole.SystemAdmin
+    };
+
+    private static readonly UserRole[] AdminRoles = new UserRole[]
+    {
+        UserRole.DataModerator,
+        UserRole.SystemAdmin
+    };
+
+    private static readonly UserRole[] AllRoles = new UserRole[]
+    {
+        UserRole.Scout,
+        UserRole.VideoAnalyst,
+        UserRole.Manager,
+        UserRole.Player,
+        UserRole.DataModerator,
+        UserRole.SystemAdmin
+    };
+
+    public static IReadOnlyList<AppRoute> AllRoutes { get; } = new AppRoute[]
+    {
+        new("Home", "Accueil", "\uE80F", "General", AllRoles),
+
+        // Espace Scouting & Analyse
+        new("Players", "Joueurs & Stats", "\uE716", "Scouting", StaffRoles),
+        new("PitchMap", "Analyse Terrain", "\uE707", "Scouting", StaffRoles),
+        new("Reports", "Rapports Scouts", "\uE8A5", "Scouting", StaffRoles),
+        new("ScoutAssistant", "Assistant Scout IA", "\uE99A", "Scouting", StaffRoles),
+
+        // Espace Joueur
+        new("MyProfile", "Mon Profil Joueur", "\uE77B", "PlayerPortal", new UserRole[] { UserRole.Player }),
+        new("MyStats", "Mes Stats & Matchs", "\uE9D9", "PlayerPortal", new UserRole[] { UserRole.Player }),
+
+        // Espace Gestion / Back-Office
+        new("AuditTickets", "Contrôle Qualité (QA)", "\uE7BA", "Admin", AdminRoles),
+        new("UsersRoles", "Utilisateurs & Rôles", "\uE716", "Admin", AdminRoles),
+        new("AdminAssistant", "Assistant Gestion IA", "\uE90F", "Admin", AdminRoles),
+
+        // Paramètres
+        new("Settings", "Paramètres", "\uE713", "General", AllRoles)
+    };
+
+    public static IReadOnlyList<AppRoute> GetRoutesForRole(UserRole role)
+        => AllRoutes.Where(r => r.IsAccessibleTo(role)).ToArray();
+}

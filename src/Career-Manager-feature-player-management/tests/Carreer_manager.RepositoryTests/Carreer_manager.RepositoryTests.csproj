@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Include="..\..\Carreer_manager\Data\**\*.cs"
+				 Link="Data\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\AssistantModels.cs"
+				 Link="AI\AssistantModels.cs" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\Authorization\**\*.cs"
+				 Link="AI\Authorization\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\Context\**\*.cs"
+				 Link="AI\Context\%(RecursiveDir)%(Filename)%(Extension)" />
+
+		<Compile Include="..\..\Carreer_manager\Models\**\*.cs"
+				 Link="Models\%(RecursiveDir)%(Filename)%(Extension)" />
+
+		<Compile Include="..\..\Carreer_manager\Enums\**\*.cs"
+				 Link="Enums\%(RecursiveDir)%(Filename)%(Extension)" />
+
+		<Compile Include="..\..\Carreer_manager\Services\AI\Abstractions\**\*.cs"
+				 Link="AI\Abstractions\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\Configuration\**\*.cs"
+				 Link="AI\Configuration\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\Models\**\*.cs"
+				 Link="AI\Models\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\Providers\**\*.cs"
+				 Link="AI\Providers\%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+</Project>

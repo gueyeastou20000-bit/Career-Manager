@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <SolidColorBrush x:Key="CM.BackgroundBrush"
+                     Color="{StaticResource CM.Color.Background}" />
+
+    <SolidColorBrush x:Key="CM.SurfaceBrush"
+                     Color="{StaticResource CM.Color.Surface}" />
+
+    <SolidColorBrush x:Key="CM.CardBrush"
+                     Color="{StaticResource CM.Color.Card}" />
+
+    <SolidColorBrush x:Key="CM.CardHoverBrush"
+                     Color="{StaticResource CM.Color.CardHover}" />
+
+    <SolidColorBrush x:Key="CM.BorderBrush"
+                     Color="{StaticResource CM.Color.Border}" />
+
+    <SolidColorBrush x:Key="CM.BorderLightBrush"
+                     Color="{StaticResource CM.Color.BorderLight}" />
+
+    <SolidColorBrush x:Key="CM.MoneyGreenBrush"
+                     Color="{StaticResource CM.Color.MoneyGreen}" />
+
+    <SolidColorBrush x:Key="CM.LightGreenBrush"
+                     Color="{StaticResource CM.Color.LightGreen}" />
+
+    <SolidColorBrush x:Key="CM.DarkGreenBrush"
+                     Color="{StaticResource CM.Color.DarkGreen}" />
+
+    <SolidColorBrush x:Key="CM.TextPrimaryBrush"
+                     Color="{StaticResource CM.Color.TextPrimary}" />
+
+    <SolidColorBrush x:Key="CM.TextSecondaryBrush"
+                     Color="{StaticResource CM.Color.TextSecondary}" />
+
+    <SolidColorBrush x:Key="CM.TextDisabledBrush"
+                     Color="{StaticResource CM.Color.TextDisabled}" />
+
+    <SolidColorBrush x:Key="CM.SuccessBrush"
+                     Color="{StaticResource CM.Color.Success}" />
+
+    <SolidColorBrush x:Key="CM.WarningBrush"
+                     Color="{StaticResource CM.Color.Warning}" />
+
+    <SolidColorBrush x:Key="CM.DangerBrush"
+                     Color="{StaticResource CM.Color.Danger}" />
+
+    <SolidColorBrush x:Key="CM.InfoBrush"
+                     Color="{StaticResource CM.Color.Info}" />
+
+</ResourceDictionary>

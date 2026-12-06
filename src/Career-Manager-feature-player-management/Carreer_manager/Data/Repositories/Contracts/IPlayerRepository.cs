@@ -1,0 +1,30 @@
+
+using Carreer_manager.Enums;
+using Carreer_manager.Models;
+
+namespace Carreer_manager.Data.Repositories.Contracts;
+
+public interface IPlayerRepository
+{
+    Player? GetById(Guid id);
+
+    IReadOnlyList<Player> GetAll();
+
+    /// <summary>
+    /// Recherche les joueurs en combinant les critères renseignés.
+    /// Le nom est recherché partiellement ; SQLite LIKE par défaut est insensible
+    /// à la casse ASCII, mais ne garantit pas le repli de casse Unicode.
+    /// </summary>
+    IReadOnlyList<Player> Search(
+        string? name = null,
+        Guid? clubId = null,
+        ValidationStatus? status = null);
+
+    IReadOnlyList<Player> GetByClubId(Guid clubId);
+
+    void Add(Player player);
+
+    void Update(Player player);
+
+    void UpdateStatus(Guid playerId, ValidationStatus status);
+}

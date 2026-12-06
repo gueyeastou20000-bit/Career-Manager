@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="Carreer_manager.Pages.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel Padding="24,8,24,24" Spacing="20">
+            <Border
+                Height="220"
+                Background="{StaticResource CmHeroBrush}"
+                BorderBrush="{StaticResource CmBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="14">
+                <Grid>
+                    <Image
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Source="ms-appx:///Assets/hero.jpg"
+                        Stretch="UniformToFill" />
+                    <Grid>
+                        <Grid.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#EE0B0D0C" Offset="0" />
+                                <GradientStop Color="#990B0D0C" Offset="0.55" />
+                                <GradientStop Color="#220B0D0C" Offset="1" />
+                            </LinearGradientBrush>
+                        </Grid.Background>
+                    </Grid>
+                    <StackPanel Padding="28" VerticalAlignment="Center" Spacing="8">
+                        <TextBlock
+                            FontSize="30"
+                            FontWeight="Bold"
+                            Foreground="{StaticResource CmTextBrush}"
+                            Text="Bienvenue sur Career Manager" />
+                        <TextBlock
+                            Foreground="{StaticResource CmTextBrush}"
+                            Text="Un espace de travail pour la gestion et le suivi des joueurs." />
+                        <Border
+                            Width="60"
+                            Height="3"
+                            Margin="0,6,0,0"
+                            HorizontalAlignment="Left"
+                            Background="{StaticResource CmAccentBrush}"
+                            CornerRadius="2" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource CmCardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Style="{StaticResource CmSectionTitleStyle}" Text="État du tableau de bord" />
+                    <TextBlock
+                        Style="{StaticResource CmMutedTextStyle}"
+                        Text="Les indicateurs, activités récentes, performances, classements, tendances et prochains matchs présentés dans la maquette M1 n’étaient pas reliés aux données de l’application. Ils ne sont donc pas affichés comme des informations réelles."
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Style="{StaticResource CmMutedTextStyle}"
+                        Text="Ces éléments pourront être réintroduits lorsqu’ils seront alimentés par des sources réelles et vérifiables. Les commandes de démonstration et l’assistant IA non connecté ont également été retirés."
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,24 @@
+﻿
+# --- Build .NET & WinUI 3 ---
+[Bb]in/
+[Oo]bj/
+AppPackages/
+BundleArtifacts/
+Package.appxmanifest
+*.user
+*.userosscache
+*.suo
+*.vsidx
+*.v3.*
+*.nupkg
+*.snk
+.vs/
+.vscode/
+
+# --- Base de donnees locale SQLite & donnees temporaires ---
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log

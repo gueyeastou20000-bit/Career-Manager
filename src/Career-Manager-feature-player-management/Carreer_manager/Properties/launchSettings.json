@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Carreer_manager (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "Carreer_manager (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
