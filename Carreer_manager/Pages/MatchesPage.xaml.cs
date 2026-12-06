@@ -101,6 +101,16 @@ public sealed partial class MatchesPage : Page
             Frame.Navigate(typeof(MatchDetailPage), overview.Match.Id);
     }
 
+    private async void OnImportClick(object sender, RoutedEventArgs e)
+    {
+        var report = await MatchImportDialog.ShowAsync(XamlRoot, App.MatchImportService);
+        if (report is null)
+            return;
+
+        LoadFilters();
+        Search();
+    }
+
     private async void OnNewMatchClick(object sender, RoutedEventArgs e)
     {
         if (_competitions.Count == 0 || _clubs.Count < 2)

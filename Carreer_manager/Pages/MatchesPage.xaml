@@ -24,6 +24,9 @@
                 <TextBlock Text="SCOUTING &amp; ANALYSE" Style="{StaticResource CM.MutedText}" />
                 <TextBlock Text="Matchs" Style="{StaticResource CM.PageTitle}" />
             </StackPanel>
+            <Button Grid.Column="1" Content="Importer" Click="OnImportClick"
+                    Style="{StaticResource CM.SecondaryButton}" VerticalAlignment="Bottom"
+                    ToolTipService.ToolTip="Importer des matchs, statistiques et événements (JSON ou CSV)" />
             <Button Grid.Column="2" Content="Nouveau match" Click="OnNewMatchClick"
                     Style="{StaticResource CM.PrimaryButton}" VerticalAlignment="Bottom" />
         </Grid>

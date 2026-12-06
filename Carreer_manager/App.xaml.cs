@@ -74,6 +74,10 @@ namespace Carreer_manager
         public static IPerformanceHistoryService PerformanceHistoryService { get; } =
             new PerformanceHistoryService(MatchService, MatchPerformances, PlayerRatingService, Players, PlayerSeasonStats);
 
+        public static IMatchImportService MatchImportService { get; } =
+            new MatchImportService(MatchService, MatchPerformances, MatchEvents, Players,
+                new SqliteMatchImportWriter(Database.ConnectionFactory));
+
         protected override void OnLaunched(
             Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
