@@ -489,6 +489,8 @@ try
     AiContextEngineTestSuite.Run(Check);
     AiOrchestratorTestSuite.Run(Check);
     ScoutAiTestSuite.Run(Check);
+    BackOfficeAdminTestSuite.Run(Check);
+
     // Module Match & Performance Analysis (membre 4).
     MatchPersistenceTestSuite.Run(Check);
     MatchManagementTestSuite.Run(Check);
