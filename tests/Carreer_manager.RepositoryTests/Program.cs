@@ -4,6 +4,7 @@ using Carreer_manager.Data.Repositories.SQLite;
 using Carreer_manager.Enums;
 using Carreer_manager.Models;
 using Microsoft.Data.Sqlite;
+using Carreer_manager.RepositoryTests;
 
 string databasePath = Path.Combine(
     Path.GetTempPath(),
@@ -483,6 +484,7 @@ try
             throw new Exception("Les rapports du joueur n'ont pas été supprimés.");
     });
 
+    AiProviderTestSuite.Run(Check);
 
     Console.WriteLine();
     Console.WriteLine($"Résultat : {passed} réussi(s), {failed} échec(s).");

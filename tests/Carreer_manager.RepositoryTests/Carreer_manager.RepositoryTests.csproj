@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
@@ -20,6 +20,15 @@
 
 		<Compile Include="..\..\Carreer_manager\Enums\**\*.cs"
 				 Link="Enums\%(RecursiveDir)%(Filename)%(Extension)" />
+
+		<Compile Include="..\..\Carreer_manager\Services\AI\Abstractions\**\*.cs"
+				 Link="AI\Abstractions\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\Configuration\**\*.cs"
+				 Link="AI\Configuration\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\Models\**\*.cs"
+				 Link="AI\Models\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\Providers\**\*.cs"
+				 Link="AI\Providers\%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 
 </Project>
