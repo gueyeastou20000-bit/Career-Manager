@@ -54,6 +54,29 @@ internal static class AuthSessionTestSuite
         check("[Auth] inscription ne peut pas attribuer un rôle privilégié", () => { using var env = EnvironmentFixture.Create(); var result = env.Auth.RegisterAsync(new RegisterRequest("privileged@test.local", "Password123", "Password123", "Privileged", UserRole.Admin)).GetAwaiter().GetResult(); True(!result.Success && result.ErrorCode == AuthService.ErrRoleNotAllowed, "Rôle privilégié accepté à l'inscription."); });
         check("[Auth] rôle inconnu refusé à l'inscription", () => { using var env = EnvironmentFixture.Create(); var result = env.Auth.RegisterAsync(new RegisterRequest("unknown@test.local", "Password123", "Password123", "Unknown", (UserRole)99)).GetAwaiter().GetResult(); True(!result.Success && result.ErrorCode == AuthService.ErrRoleNotAllowed, "Rôle inconnu accepté."); });
         check("[Auth] nom trop court ou trop long refusé", () => { using var env = EnvironmentFixture.Create(); var shortResult = env.Auth.RegisterAsync(new RegisterRequest("short@test.local", "Password123", "Password123", "A")).GetAwaiter().GetResult(); var longResult = env.Auth.RegisterAsync(new RegisterRequest("long@test.local", "Password123", "Password123", new string('x', 101))).GetAwaiter().GetResult(); True(shortResult.ErrorCode == AuthService.ErrInvalidName && longResult.ErrorCode == AuthService.ErrInvalidName, "Longueur de nom non contrôlée."); });
+        check("[Auth] politique de mot de passe et confirmation respectées", () =>
+        {
+            using var env = EnvironmentFixture.Create();
+            var weak = env.Auth.RegisterAsync(new RegisterRequest("weak@test.local", "password", "password", "Weak")).GetAwaiter().GetResult();
+            var noDigit = env.Auth.RegisterAsync(new RegisterRequest("nodigit@test.local", "Password", "Password", "No Digit")).GetAwaiter().GetResult();
+            var mismatch = env.Auth.RegisterAsync(new RegisterRequest("mismatch@test.local", "Password123", "Password124", "Mismatch")).GetAwaiter().GetResult();
+            True(weak.ErrorCode == AuthService.ErrPasswordWeak && noDigit.ErrorCode == AuthService.ErrPasswordWeak && mismatch.ErrorCode == AuthService.ErrPasswordMismatch, "Validation du mot de passe incohérente.");
+        });
+        check("[Auth] inscription valide reste en attente sans ouvrir de session", () =>
+        {
+            using var env = EnvironmentFixture.Create();
+            var result = env.Auth.RegisterAsync(new RegisterRequest("new@test.local", "Password123", "Password123", "New User", UserRole.Player)).GetAwaiter().GetResult();
+            var login = env.Auth.LoginAsync("new@test.local", "Password123").GetAwaiter().GetResult();
+            True(result.Success && result.User?.Status == AccountStatus.PendingValidation && result.Session is null && !login.Success && login.ErrorCode == AuthService.ErrAccountPending, "Cycle PendingValidation incorrect.");
+        });
+        check("[Auth] email invalide et email déjà utilisé sont refusés", () =>
+        {
+            using var env = EnvironmentFixture.Create();
+            var invalid = env.Auth.RegisterAsync(new RegisterRequest("not-an-email", "Password123", "Password123", "Invalid Email")).GetAwaiter().GetResult();
+            var first = env.Auth.RegisterAsync(new RegisterRequest("duplicate@test.local", "Password123", "Password123", "First User")).GetAwaiter().GetResult();
+            var duplicate = env.Auth.RegisterAsync(new RegisterRequest("DUPLICATE@test.local", "Password123", "Password123", "Second User")).GetAwaiter().GetResult();
+            True(invalid.ErrorCode == AuthService.ErrInvalidEmail && first.Success && duplicate.ErrorCode == AuthService.ErrEmailExists, "Validation email incohérente.");
+        });
         check("[Auth] hash BCrypt malformé reste un refus contrôlé", () => { using var env = EnvironmentFixture.Create(); var user = env.CreateUser(AccountStatus.Active); env.Execute("UPDATE Users SET PasswordHash='not-a-bcrypt-hash' WHERE Id=$id", ("$id", user.Id.ToString("D"))); var result = env.Auth.LoginAsync(user.Email, "Password123").GetAwaiter().GetResult(); True(!result.Success && result.ErrorCode == AuthService.ErrInvalidCreds, "Hash malformé non traité comme un refus."); });
         check("[Roles] M3Role invalide échoue fermé", () => { using var env = EnvironmentFixture.Create(); var id = Guid.NewGuid(); env.Execute("INSERT INTO Users(Id,FullName,Email,Role,M3Role,Status,IsActive,CreatedAt,PasswordHash) VALUES($id,'Invalid','invalid@test.local',0,99,1,1,$created,'')", ("$id", id.ToString("D")), ("$created", DateTimeOffset.UtcNow.ToString("O"))); bool rejected = false; try { _ = env.Users.FindByIdAsync(id).GetAwaiter().GetResult(); } catch (InvalidDataException) { rejected = true; } True(rejected, "M3Role invalide accepté."); });
         check("[Roles] ligne legacy sans M3Role conserve son rôle historique", () => { using var env = EnvironmentFixture.Create(); var id = Guid.NewGuid(); env.Execute("INSERT INTO Users(Id,FullName,Email,Role,M3Role,Status,IsActive,CreatedAt,PasswordHash) VALUES($id,'Legacy','legacy@test.local',0,NULL,1,1,$created,'')", ("$id", id.ToString("D")), ("$created", DateTimeOffset.UtcNow.ToString("O"))); var user = env.Users.FindByIdAsync(id).GetAwaiter().GetResult()!; True(user.LegacyRole == Carreer_manager.Enums.UserRole.Scout && user.Role == UserRole.Scout && user.CanonicalRole is null, "Mapping legacy incorrect."); });

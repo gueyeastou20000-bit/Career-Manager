@@ -1,11 +1,15 @@
 using CanonicalUserRole = Carreer_manager.Domain.Enums.UserRole;
 using LegacyUserRole = Carreer_manager.Enums.UserRole;
+using Carreer_manager.Auth;
 using Carreer_manager.Contracts;
 using Carreer_manager.Contracts.DTOs;
 using Carreer_manager.Services.Navigation;
+using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using System.Text.RegularExpressions;
 
 namespace Carreer_manager;
 
@@ -15,7 +19,21 @@ public sealed partial class MainWindow : Window
     private readonly IAuthService _authService;
     private readonly ISessionService _sessionService;
     private bool _loginInProgress;
+    private bool _registerInProgress;
     private bool _navigationAvailable;
+
+    private static readonly CanonicalUserRole[] PublicRegistrationRoles =
+    {
+        CanonicalUserRole.Player,
+        CanonicalUserRole.Scout,
+        CanonicalUserRole.Manager,
+        CanonicalUserRole.Analyst,
+        CanonicalUserRole.VideoAnalyst
+    };
+
+    private static readonly Regex EmailPattern = new(
+        @"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+        RegexOptions.CultureInvariant);
 
     public MainWindow()
     {
@@ -29,11 +47,49 @@ public sealed partial class MainWindow : Window
         _authService = App.AuthService;
         _sessionService = App.SessionService;
         _sessionService.SessionChanged += SessionChanged;
+        RegisterRoleComboBox.ItemsSource = PublicRegistrationRoles;
+        RegisterRoleComboBox.SelectedIndex = 0;
 
         _navigationService.Initialize(NavFrame, NavView);
         _navigationService.ClearMenu();
         UpdateAuthenticationShell();
         _ = RestoreCurrentProcessSessionAsync();
+    }
+
+    private void ShowRegisterButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_sessionService.IsAuthenticated)
+            return;
+
+        LoginPanel.Visibility = Visibility.Collapsed;
+        RegisterPanel.Visibility = Visibility.Visible;
+        LoginInfoBar.IsOpen = false;
+        RegisterInfoBar.IsOpen = false;
+    }
+
+    private void ShowLoginButton_Click(object sender, RoutedEventArgs e)
+    {
+        RegisterPanel.Visibility = Visibility.Collapsed;
+        LoginPanel.Visibility = Visibility.Visible;
+        RegisterInfoBar.IsOpen = false;
+        LoginInfoBar.IsOpen = false;
+    }
+
+    private void AuthOverlay_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        bool compact = e.NewSize.Width < 980;
+        AuthBrandPanel.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        AuthContentGrid.ColumnDefinitions[0].Width = compact
+            ? new GridLength(0)
+            : new GridLength(1, GridUnitType.Star);
+        AuthContentGrid.ColumnDefinitions[1].Width = compact
+            ? new GridLength(1, GridUnitType.Star)
+            : new GridLength(420);
+        Grid.SetColumn(AuthFormScroller, compact ? 0 : 1);
+        AuthContentGrid.Padding = compact ? new Thickness(16, 12, 16, 12) : new Thickness(48, 32, 48, 32);
+        AuthFormScroller.HorizontalAlignment = compact ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
+        AuthFormScroller.VerticalAlignment = VerticalAlignment.Stretch;
+        AuthCard.Padding = compact ? new Thickness(20) : new Thickness(30);
     }
 
     private async Task RestoreCurrentProcessSessionAsync()
@@ -100,11 +156,8 @@ public sealed partial class MainWindow : Window
 
         string email = LoginEmailTextBox.Text?.Trim() ?? string.Empty;
         string password = LoginPasswordBox.Password ?? string.Empty;
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-        {
-            ShowLoginError("Saisissez votre email et votre mot de passe.");
+        if (!ValidateLoginFields(email, password))
             return;
-        }
 
         _loginInProgress = true;
         LoginButton.IsEnabled = false;
@@ -117,7 +170,10 @@ public sealed partial class MainWindow : Window
             AuthResult result = await _authService.LoginAsync(email, password);
             if (!result.Success)
             {
-                ShowLoginError("Identifiants invalides ou compte non disponible.");
+                if (result.ErrorCode == AuthService.ErrInvalidEmail)
+                    SetValidation(LoginEmailValidation, false, "Saisissez une adresse email valide.");
+                else
+                    ShowLoginError(GetLoginMessage(result));
                 return;
             }
 
@@ -136,6 +192,142 @@ public sealed partial class MainWindow : Window
             LoginProgressRing.Visibility = Visibility.Collapsed;
         }
     }
+
+    private async void RegisterButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_registerInProgress)
+            return;
+
+        string fullName = RegisterFullNameTextBox.Text?.Trim() ?? string.Empty;
+        string email = RegisterEmailTextBox.Text?.Trim() ?? string.Empty;
+        string password = RegisterPasswordBox.Password ?? string.Empty;
+        string confirmation = RegisterConfirmPasswordBox.Password ?? string.Empty;
+        if (!ValidateRegistrationFields(fullName, email, password, confirmation,
+                RegisterRoleComboBox.SelectedItem, out CanonicalUserRole requestedRole))
+            return;
+
+        _registerInProgress = true;
+        RegisterButton.IsEnabled = false;
+        RegisterProgressRing.Visibility = Visibility.Visible;
+        RegisterProgressRing.IsActive = true;
+        RegisterInfoBar.IsOpen = false;
+
+        try
+        {
+            RegisterRequest request = new(email, password, confirmation, fullName, requestedRole);
+            AuthResult result = await _authService.RegisterAsync(request);
+            if (!result.Success)
+            {
+                ShowRegistrationServiceError(result);
+                return;
+            }
+
+            RegisterPasswordBox.Password = string.Empty;
+            RegisterConfirmPasswordBox.Password = string.Empty;
+            ShowRegisterMessage("Account created. It is pending validation; return to sign in when it is activated.", true);
+        }
+        catch
+        {
+            ShowRegisterMessage("Registration is unavailable. Please try again later.", false);
+        }
+        finally
+        {
+            _registerInProgress = false;
+            RegisterButton.IsEnabled = true;
+            RegisterProgressRing.IsActive = false;
+            RegisterProgressRing.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void ShowRegisterMessage(string message, bool success)
+    {
+        RegisterInfoBar.Message = message;
+        RegisterInfoBar.Severity = success ? InfoBarSeverity.Success : InfoBarSeverity.Error;
+        RegisterInfoBar.IsOpen = true;
+    }
+
+    private void ShowRegistrationServiceError(AuthResult result)
+    {
+        switch (result.ErrorCode)
+        {
+            case AuthService.ErrEmailExists:
+                SetValidation(RegisterEmailValidation, false, "Cette adresse email est deja utilisee.");
+                break;
+            case AuthService.ErrInvalidEmail:
+                SetValidation(RegisterEmailValidation, false, "Saisissez une adresse email valide.");
+                break;
+            case AuthService.ErrPasswordWeak:
+                SetValidation(RegisterPasswordValidation, false, PasswordPolicyMessage);
+                break;
+            case AuthService.ErrPasswordMismatch:
+                SetValidation(RegisterConfirmValidation, false, "Les deux mots de passe ne correspondent pas.");
+                break;
+            case AuthService.ErrInvalidName:
+                SetValidation(RegisterNameValidation, false, "Le nom complet doit contenir entre 2 et 100 caracteres.");
+                break;
+            case AuthService.ErrRoleNotAllowed:
+                SetValidation(RegisterRoleValidation, false, "Selectionnez un type de compte autorise.");
+                break;
+            default:
+                ShowRegisterMessage("Nous ne pouvons pas creer ce compte pour le moment.", false);
+                break;
+        }
+    }
+
+    private bool ValidateLoginFields(string email, string password)
+    {
+        bool emailValid = IsValidEmail(email);
+        bool passwordValid = !string.IsNullOrWhiteSpace(password);
+        SetValidation(LoginEmailValidation, emailValid, "Saisissez une adresse email valide.");
+        SetValidation(LoginPasswordValidation, passwordValid, "Saisissez votre mot de passe.");
+        return emailValid && passwordValid;
+    }
+
+    private bool ValidateRegistrationFields(
+        string fullName,
+        string email,
+        string password,
+        string confirmation,
+        object? selectedRole,
+        out CanonicalUserRole requestedRole)
+    {
+        requestedRole = default;
+        bool nameValid = fullName.Length is >= 2 and <= 100;
+        bool emailValid = IsValidEmail(email);
+        bool passwordValid = AuthService.IsPasswordStrong(password);
+        bool confirmationValid = !string.IsNullOrEmpty(confirmation) && password == confirmation;
+        bool roleValid = selectedRole is CanonicalUserRole role && PublicRegistrationRoles.Contains(role);
+        if (roleValid)
+            requestedRole = (CanonicalUserRole)selectedRole!;
+
+        SetValidation(RegisterNameValidation, nameValid, "Le nom complet est obligatoire (2 a 100 caracteres).");
+        SetValidation(RegisterEmailValidation, emailValid, "Saisissez une adresse email valide.");
+        SetValidation(RegisterPasswordValidation, passwordValid, PasswordPolicyMessage);
+        SetValidation(RegisterConfirmValidation, confirmationValid, "Les deux mots de passe ne correspondent pas.");
+        SetValidation(RegisterRoleValidation, roleValid, "Selectionnez un type de compte autorise.");
+        return nameValid && emailValid && passwordValid && confirmationValid && roleValid;
+    }
+
+    private static bool IsValidEmail(string email)
+        => email.Length <= 254 && EmailPattern.IsMatch(email);
+
+    private static void SetValidation(TextBlock target, bool valid, string invalidMessage)
+    {
+        target.Text = valid ? "OK" : invalidMessage;
+        target.Foreground = new SolidColorBrush(valid ? Colors.LightGreen : Colors.OrangeRed);
+        target.Visibility = Visibility.Visible;
+    }
+
+    private static string GetLoginMessage(AuthResult result)
+        => result.ErrorCode switch
+        {
+            AuthService.ErrAccountPending => "Votre compte est en attente de validation.",
+            AuthService.ErrAccountSuspended => "Ce compte est actuellement indisponible.",
+            _ => "Email ou mot de passe incorrect."
+        };
+
+    private const string PasswordPolicyMessage =
+        "8 a 128 caracteres, avec une majuscule, une minuscule et un chiffre.";
 
     private async void LogoutButton_Click(object sender, RoutedEventArgs e)
     {
