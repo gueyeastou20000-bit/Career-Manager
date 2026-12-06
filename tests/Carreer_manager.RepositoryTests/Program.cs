@@ -487,6 +487,8 @@ try
     AiProviderTestSuite.Run(Check);
     IdentityAuthorizationTestSuite.Run(Check);
     AiContextEngineTestSuite.Run(Check);
+    AiOrchestratorTestSuite.Run(Check);
+    ScoutAiTestSuite.Run(Check);
 
     Console.WriteLine();
     Console.WriteLine($"Résultat : {passed} réussi(s), {failed} échec(s).");

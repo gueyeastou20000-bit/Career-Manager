@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Carreer_manager.Enums;
 using Carreer_manager.Services.AI.Authorization;
 
 namespace Carreer_manager.Services.AI.Context;
@@ -30,6 +31,15 @@ public enum AiContextMalformedDataBehavior
 }
 
 /// <summary>
+/// Explicit, bounded SQL search criteria for player discovery, separate from LLM prompt text.
+/// </summary>
+public sealed record AiPlayerSearchFilter(
+    string? NameContains = null,
+    Guid? ClubId = null,
+    string? PrimaryPosition = null,
+    ValidationStatus? Status = null);
+
+/// <summary>
 /// Request values identify desired resources only. They are never identity or authorization evidence.
 /// </summary>
 public sealed record AiContextRequest(
@@ -37,7 +47,9 @@ public sealed record AiContextRequest(
     AiResourceDescriptor? Resource,
     IReadOnlyList<Guid>? ResourceIds = null,
     string? Query = null,
-    Guid? CorrelationId = null);
+    Guid? CorrelationId = null,
+    int? MaxItems = null,
+    AiPlayerSearchFilter? SearchFilter = null);
 
 /// <summary>Internal source provenance. Timestamps are optional and must not be fabricated.</summary>
 public sealed record AiContextSource(

@@ -20,6 +20,17 @@ public interface IPlayerRepository
         Guid? clubId = null,
         ValidationStatus? status = null);
 
+    /// <summary>
+    /// Recherche bornée de joueurs en lecture seule avec limite SQL obligatoire.
+    /// </summary>
+    IReadOnlyList<Player> SearchBounded(
+        string? name = null,
+        Guid? clubId = null,
+        ValidationStatus? status = null,
+        int limit = 25,
+        string? primaryPosition = null,
+        int offset = 0);
+
     IReadOnlyList<Player> GetByClubId(Guid clubId);
 
     void Add(Player player);
