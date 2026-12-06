@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="Carreer_manager.Pages.ClubsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="24,20" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Text="Consultation &amp; Gestion des Clubs" Style="{StaticResource CM.PageTitle}" />
+            <TextBlock Text="Référentiel des clubs, ligues d'appartenance et formulaire de création/modification" Style="{StaticResource CM.Subtitle}" />
+        </StackPanel>
+
+        <!-- Barre de recherche et filtres -->
+        <Border Grid.Row="1" Style="{StaticResource CM.Panel}">
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.5*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBox
+                    x:Name="SearchBox"
+                    Grid.Column="0"
+                    PlaceholderText="Rechercher un club, une ville ou un pays..."
+                    Style="{StaticResource CM.Input}"
+                    TextChanged="Filter_Changed" />
+
+                <ComboBox
+                    x:Name="LeagueFilterBox"
+                    Grid.Column="1"
+                    HorizontalAlignment="Stretch"
+                    SelectionChanged="LeagueFilter_Changed" />
+
+                <Button
+                    Grid.Column="2"
+                    Content="Actualiser"
+                    Style="{StaticResource CM.SecondaryButton}"
+                    Click="Refresh_Click" />
+
+                <Button
+                    x:Name="NewClubBtn"
+                    Grid.Column="3"
+                    Content="+ Nouveau club"
+                    Style="{StaticResource CM.PrimaryButton}"
+                    Click="NewClub_Click" />
+            </Grid>
+        </Border>
+
+        <!-- Contenu principal : Liste à gauche, Formulaire à droite -->
+        <Grid Grid.Row="2" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.2*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Liste des clubs + état chargement + liste vide -->
+            <Border Grid.Column="0" Style="{StaticResource CM.Card}">
+                <Grid>
+                    <ProgressRing
+                        x:Name="ClubsLoadingRing"
+                        Width="36"
+                        Height="36"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        IsActive="False"
+                        Visibility="Collapsed" />
+
+                    <StackPanel
+                        x:Name="ClubsEmptyPanel"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="10"
+                        Visibility="Collapsed">
+                        <TextBlock Text="Aucun club trouvé" HorizontalAlignment="Center" Style="{StaticResource CM.SectionTitle}" />
+                        <TextBlock Text="Modifiez votre recherche ou créez un nouveau club." HorizontalAlignment="Center" Style="{StaticResource CM.MutedText}" />
+                        <Button Content="Réinitialiser les filtres" HorizontalAlignment="Center" Style="{StaticResource CM.SecondaryButton}" Click="ResetFilters_Click" />
+                    </StackPanel>
+
+                    <ListView
+                        x:Name="ClubsListView"
+                        SelectionMode="Single"
+                        SelectionChanged="ClubsListView_SelectionChanged">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Padding="6,10" Spacing="2">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" />
+                                    <TextBlock Style="{StaticResource CM.MutedText}">
+                                        <Run Text="{Binding City}" />
+                                        <Run Text=", " />
+                                        <Run Text="{Binding Country}" />
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding LeagueName}" FontSize="12" Foreground="{StaticResource CM.LightGreenBrush}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </Border>
+
+            <!-- Formulaire création / modification club -->
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <Border Style="{StaticResource CM.Card}">
+                    <StackPanel Spacing="12">
+                        <TextBlock x:Name="ClubFormTitle" Text="Créer un club" Style="{StaticResource CM.SectionTitle}" />
+
+                        <InfoBar x:Name="ClubFormInfoBar" IsOpen="False" IsClosable="True" />
+
+                        <TextBox
+                            x:Name="ClubNameBox"
+                            Header="Nom du club *"
+                            PlaceholderText="Ex : Stade Rennais FC (2-100 car.)"
+                            Style="{StaticResource CM.Input}" />
+
+                        <TextBox
+                            x:Name="ClubCountryBox"
+                            Header="Pays *"
+                            PlaceholderText="Ex : France"
+                            Style="{StaticResource CM.Input}" />
+
+                        <TextBox
+                            x:Name="ClubCityBox"
+                            Header="Ville *"
+                            PlaceholderText="Ex : Rennes"
+                            Style="{StaticResource CM.Input}" />
+
+                        <ComboBox
+                            x:Name="ClubLeagueBox"
+                            Header="Ligue de rattachement (optionnel)"
+                            HorizontalAlignment="Stretch" />
+
+                        <TextBox
+                            x:Name="ClubLogoBox"
+                            Header="Chemin logo (optionnel)"
+                            PlaceholderText="Assets/club_logo.png"
+                            Style="{StaticResource CM.Input}" />
+
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                            <Button
+                                x:Name="SaveClubBtn"
+                                Content="Enregistrer"
+                                Style="{StaticResource CM.PrimaryButton}"
+                                Click="SaveClub_Click" />
+                            <Button
+                                Content="Réinitialiser"
+                                Style="{StaticResource CM.SecondaryButton}"
+                                Click="NewClub_Click" />
+                            <Button
+                                x:Name="DeleteClubBtn"
+                                Content="Supprimer"
+                                Visibility="Collapsed"
+                                Style="{StaticResource CM.DangerButton}"
+                                Click="DeleteClub_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Page>

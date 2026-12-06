@@ -7,49 +7,47 @@ public static class NavigationCatalog
     private static readonly UserRole[] StaffRoles = new UserRole[]
     {
         UserRole.Scout,
+        UserRole.Analyst,
         UserRole.VideoAnalyst,
         UserRole.Manager,
         UserRole.DataModerator,
+        UserRole.Admin,
         UserRole.SystemAdmin
     };
 
     private static readonly UserRole[] AdminRoles = new UserRole[]
     {
         UserRole.DataModerator,
+        UserRole.Admin,
         UserRole.SystemAdmin
     };
 
     private static readonly UserRole[] AllRoles = new UserRole[]
     {
-        UserRole.Scout,
-        UserRole.VideoAnalyst,
-        UserRole.Manager,
         UserRole.Player,
+        UserRole.Scout,
+        UserRole.Manager,
+        UserRole.Analyst,
+        UserRole.VideoAnalyst,
         UserRole.DataModerator,
+        UserRole.Admin,
         UserRole.SystemAdmin
     };
 
     public static IReadOnlyList<AppRoute> AllRoutes { get; } = new AppRoute[]
     {
         new("Home", "Accueil", "\uE80F", "General", AllRoles),
-
-        // Espace Scouting & Analyse
-        new("Players", "Joueurs & Stats", "\uE716", "Scouting", StaffRoles),
-        new("PitchMap", "Analyse Terrain", "\uE707", "Scouting", StaffRoles),
-        new("Reports", "Rapports Scouts", "\uE8A5", "Scouting", StaffRoles),
-        new("ScoutAssistant", "Assistant Scout IA", "\uE99A", "Scouting", StaffRoles),
-
-        // Espace Joueur
-        new("MyProfile", "Mon Profil Joueur", "\uE77B", "PlayerPortal", new UserRole[] { UserRole.Player }),
-        new("MyStats", "Mes Stats & Matchs", "\uE9D9", "PlayerPortal", new UserRole[] { UserRole.Player }),
+        new("Profile", "Mon Profil", "\uE77B", "Account", AllRoles),
+        new("Sessions", "Sessions", "\uE72E", "Account", AllRoles),
+        new("Clubs", "Clubs", "\uE821", "Competitions", AllRoles),
+        new("Competitions", "Ligues & Compétitions", "\uE7C1", "Competitions", AllRoles),
 
         // Espace Gestion / Back-Office
-        new("AuditTickets", "Contrôle Qualité (QA)", "\uE7BA", "Admin", AdminRoles),
-        new("UsersRoles", "Utilisateurs & Rôles", "\uE716", "Admin", AdminRoles),
-        new("AdminAssistant", "Assistant Gestion IA", "\uE90F", "Admin", AdminRoles),
+        new("UsersRoles", "Comptes & Rôles", "\uE716", "Admin", AdminRoles),
 
-        // Paramètres
-        new("Settings", "Paramètres", "\uE713", "General", AllRoles)
+        // Paramètres & À propos
+        new("Settings", "Paramètres", "\uE713", "General", AllRoles),
+        new("About", "À propos", "\uE946", "General", AllRoles)
     };
 
     public static IReadOnlyList<AppRoute> GetRoutesForRole(UserRole role)

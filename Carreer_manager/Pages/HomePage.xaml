@@ -4,16 +4,74 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:local="using:Carreer_manager.Pages"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid Padding="24,16,24,16" RowSpacing="24">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-        <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Home" />
-        <TextBlock Grid.Row="1" Text="This is the Home page" />
-    </Grid>
+    <ScrollViewer Padding="24,20" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="20">
+            <StackPanel Spacing="4">
+                <TextBlock x:Name="WelcomeTitle" Text="Tableau de bord — Membre 3" Style="{StaticResource CM.PageTitle}" />
+                <TextBlock x:Name="WelcomeSubtitle" Text="Identité vérifiée, périmètre organisationnel et accès compétitions" Style="{StaticResource CM.Subtitle}" />
+            </StackPanel>
+
+            <ProgressRing x:Name="LoadingRing" Width="28" Height="28" IsActive="False" Visibility="Collapsed" />
+
+            <!-- KPIs -->
+            <Grid ColumnSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CM.Card}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Ligues" Style="{StaticResource CM.MutedText}" />
+                        <TextBlock x:Name="LeaguesCountText" Text="0" Style="{StaticResource CM.MetricValue}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CM.Card}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Clubs" Style="{StaticResource CM.MutedText}" />
+                        <TextBlock x:Name="ClubsCountText" Text="0" Style="{StaticResource CM.MetricValue}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CM.Card}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Compétitions" Style="{StaticResource CM.MutedText}" />
+                        <TextBlock x:Name="CompetitionsCountText" Text="0" Style="{StaticResource CM.MetricValue}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource CM.Card}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Périmètre IA vérifié" Style="{StaticResource CM.MutedText}" />
+                        <TextBlock x:Name="ScopeBadgeText" Text="—" Style="{StaticResource CM.SectionTitle}" Foreground="{StaticResource CM.LightGreenBrush}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Contexte d'identité Membre 5 -->
+            <Border Style="{StaticResource CM.Card}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Contexte d'identité de confiance (IIdentityAccessService)" Style="{StaticResource CM.SectionTitle}" />
+                    <TextBlock x:Name="IdentitySummaryText" TextWrapping="Wrap" Style="{StaticResource CM.BodyText}" />
+                    <TextBlock x:Name="PermissionsSummaryText" TextWrapping="Wrap" Style="{StaticResource CM.MutedText}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Accès rapides -->
+            <Border Style="{StaticResource CM.Panel}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Actions rapides" Style="{StaticResource CM.SectionTitle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Content="Mon Profil" Style="{StaticResource CM.PrimaryButton}" Click="GoProfile_Click" />
+                        <Button Content="Gérer les Sessions" Style="{StaticResource CM.SecondaryButton}" Click="GoSessions_Click" />
+                        <Button Content="Consulter les Clubs" Style="{StaticResource CM.SecondaryButton}" Click="GoClubs_Click" />
+                        <Button Content="Ligues &amp; Compétitions" Style="{StaticResource CM.SecondaryButton}" Click="GoCompetitions_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
 </Page>

@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="Carreer_manager.Pages.CompetitionsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="24,20" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Ligues &amp; Compétitions" Style="{StaticResource CM.PageTitle}" />
+                <TextBlock Text="Consultation, filtrage, création/modification des ligues, compétitions et clubs participants" Style="{StaticResource CM.Subtitle}" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="TabCompetitionsBtn" Content="Compétitions" Style="{StaticResource CM.PrimaryButton}" Click="ShowCompetitionsTab_Click" />
+                <Button x:Name="TabLeaguesBtn" Content="Ligues" Style="{StaticResource CM.SecondaryButton}" Click="ShowLeaguesTab_Click" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Filtres -->
+        <Border Grid.Row="1" Style="{StaticResource CM.Panel}">
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.4*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBox
+                    x:Name="SearchBox"
+                    Grid.Column="0"
+                    PlaceholderText="Rechercher par nom, saison, pays..."
+                    Style="{StaticResource CM.Input}"
+                    TextChanged="Filter_Changed" />
+
+                <ComboBox
+                    x:Name="LeagueFilterBox"
+                    Grid.Column="1"
+                    HorizontalAlignment="Stretch"
+                    SelectionChanged="ComboFilter_Changed" />
+
+                <ComboBox
+                    x:Name="TypeFilterBox"
+                    Grid.Column="2"
+                    HorizontalAlignment="Stretch"
+                    SelectionChanged="ComboFilter_Changed" />
+
+                <Button
+                    Grid.Column="3"
+                    Content="Actualiser"
+                    Style="{StaticResource CM.SecondaryButton}"
+                    Click="Refresh_Click" />
+            </Grid>
+        </Border>
+
+        <!-- SECTION COMPÉTITIONS -->
+        <Grid x:Name="CompetitionsSectionGrid" Grid.Row="2" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.2*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CM.Card}">
+                <Grid>
+                    <ProgressRing x:Name="CompLoadingRing" Width="36" Height="36" IsActive="False" Visibility="Collapsed" />
+
+                    <StackPanel x:Name="CompEmptyPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" Visibility="Collapsed">
+                        <TextBlock Text="Aucune compétition trouvée" HorizontalAlignment="Center" Style="{StaticResource CM.SectionTitle}" />
+                        <Button Content="Réinitialiser les filtres" HorizontalAlignment="Center" Style="{StaticResource CM.SecondaryButton}" Click="ResetFilters_Click" />
+                    </StackPanel>
+
+                    <ListView x:Name="CompetitionsListView" SelectionMode="Single" SelectionChanged="CompetitionsListView_SelectionChanged">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Padding="6,10" Spacing="2">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" />
+                                    <TextBlock Style="{StaticResource CM.MutedText}">
+                                        <Run Text="{Binding Season}" />
+                                        <Run Text=" · " />
+                                        <Run Text="{Binding Type}" />
+                                        <Run Text=" · " />
+                                        <Run Text="{Binding Country}" />
+                                    </TextBlock>
+                                    <TextBlock FontSize="12" Foreground="{StaticResource CM.LightGreenBrush}">
+                                        <Run Text="Clubs inscrits : " />
+                                        <Run Text="{Binding ParticipatingClubsCount}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="14">
+                    <Border Style="{StaticResource CM.Card}">
+                        <StackPanel Spacing="10">
+                            <TextBlock x:Name="CompFormTitle" Text="Créer une compétition" Style="{StaticResource CM.SectionTitle}" />
+                            <InfoBar x:Name="CompFormInfoBar" IsOpen="False" IsClosable="True" />
+
+                            <TextBox x:Name="CompNameBox" Header="Nom *" PlaceholderText="Ex : Coupe de la Ligue" Style="{StaticResource CM.Input}" />
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="CompSeasonBox" Grid.Column="0" Header="Saison *" Text="2025-2026" Style="{StaticResource CM.Input}" />
+                                <TextBox x:Name="CompCountryBox" Grid.Column="1" Header="Pays / Zone *" PlaceholderText="France" Style="{StaticResource CM.Input}" />
+                            </Grid>
+
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="CompTypeBox" Grid.Column="0" Header="Catégorie *" HorizontalAlignment="Stretch" />
+                                <ComboBox x:Name="CompLeagueBox" Grid.Column="1" Header="Ligue associée (optionnel)" HorizontalAlignment="Stretch" />
+                            </Grid>
+
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="CompStartBox" Grid.Column="0" Header="Début (YYYY-MM-DD)" PlaceholderText="2025-08-15" Style="{StaticResource CM.Input}" />
+                                <TextBox x:Name="CompEndBox" Grid.Column="1" Header="Fin (YYYY-MM-DD)" PlaceholderText="2026-05-30" Style="{StaticResource CM.Input}" />
+                            </Grid>
+
+                            <CheckBox x:Name="CompIsActiveCheck" Content="Compétition active" IsChecked="True" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="SaveCompBtn" Content="Enregistrer" Style="{StaticResource CM.PrimaryButton}" Click="SaveCompetition_Click" />
+                                <Button Content="Nouveau" Style="{StaticResource CM.SecondaryButton}" Click="NewCompetition_Click" />
+                                <Button x:Name="DeleteCompBtn" Content="Supprimer" Visibility="Collapsed" Style="{StaticResource CM.DangerButton}" Click="DeleteCompetition_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Clubs participants à la compétition sélectionnée -->
+                    <Border x:Name="CompClubsPanel" Style="{StaticResource CM.Card}" Visibility="Collapsed">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Clubs inscrits à cette compétition" Style="{StaticResource CM.SectionTitle}" />
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="AssignClubBox" Grid.Column="0" HorizontalAlignment="Stretch" />
+                                <Button x:Name="AssignClubBtn" Grid.Column="1" Content="Inscrire" Style="{StaticResource CM.PrimaryButton}" Click="AssignClubToCompetition_Click" />
+                            </Grid>
+                            <ListView x:Name="CompClubsListView" SelectionMode="None" MaxHeight="160">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Padding="4,6">
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                            <Button Content="Retirer" Tag="{Binding Id}" HorizontalAlignment="Right" Style="{StaticResource CM.SecondaryButton}" Click="RemoveClubFromCompetition_Click" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- SECTION LIGUES -->
+        <Grid x:Name="LeaguesSectionGrid" Grid.Row="2" ColumnSpacing="16" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.2*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CM.Card}">
+                <Grid>
+                    <StackPanel x:Name="LeaguesEmptyPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" Visibility="Collapsed">
+                        <TextBlock Text="Aucune ligue trouvée" HorizontalAlignment="Center" Style="{StaticResource CM.SectionTitle}" />
+                    </StackPanel>
+
+                    <ListView x:Name="LeaguesListView" SelectionMode="Single" SelectionChanged="LeaguesListView_SelectionChanged">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Padding="6,10" Spacing="2">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" />
+                                    <TextBlock Style="{StaticResource CM.MutedText}">
+                                        <Run Text="{Binding Country}" />
+                                        <Run Text=" · Division " />
+                                        <Run Text="{Binding Tier}" />
+                                    </TextBlock>
+                                    <TextBlock FontSize="12" Foreground="{StaticResource CM.LightGreenBrush}">
+                                        <Run Text="{Binding ClubsCount}" />
+                                        <Run Text=" club(s) · " />
+                                        <Run Text="{Binding CompetitionsCount}" />
+                                        <Run Text=" compétition(s)" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource CM.Card}" VerticalAlignment="Top">
+                <StackPanel Spacing="12">
+                    <TextBlock x:Name="LeagueFormTitle" Text="Créer une ligue" Style="{StaticResource CM.SectionTitle}" />
+                    <InfoBar x:Name="LeagueFormInfoBar" IsOpen="False" IsClosable="True" />
+
+                    <TextBox x:Name="LeagueNameBox" Header="Nom de la ligue *" PlaceholderText="Ex : National 1" Style="{StaticResource CM.Input}" />
+                    <TextBox x:Name="LeagueCountryBox" Header="Pays *" PlaceholderText="Ex : France" Style="{StaticResource CM.Input}" />
+                    <NumberBox x:Name="LeagueTierBox" Header="Division (Tier 1 à 10) *" Value="1" Minimum="1" Maximum="10" SpinButtonPlacementMode="Inline" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="SaveLeagueBtn" Content="Enregistrer" Style="{StaticResource CM.PrimaryButton}" Click="SaveLeague_Click" />
+                        <Button Content="Nouveau" Style="{StaticResource CM.SecondaryButton}" Click="NewLeague_Click" />
+                        <Button x:Name="DeleteLeagueBtn" Content="Supprimer" Visibility="Collapsed" Style="{StaticResource CM.DangerButton}" Click="DeleteLeague_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

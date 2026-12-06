@@ -16,11 +16,17 @@ public sealed class NavigationService : INavigationService
         _routeMap = routeMap ?? new Dictionary<string, Type>(StringComparer.OrdinalIgnoreCase)
         {
             ["Home"] = typeof(HomePage),
-            ["Settings"] = typeof(SettingsPage)
+            ["Profile"] = typeof(ProfilePage),
+            ["Sessions"] = typeof(SessionsPage),
+            ["Clubs"] = typeof(ClubsPage),
+            ["Competitions"] = typeof(CompetitionsPage),
+            ["UsersRoles"] = typeof(UsersAdminPage),
+            ["Settings"] = typeof(SettingsPage),
+            ["About"] = typeof(AboutPage)
         };
     }
 
-    public UserRole CurrentRole { get; set; } = UserRole.Scout;
+    public UserRole CurrentRole { get; set; } = UserRole.Player;
 
     public void Initialize(Frame frame, NavigationView navigationView)
     {

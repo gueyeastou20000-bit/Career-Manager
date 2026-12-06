@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="Carreer_manager.Pages.ProfilePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <ScrollViewer Padding="24,20" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="18">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Mon Profil Utilisateur" Style="{StaticResource CM.PageTitle}" />
+                <TextBlock Text="Consultation du compte, édition du profil, mot de passe et périmètre d'accès" Style="{StaticResource CM.Subtitle}" />
+            </StackPanel>
+
+            <ProgressRing x:Name="ProfileLoadingRing" Width="28" Height="28" IsActive="False" Visibility="Collapsed" />
+
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Identité & Modification du profil -->
+                <Border Grid.Column="0" Style="{StaticResource CM.Card}">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Informations du compte" Style="{StaticResource CM.SectionTitle}" />
+
+                        <InfoBar x:Name="ProfileInfoBar" IsOpen="False" IsClosable="True" />
+
+                        <TextBlock x:Name="UserIdText" Style="{StaticResource CM.MutedText}" />
+                        <TextBlock x:Name="UserEmailText" Style="{StaticResource CM.BodyText}" />
+                        <TextBlock x:Name="UserRoleStatusText" Foreground="{StaticResource CM.LightGreenBrush}" FontWeight="SemiBold" />
+                        <TextBlock x:Name="UserDatesText" TextWrapping="Wrap" Style="{StaticResource CM.MutedText}" />
+
+                        <TextBox
+                            x:Name="FullNameBox"
+                            Header="Nom complet *"
+                            PlaceholderText="Nom complet (2 à 100 caractères)"
+                            Style="{StaticResource CM.Input}" />
+
+                        <TextBox
+                            x:Name="PhotoPathBox"
+                            Header="Chemin photo de profil (optionnel)"
+                            PlaceholderText="Assets/avatar.png"
+                            Style="{StaticResource CM.Input}" />
+
+                        <Button
+                            Content="Enregistrer le profil"
+                            Style="{StaticResource CM.PrimaryButton}"
+                            Click="SaveProfile_Click" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Changement de mot de passe -->
+                <Border Grid.Column="1" Style="{StaticResource CM.Card}">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Sécurité &amp; Mot de passe" Style="{StaticResource CM.SectionTitle}" />
+
+                        <InfoBar x:Name="PasswordInfoBar" IsOpen="False" IsClosable="True" />
+
+                        <PasswordBox
+                            x:Name="CurrentPasswordBox"
+                            Header="Mot de passe actuel *"
+                            PlaceholderText="••••••••" />
+
+                        <PasswordBox
+                            x:Name="NewPasswordBox"
+                            Header="Nouveau mot de passe *"
+                            PlaceholderText="8+ car., Maj, min, chiffre" />
+
+                        <PasswordBox
+                            x:Name="ConfirmPasswordBox"
+                            Header="Confirmer le nouveau mot de passe *"
+                            PlaceholderText="••••••••" />
+
+                        <Button
+                            Content="Mettre à jour le mot de passe"
+                            Style="{StaticResource CM.SecondaryButton}"
+                            Click="ChangePassword_Click" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Clubs rattachés & Compétitions accessibles -->
+            <Border Style="{StaticResource CM.Card}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Clubs rattachés &amp; Compétitions accessibles" Style="{StaticResource CM.SectionTitle}" />
+                    <TextBlock x:Name="ScopeDetailsText" TextWrapping="Wrap" Style="{StaticResource CM.BodyText}" />
+                    <ListView x:Name="AttachedClubsList" SelectionMode="None" MaxHeight="180">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Padding="4,6">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                    <TextBlock Style="{StaticResource CM.MutedText}">
+                                        <Run Text="{Binding City}" />
+                                        <Run Text=" — " />
+                                        <Run Text="{Binding Country}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <TextBlock x:Name="NoAttachedClubsText" Text="Aucun club rattaché à ce compte." Visibility="Collapsed" Style="{StaticResource CM.MutedText}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

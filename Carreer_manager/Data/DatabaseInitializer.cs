@@ -1,40 +1,42 @@
-﻿using Microsoft.Data.Sqlite;
+﻿using Carreer_manager.Auth.Security;
+using Microsoft.Data.Sqlite;
 
 namespace Carreer_manager.Data;
 
 public sealed class DatabaseInitializer
 {
-    private readonly string _databasePath;
+    private readonly DbConnectionFactory _factory;
+    private readonly MockDataSeeder _seeder;
 
-    public DatabaseInitializer(string? databasePath = null)
+    public DatabaseInitializer(
+        DbConnectionFactory factory,
+        UserRepository users,
+        LeagueRepository leagues,
+        ClubRepository clubs,
+        CompetitionRepository competitions,
+        IPasswordHasher hasher)
     {
-        if (!string.IsNullOrWhiteSpace(databasePath))
-        {
-            _databasePath = databasePath;
-        }
-        else
-        {
-            string appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string folder = Path.Combine(appData, "Carreer_manager");
-            Directory.CreateDirectory(folder);
-            _databasePath = Path.Combine(folder, "career_manager.db");
-        }
+        _factory = factory;
+        _seeder = new MockDataSeeder(factory, users, leagues, clubs, competitions, hasher);
     }
 
-    public string ConnectionString => new SqliteConnectionStringBuilder
-    {
-        DataSource = _databasePath,
-        Mode = SqliteOpenMode.ReadWriteCreate,
-        Cache = SqliteCacheMode.Shared
-    }.ToString();
+    public string ConnectionString => _factory.Create().ConnectionString;
 
-    public void Initialize()
-    {
-        using var connection = new SqliteConnection(ConnectionString);
-        connection.Open();
+    public void Initialize() => InitializeAsync().GetAwaiter().GetResult();
 
-        using var command = connection.CreateCommand();
-        command.CommandText = """
+    public async Task InitializeAsync(CancellationToken ct = default)
+    {
+        await CreateSchemaAsync(ct);
+        await _seeder.SeedAsync(ct);
+    }
+
+    private async Task CreateSchemaAsync(CancellationToken ct)
+    {
+        using var conn = _factory.Create();
+        await conn.OpenAsync(ct);
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
             PRAGMA foreign_keys = ON;
 
             CREATE TABLE IF NOT EXISTS Leagues (
@@ -61,17 +63,84 @@ public sealed class DatabaseInitializer
             CREATE INDEX IF NOT EXISTS IX_Clubs_LeagueId
                 ON Clubs (LeagueId);
 
+            CREATE TABLE IF NOT EXISTS Competitions (
+                Id TEXT PRIMARY KEY,
+                LeagueId TEXT NULL,
+                Name TEXT NOT NULL,
+                Season TEXT NOT NULL DEFAULT '2025-2026',
+                Type INTEGER NOT NULL DEFAULT 0,
+                Country TEXT NOT NULL DEFAULT '',
+                StartDate TEXT NULL,
+                EndDate TEXT NULL,
+                IsActive INTEGER NOT NULL DEFAULT 1,
+                LogoPath TEXT NULL,
+                LogoUpdatedAt TEXT NULL,
+                CONSTRAINT FK_Competitions_Leagues FOREIGN KEY (LeagueId)
+                    REFERENCES Leagues (Id) ON DELETE SET NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS IX_Competitions_LeagueId
+                ON Competitions (LeagueId);
+
+            CREATE TABLE IF NOT EXISTS CompetitionClubs (
+                CompetitionId TEXT NOT NULL,
+                ClubId TEXT NOT NULL,
+                PRIMARY KEY (CompetitionId, ClubId),
+                CONSTRAINT FK_CompetitionClubs_Competitions FOREIGN KEY (CompetitionId)
+                    REFERENCES Competitions (Id) ON DELETE CASCADE,
+                CONSTRAINT FK_CompetitionClubs_Clubs FOREIGN KEY (ClubId)
+                    REFERENCES Clubs (Id) ON DELETE CASCADE
+            );
+
             CREATE TABLE IF NOT EXISTS Users (
                 Id TEXT PRIMARY KEY,
                 OrganizationId TEXT NULL,
                 LinkedPlayerId TEXT NULL,
                 FullName TEXT NOT NULL,
-                Email TEXT NOT NULL UNIQUE,
+                Email TEXT NOT NULL COLLATE NOCASE,
+                PasswordHash TEXT NOT NULL DEFAULT '',
                 PhotoPath TEXT NULL,
                 PhotoUpdatedAt TEXT NULL,
                 Role INTEGER NOT NULL,
-                IsActive INTEGER NOT NULL DEFAULT 1
+                Status INTEGER NOT NULL DEFAULT 0,
+                IsActive INTEGER NOT NULL DEFAULT 1,
+                CreatedAt TEXT NOT NULL,
+                LastLoginAt TEXT NULL,
+                EmailVerifiedAt TEXT NULL,
+                CONSTRAINT FK_Users_Clubs FOREIGN KEY (OrganizationId)
+                    REFERENCES Clubs (Id) ON DELETE SET NULL
             );
+
+            CREATE UNIQUE INDEX IF NOT EXISTS IX_Users_Email
+                ON Users (Email COLLATE NOCASE);
+
+            CREATE TABLE IF NOT EXISTS UserClubs (
+                UserId TEXT NOT NULL,
+                ClubId TEXT NOT NULL,
+                IsPrimary INTEGER NOT NULL DEFAULT 0,
+                AssignedAt TEXT NOT NULL,
+                PRIMARY KEY (UserId, ClubId),
+                CONSTRAINT FK_UserClubs_Users FOREIGN KEY (UserId)
+                    REFERENCES Users (Id) ON DELETE CASCADE,
+                CONSTRAINT FK_UserClubs_Clubs FOREIGN KEY (ClubId)
+                    REFERENCES Clubs (Id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS UserSessions (
+                Id TEXT PRIMARY KEY,
+                UserId TEXT NOT NULL,
+                SessionToken TEXT NOT NULL,
+                CreatedAt TEXT NOT NULL,
+                ExpiresAt TEXT NOT NULL,
+                LastActivityAt TEXT NOT NULL,
+                RevokedAt TEXT NULL,
+                DeviceName TEXT NOT NULL DEFAULT '',
+                CONSTRAINT FK_UserSessions_Users FOREIGN KEY (UserId)
+                    REFERENCES Users (Id) ON DELETE CASCADE
+            );
+
+            CREATE INDEX IF NOT EXISTS IX_UserSessions_UserId
+                ON UserSessions (UserId);
 
             CREATE TABLE IF NOT EXISTS Players (
                 Id TEXT PRIMARY KEY,
@@ -178,25 +247,35 @@ public sealed class DatabaseInitializer
                     REFERENCES Users (Id) ON DELETE SET NULL
             );
             """;
-        command.ExecuteNonQuery();
+        await cmd.ExecuteNonQueryAsync(ct);
 
-        EnsureColumnExists(connection, "Users", "PhotoPath", "TEXT NULL");
-        EnsureColumnExists(connection, "Users", "PhotoUpdatedAt", "TEXT NULL");
-        EnsureColumnExists(connection, "Players", "ClubId", "TEXT NULL");
-        EnsureColumnExists(connection, "Players", "PhotoPath", "TEXT NULL");
-        EnsureColumnExists(connection, "Players", "PhotoUpdatedAt", "TEXT NULL");
+        // Migrations incrémentales si la base existait déjà
+        await EnsureColumnExistsAsync(conn, "Users", "PasswordHash", "TEXT NOT NULL DEFAULT ''", ct);
+        await EnsureColumnExistsAsync(conn, "Users", "Status", "INTEGER NOT NULL DEFAULT 1", ct);
+        await EnsureColumnExistsAsync(conn, "Users", "IsActive", "INTEGER NOT NULL DEFAULT 1", ct);
+        await EnsureColumnExistsAsync(conn, "Users", "CreatedAt", "TEXT NOT NULL DEFAULT '2026-01-01T00:00:00Z'", ct);
+        await EnsureColumnExistsAsync(conn, "Users", "LastLoginAt", "TEXT NULL", ct);
+        await EnsureColumnExistsAsync(conn, "Users", "EmailVerifiedAt", "TEXT NULL", ct);
+        await EnsureColumnExistsAsync(conn, "Users", "PhotoPath", "TEXT NULL", ct);
+        await EnsureColumnExistsAsync(conn, "Users", "PhotoUpdatedAt", "TEXT NULL", ct);
+        await EnsureColumnExistsAsync(conn, "Players", "ClubId", "TEXT NULL", ct);
+        await EnsureColumnExistsAsync(conn, "Players", "PhotoPath", "TEXT NULL", ct);
+        await EnsureColumnExistsAsync(conn, "Players", "PhotoUpdatedAt", "TEXT NULL", ct);
+
+        System.Diagnostics.Debug.WriteLine("[DB] Schéma complet vérifié.");
     }
 
-    private static void EnsureColumnExists(
+    private static async Task EnsureColumnExistsAsync(
         SqliteConnection connection,
         string tableName,
         string columnName,
-        string columnDefinition)
+        string columnDefinition,
+        CancellationToken ct)
     {
         using var pragmaCmd = connection.CreateCommand();
         pragmaCmd.CommandText = $"PRAGMA table_info({tableName});";
-        using var reader = pragmaCmd.ExecuteReader();
-        while (reader.Read())
+        using var reader = await pragmaCmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
         {
             if (string.Equals(reader.GetString(1), columnName, StringComparison.OrdinalIgnoreCase))
             {
@@ -206,6 +285,6 @@ public sealed class DatabaseInitializer
 
         using var alterCmd = connection.CreateCommand();
         alterCmd.CommandText = $"ALTER TABLE {tableName} ADD COLUMN {columnName} {columnDefinition};";
-        alterCmd.ExecuteNonQuery();
+        await alterCmd.ExecuteNonQueryAsync(ct);
     }
 }

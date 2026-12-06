@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="Carreer_manager.Pages.UsersAdminPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="24,20" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Text="Administration des Comptes &amp; Rôles" Style="{StaticResource CM.PageTitle}" />
+            <TextBlock Text="Validation des inscriptions, suspension, attribution des rôles et rattachements clubs" Style="{StaticResource CM.Subtitle}" />
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource CM.Panel}">
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.5*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="UserSearchBox" Grid.Column="0" PlaceholderText="Filtrer par nom ou email..." Style="{StaticResource CM.Input}" TextChanged="Filter_Changed" />
+                <ComboBox x:Name="StatusFilterBox" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="StatusFilter_Changed" />
+                <Button Grid.Column="2" Content="Actualiser" Style="{StaticResource CM.SecondaryButton}" Click="Refresh_Click" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.2*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CM.Card}">
+                <Grid>
+                    <ProgressRing x:Name="UsersLoadingRing" Width="36" Height="36" IsActive="False" Visibility="Collapsed" />
+                    <TextBlock x:Name="UsersEmptyText" Text="Aucun compte ne correspond à ce filtre." HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Style="{StaticResource CM.MutedText}" />
+
+                    <ListView x:Name="UsersListView" SelectionMode="Single" SelectionChanged="UsersListView_SelectionChanged">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Padding="6,10" Spacing="2">
+                                    <TextBlock Text="{Binding FullName}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Email}" Style="{StaticResource CM.MutedText}" />
+                                    <TextBlock FontSize="12" Foreground="{StaticResource CM.LightGreenBrush}">
+                                        <Run Text="{Binding Role}" />
+                                        <Run Text=" · " />
+                                        <Run Text="{Binding Status}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <Border x:Name="UserDetailCard" Style="{StaticResource CM.Card}" Visibility="Collapsed">
+                    <StackPanel Spacing="12">
+                        <TextBlock x:Name="SelectedUserTitle" Text="Compte sélectionné" Style="{StaticResource CM.SectionTitle}" />
+                        <InfoBar x:Name="AdminInfoBar" IsOpen="False" IsClosable="True" />
+
+                        <TextBlock x:Name="SelectedUserMetaText" TextWrapping="Wrap" Style="{StaticResource CM.MutedText}" />
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Activer" Style="{StaticResource CM.PrimaryButton}" Click="ActivateUser_Click" />
+                            <Button Content="En attente" Style="{StaticResource CM.SecondaryButton}" Click="PendingUser_Click" />
+                            <Button Content="Suspendre" Style="{StaticResource CM.DangerButton}" Click="SuspendUser_Click" />
+                        </StackPanel>
+
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="AssignRoleBox" Grid.Column="0" Header="Attribuer un rôle" HorizontalAlignment="Stretch" />
+                            <Button Grid.Column="1" Content="Appliquer" VerticalAlignment="Bottom" Style="{StaticResource CM.SecondaryButton}" Click="ApplyRole_Click" />
+                        </Grid>
+
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="AssignOrgBox" Grid.Column="0" Header="Club / Organisation principale" HorizontalAlignment="Stretch" />
+                            <Button Grid.Column="1" Content="Rattacher" VerticalAlignment="Bottom" Style="{StaticResource CM.SecondaryButton}" Click="ApplyOrg_Click" />
+                        </Grid>
+
+                        <TextBlock Text="Clubs rattachés" FontWeight="SemiBold" Margin="0,6,0,0" />
+                        <ListView x:Name="UserClubsListView" SelectionMode="None" MaxHeight="140">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Padding="4,6">
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                        <Button Content="Retirer" Tag="{Binding Id}" HorizontalAlignment="Right" Style="{StaticResource CM.SecondaryButton}" Click="RemoveUserClub_Click" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Page>
