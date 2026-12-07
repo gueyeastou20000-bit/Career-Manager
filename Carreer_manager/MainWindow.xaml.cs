@@ -1,5 +1,4 @@
-﻿
-using Carreer_manager.Enums;
+﻿using Carreer_manager.Enums;
 using Carreer_manager.Services.Navigation;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -13,6 +12,7 @@ public sealed partial class MainWindow : Window
         new NavigationService();
 
     private bool _isInitializingRoles;
+    private bool _isSelectingStart;
 
     public MainWindow()
     {
@@ -30,7 +30,7 @@ public sealed partial class MainWindow : Window
 
         _navigationService.Initialize(NavFrame, NavView);
 
-        SelectHomeMenuItem();
+        SelectStartMenuItem();
     }
 
     private void InitializeRoleSelector()
@@ -77,6 +77,10 @@ public sealed partial class MainWindow : Window
         NavigationView sender,
         NavigationViewSelectionChangedEventArgs args)
     {
+        // La navigation de démarrage est faite explicitement dans SelectStartMenuItem.
+        if (_isSelectingStart)
+            return;
+
         if (args.IsSettingsSelected)
         {
             _navigationService.NavigateTo("Settings");
@@ -88,6 +92,45 @@ public sealed partial class MainWindow : Window
         {
             _navigationService.NavigateTo(routeKey);
         }
+    }
+
+    // Ouvre la page de démarrage choisie dans les Paramètres (accueil par défaut).
+    private void SelectStartMenuItem()
+    {
+        string startKey = "Home";
+
+        try
+        {
+            startKey = App.Settings.Get(App.CurrentUser.CurrentUserId).StartPage;
+        }
+        catch
+        {
+            // En cas de problème de lecture, on retombe sur l'accueil.
+        }
+
+        foreach (object menuItem in NavView.MenuItems)
+        {
+            if (menuItem is NavigationViewItem item &&
+                item.Tag is string routeKey &&
+                string.Equals(routeKey, startKey, StringComparison.OrdinalIgnoreCase))
+            {
+                _isSelectingStart = true;
+                try
+                {
+                    NavView.SelectedItem = item;
+                }
+                finally
+                {
+                    _isSelectingStart = false;
+                }
+
+                _navigationService.NavigateTo(routeKey);
+                return;
+            }
+        }
+
+        // Page absente du menu (rôle sans accès, par exemple) : accueil.
+        SelectHomeMenuItem();
     }
 
     private void SelectHomeMenuItem()
