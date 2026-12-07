@@ -20,7 +20,7 @@ namespace Carreer_manager.Pages
 
         private void Load()
         {
-            _saved = App.Settings.Get(App.CurrentUser.CurrentUserId);
+            _saved = App.Settings.Get(App.SettingsUserId);
             _working = Clone(_saved);
             BindToControls();
         }
@@ -118,7 +118,7 @@ namespace Carreer_manager.Pages
 
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
 
-            _saved = App.Settings.Reset(App.CurrentUser.CurrentUserId);
+            _saved = App.Settings.Reset(App.SettingsUserId);
             _working = Clone(_saved);
             BindToControls();
             Preview();

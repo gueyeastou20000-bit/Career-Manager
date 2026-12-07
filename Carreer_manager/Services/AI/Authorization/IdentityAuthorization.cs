@@ -1,4 +1,5 @@
 using Carreer_manager.Enums;
+using Carreer_manager.Services.AI.Admin.Identity;
 
 namespace Carreer_manager.Services.AI.Authorization;
 
@@ -12,7 +13,15 @@ public sealed record UserIdentity(
     bool IsActive,
     UserRole Role,
     Guid? OrganizationId = null,
-    Guid? PlayerId = null);
+    Guid? PlayerId = null,
+    M3CanonicalRole? CanonicalRole = null,
+    bool IsAccountActive = true,
+    Guid? LinkedPlayerId = null,
+    IReadOnlyList<string>? Permissions = null,
+    bool HasGlobalScope = false,
+    IReadOnlyList<Guid>? AttachedClubIds = null,
+    IReadOnlyList<Guid>? AccessibleLeagueIds = null,
+    IReadOnlyList<Guid>? AccessibleCompetitionIds = null);
 
 /// <summary>Resolves the identity for the current execution from a trusted authentication adapter.</summary>
 public interface ICurrentIdentityProvider
@@ -95,7 +104,7 @@ public sealed class AiAuthorizationService(ICurrentIdentityProvider identityProv
             return AuthorizationDecision.Deny(AuthorizationDenialReason.NotAuthenticated);
         if (!identity.IsActive)
             return AuthorizationDecision.Deny(AuthorizationDenialReason.UserInactive);
-        if (identity.UserId == Guid.Empty || !Enum.IsDefined(identity.Role))
+        if (identity.UserId == Guid.Empty || !identity.IsAccountActive)
             return AuthorizationDecision.Deny(AuthorizationDenialReason.InvalidIdentity);
 
         bool isScoutPermission = permission is AiPermission.UseScoutAssistant
@@ -107,8 +116,22 @@ public sealed class AiAuthorizationService(ICurrentIdentityProvider identityProv
             or AiPermission.ProposeDuplicateMerges
             or AiPermission.ReadAuditLogSummaries;
 
-        bool allowed = (isScoutPermission && identity.Role == UserRole.Scout)
-            || (isAdminPermission && identity.Role is UserRole.DataModerator or UserRole.SystemAdmin);
+        bool allowed;
+        if (identity.CanonicalRole is { } canonicalRole)
+        {
+            if (!Enum.IsDefined(canonicalRole))
+                return AuthorizationDecision.Deny(AuthorizationDenialReason.InvalidIdentity);
+
+            allowed = (isScoutPermission && canonicalRole == M3CanonicalRole.Scout)
+                || (isAdminPermission && canonicalRole is M3CanonicalRole.DataModerator or M3CanonicalRole.Admin or M3CanonicalRole.SystemAdmin);
+        }
+        else
+        {
+            if (!Enum.IsDefined(identity.Role))
+                return AuthorizationDecision.Deny(AuthorizationDenialReason.InvalidIdentity);
+            allowed = (isScoutPermission && identity.Role == UserRole.Scout)
+                || (isAdminPermission && identity.Role is UserRole.DataModerator or UserRole.SystemAdmin);
+        }
 
         return allowed
             ? AuthorizationDecision.Allow

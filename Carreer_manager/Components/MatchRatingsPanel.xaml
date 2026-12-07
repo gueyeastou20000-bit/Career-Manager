@@ -1,0 +1,88 @@
+<UserControl
+    x:Class="Carreer_manager.Components.MatchRatingsPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:components="using:Carreer_manager.Components"
+    xmlns:matches="using:Carreer_manager.Services.Matches">
+
+    <ScrollViewer Margin="0,12,0,0">
+        <StackPanel Spacing="16" Padding="0,0,12,12">
+
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="2">
+                    <TextBlock Text="Évaluations des joueurs" Style="{StaticResource CM.SectionTitle}" />
+                    <TextBlock Text="Notes subjectives attribuées par les analystes et scouts (0 à 10), distinctes des statistiques mesurées."
+                               Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" x:Name="RateButton" Content="Évaluer un joueur" Click="OnRateClick"
+                        Style="{StaticResource CM.PrimaryButton}" VerticalAlignment="Center" />
+            </Grid>
+
+            <InfoBar x:Name="EvaluatorBar" Severity="Informational" IsClosable="False" />
+
+            <!-- Synthèse par joueur -->
+            <Border Style="{StaticResource CM.Card}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Synthèse (évaluations actuelles)" Style="{StaticResource CM.BodyText}" FontWeight="SemiBold" />
+                    <TextBlock x:Name="NoSummaryText" Text="Aucune évaluation pour ce match." Style="{StaticResource CM.MutedText}" />
+                    <ItemsControl x:Name="SummaryList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="matches:PlayerRatingSummary">
+                                <Grid ColumnSpacing="12" Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="60" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Bind PlayerName}" Style="{StaticResource CM.BodyText}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Style="{StaticResource CM.MutedText}" VerticalAlignment="Center">
+                                        <Run Text="{x:Bind EvaluationCount}" /><Run Text=" évaluation(s)" />
+                                    </TextBlock>
+                                    <TextBlock Grid.Column="2" Text="{x:Bind AverageLabel}" FontSize="18" FontWeight="Bold"
+                                               HorizontalAlignment="Right" Foreground="{StaticResource CM.LightGreenBrush}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Historique complet -->
+            <TextBlock Text="Historique des évaluations" Style="{StaticResource CM.BodyText}" FontWeight="SemiBold" />
+            <ItemsControl x:Name="RatingsList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="matches:PlayerRatingView">
+                        <Border Style="{StaticResource CM.Panel}" Margin="0,0,0,8" Opacity="{x:Bind components:MatchRatingsPanel.RowOpacity(IsCurrent)}">
+                            <Grid ColumnSpacing="14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="56" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Bind OverallLabel}" FontSize="24" FontWeight="Bold"
+                                           Foreground="{StaticResource CM.LightGreenBrush}" VerticalAlignment="Top" />
+                                <StackPanel Grid.Column="1" Spacing="3">
+                                    <TextBlock Style="{StaticResource CM.BodyText}" FontWeight="SemiBold">
+                                        <Run Text="{x:Bind PlayerName}" /><Run Text=" · " /><Run Text="{x:Bind StatusLabel}" />
+                                    </TextBlock>
+                                    <TextBlock Text="{x:Bind CriteriaLabel}" Style="{StaticResource CM.MutedText}" />
+                                    <TextBlock Style="{StaticResource CM.MutedText}">
+                                        <Run Text="{x:Bind AuthorLabel}" /><Run Text=" · " /><Run Text="{x:Bind DateLabel}" /><Run Text=" · " /><Run Text="{x:Bind MethodLabel}" />
+                                    </TextBlock>
+                                    <TextBlock Text="{x:Bind Rating.Comment}" Style="{StaticResource CM.BodyText}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{x:Bind Rating.Observations}" Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Content="Réviser" Tag="{x:Bind Rating.Id}" Click="OnReviseClick"
+                                        Visibility="{x:Bind IsCurrent}" Style="{StaticResource CM.SecondaryButton}" VerticalAlignment="Top" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

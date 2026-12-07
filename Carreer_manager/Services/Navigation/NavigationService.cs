@@ -20,8 +20,10 @@ public sealed class NavigationService : INavigationService
             {
                 ["Home"] = typeof(HomePage),
                 ["Settings"] = typeof(SettingsPage),
-                ["Players"] = typeof(PlaceholderPage),
-                ["PitchMap"] = typeof(PlaceholderPage),
+                ["Players"] = typeof(PlayersPage),
+                ["Matches"] = typeof(MatchesPage),
+                ["PerformanceHistory"] = typeof(PerformanceHistoryPage),
+                ["PitchMap"] = typeof(PitchMapPage),
                 ["Reports"] = typeof(PlaceholderPage),
                 ["ScoutAssistant"] = typeof(PlaceholderPage),
                 ["MyProfile"] = typeof(PlaceholderPage),
@@ -90,6 +92,16 @@ public sealed class NavigationService : INavigationService
         {
             _isUpdatingMenu = false;
         }
+    }
+
+    public void ClearMenu()
+    {
+        if (_navigationView is null)
+            return;
+
+        _navigationView.MenuItems.Clear();
+        _navigationView.SelectedItem = null;
+        _frame?.Content = null;
     }
 
     public bool NavigateTo(string routeKey)

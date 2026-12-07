@@ -12,6 +12,8 @@ namespace Carreer_manager.Data.Repositories.SQLite;
 /// </summary>
 public sealed class SqliteScoutingReportRepository : IScoutingReportRepository
 {
+    public const int MaxReportLimit = 50;
+
     private readonly DatabaseConnectionFactory _connectionFactory;
 
     public SqliteScoutingReportRepository(
@@ -45,6 +47,25 @@ public sealed class SqliteScoutingReportRepository : IScoutingReportRepository
     }
 
     public IReadOnlyList<ScoutingReport> GetByPlayerId(Guid playerId)
+        => ReadReportsByPlayerId(playerId, limit: null);
+
+    /// <summary>
+    /// Lecture bornée des rapports d'un joueur avec clause SQL LIMIT obligatoire.
+    /// </summary>
+    public IReadOnlyList<ScoutingReport> GetByPlayerIdBounded(Guid playerId, int limit = 20)
+    {
+        if (limit <= 0 || limit > MaxReportLimit)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(limit),
+                limit,
+                $"La limite de lecture des rapports doit être comprise entre 1 et {MaxReportLimit}.");
+        }
+
+        return ReadReportsByPlayerId(playerId, limit);
+    }
+
+    private IReadOnlyList<ScoutingReport> ReadReportsByPlayerId(Guid playerId, int? limit)
     {
         if (playerId == Guid.Empty)
             throw new ArgumentException("L'identifiant du joueur est invalide.", nameof(playerId));
@@ -54,13 +75,17 @@ public sealed class SqliteScoutingReportRepository : IScoutingReportRepository
         using var connection = _connectionFactory.CreateOpenConnection();
         using var command = connection.CreateCommand();
 
-        command.CommandText = """
+        string limitClause = limit.HasValue ? "\nLIMIT $limit" : string.Empty;
+        if (limit.HasValue)
+            command.Parameters.AddWithValue("$limit", limit.Value);
+
+        command.CommandText = $"""
             SELECT Id, PlayerId, AuthorId, CreatedAt,
                    TechnicalRating, TacticalRating,
                    PhysicalRating, MentalRating, QualitativeNotes
             FROM ScoutingReports
             WHERE PlayerId = $playerId
-            ORDER BY CreatedAt DESC, Id;
+            ORDER BY CreatedAt DESC, Id{limitClause};
             """;
 
         command.Parameters.AddWithValue("$playerId", playerId.ToString("D"));

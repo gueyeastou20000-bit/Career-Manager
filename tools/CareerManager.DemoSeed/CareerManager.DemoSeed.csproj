@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Configurations>Debug</Configurations>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Carreer_manager\Auth\AuthService.cs" Link="Auth\AuthService.cs" />
+    <Compile Include="..\..\Carreer_manager\Auth\SessionService.cs" Link="Auth\SessionService.cs" />
+    <Compile Include="..\..\Carreer_manager\Auth\Security\IPasswordHasher.cs" Link="Auth\Security\IPasswordHasher.cs" />
+    <Compile Include="..\..\Carreer_manager\Auth\Security\BcryptPasswordHasher.cs" Link="Auth\Security\BcryptPasswordHasher.cs" />
+    <Compile Include="..\..\Carreer_manager\Contracts\IAuthService.cs" Link="Contracts\IAuthService.cs" />
+    <Compile Include="..\..\Carreer_manager\Contracts\ISessionService.cs" Link="Contracts\ISessionService.cs" />
+    <Compile Include="..\..\Carreer_manager\Contracts\DTOs\AuthResult.cs" Link="Contracts\DTOs\AuthResult.cs" />
+    <Compile Include="..\..\Carreer_manager\Contracts\DTOs\OperationResult.cs" Link="Contracts\DTOs\OperationResult.cs" />
+    <Compile Include="..\..\Carreer_manager\Contracts\DTOs\RegisterRequest.cs" Link="Contracts\DTOs\RegisterRequest.cs" />
+    <Compile Include="..\..\Carreer_manager\Contracts\DTOs\SessionDto.cs" Link="Contracts\DTOs\SessionDto.cs" />
+    <Compile Include="..\..\Carreer_manager\Contracts\DTOs\UserDto.cs" Link="Contracts\DTOs\UserDto.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\DatabaseConnectionFactory.cs" Link="Data\DatabaseConnectionFactory.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\DatabaseInitializer.cs" Link="Data\DatabaseInitializer.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\UserRepository.cs" Link="Data\UserRepository.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\SessionRepository.cs" Link="Data\SessionRepository.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\Migrations\*.cs" Link="Data\Migrations\%(Filename)%(Extension)" />
+    <Compile Include="..\..\Carreer_manager\Domain\Enums\AccountStatus.cs" Link="Domain\Enums\AccountStatus.cs" />
+    <Compile Include="..\..\Carreer_manager\Domain\Enums\UserRole.cs" Link="Domain\Enums\UserRole.cs" />
+    <Compile Include="..\..\Carreer_manager\Enums\UserRole.cs" Link="Enums\UserRole.cs" />
+    <Compile Include="..\..\Carreer_manager\Models\User.cs" Link="Models\User.cs" />
+    <Compile Include="..\..\Carreer_manager\Models\UserSession.cs" Link="Models\UserSession.cs" />
+    <Compile Include="..\..\Carreer_manager\Models\Player.cs" Link="Models\Player.cs" />
+    <Compile Include="..\..\Carreer_manager\Models\League.cs" Link="Models\League.cs" />
+    <Compile Include="..\..\Carreer_manager\Models\Club.cs" Link="Models\Club.cs" />
+    <Compile Include="..\..\Carreer_manager\Models\Competition.cs" Link="Models\Competition.cs" />
+    <Compile Include="..\..\Carreer_manager\Enums\ValidationStatus.cs" Link="Enums\ValidationStatus.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\Repositories\Contracts\IPlayerRepository.cs" Link="Data\Repositories\Contracts\IPlayerRepository.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\Repositories\Contracts\ILeagueRepository.cs" Link="Data\Repositories\Contracts\ILeagueRepository.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\Repositories\Contracts\IClubRepository.cs" Link="Data\Repositories\Contracts\IClubRepository.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\Repositories\Contracts\ICompetitionRepository.cs" Link="Data\Repositories\Contracts\ICompetitionRepository.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\Repositories\SQLite\SqlitePlayerRepository.cs" Link="Data\Repositories\SQLite\SqlitePlayerRepository.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\Repositories\SQLite\SqliteLeagueRepository.cs" Link="Data\Repositories\SQLite\SqliteLeagueRepository.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\Repositories\SQLite\SqliteClubRepository.cs" Link="Data\Repositories\SQLite\SqliteClubRepository.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\Repositories\SQLite\SqliteCompetitionRepository.cs" Link="Data\Repositories\SQLite\SqliteCompetitionRepository.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\Repositories\SQLite\SqliteConnectionScope.cs" Link="Data\Repositories\SQLite\SqliteConnectionScope.cs" />
+    <Compile Include="..\..\tools\CareerManager.DemoSeed\PremierLeagueDemoSeedRunner.cs" Link="Development\PremierLeagueDemoSeedRunner.cs" />
+    <Compile Include="..\..\tools\CareerManager.DemoSeed\PremierLeagueSeedCommand.cs" Link="Development\PremierLeagueSeedCommand.cs" />
+  </ItemGroup>
+</Project>

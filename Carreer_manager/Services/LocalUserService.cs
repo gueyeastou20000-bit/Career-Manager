@@ -1,5 +1,5 @@
 ﻿using Carreer_manager.Data;
-using Carreer_manager.Enums;
+using Carreer_manager.Domain.Enums;
 using Carreer_manager.Models;
 
 namespace Carreer_manager.Services.Settings;
@@ -54,7 +54,16 @@ VALUES ($id, 'Utilisateur local', 'local@careermanager.local', 0, 1);";
             Id = LocalUserId,
             FullName = reader.GetString(0),
             Email = reader.GetString(1),
-            Role = (UserRole)reader.GetInt32(2),
+            Role = reader.GetInt32(2) switch
+            {
+                0 => UserRole.Scout,
+                1 => UserRole.VideoAnalyst,
+                2 => UserRole.Manager,
+                3 => UserRole.Player,
+                4 => UserRole.DataModerator,
+                5 => UserRole.SystemAdmin,
+                _ => throw new InvalidOperationException("Rôle local inconnu.")
+            },
             IsActive = reader.GetInt32(3) == 1
         };
     }

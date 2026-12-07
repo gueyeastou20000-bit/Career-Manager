@@ -1,0 +1,92 @@
+<UserControl
+    x:Class="Carreer_manager.Components.MatchPitchPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:components="using:Carreer_manager.Components"
+    xmlns:matches="using:Carreer_manager.Services.Matches">
+
+    <Grid ColumnSpacing="16" Margin="0,12,0,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" />
+            <ColumnDefinition Width="*" MinWidth="280" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Spacing="10">
+            <!-- Couches et filtres -->
+            <StackPanel Orientation="Horizontal" Spacing="14">
+                <CheckBox x:Name="FormationsLayer" Content="Formations" IsChecked="True" Click="OnLayerChanged" />
+                <CheckBox x:Name="ShotsLayer" Content="Tirs" IsChecked="True" Click="OnLayerChanged" />
+                <CheckBox x:Name="KeyPassesLayer" Content="Passes clés" IsChecked="True" Click="OnLayerChanged" />
+                <CheckBox x:Name="OtherLayer" Content="Autres actions" IsChecked="False" Click="OnLayerChanged" />
+                <CheckBox x:Name="EventsLayer" Content="Événements" IsChecked="True" Click="OnLayerChanged" />
+                <ComboBox x:Name="SideFilter" SelectedIndex="0" SelectionChanged="OnSideChanged" MinWidth="160" />
+            </StackPanel>
+
+            <Border CornerRadius="10" BorderThickness="1" BorderBrush="{StaticResource CM.BorderBrush}" Padding="12"
+                    Background="{StaticResource CM.SurfaceBrush}">
+                <components:PitchView x:Name="Pitch" MaxHeight="560" />
+            </Border>
+
+            <Grid>
+                <TextBlock x:Name="DirectionText" Style="{StaticResource CM.MutedText}" />
+                <TextBlock Text="● Tir cadré  ● Tir manqué  ┅ Passe clé · taille du tir = xG"
+                           Style="{StaticResource CM.MutedText}" HorizontalAlignment="Right" />
+            </Grid>
+        </StackPanel>
+
+        <ScrollViewer Grid.Column="1">
+            <StackPanel Spacing="14" Padding="0,0,8,8">
+                <Border Style="{StaticResource CM.Card}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Comparaison des équipes" Style="{StaticResource CM.BodyText}" FontWeight="SemiBold" />
+                        <TextBlock x:Name="NoStatsText" Text="Statistiques collectives non saisies." Style="{StaticResource CM.MutedText}" />
+                        <ItemsControl x:Name="ComparisonList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="matches:TeamStatComparison">
+                                    <StackPanel Margin="0,4" Spacing="2">
+                                        <Grid>
+                                            <TextBlock Text="{x:Bind HomeText}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{x:Bind Label}" Style="{StaticResource CM.MutedText}" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{x:Bind AwayText}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                        </Grid>
+                                        <ProgressBar Value="{x:Bind HomePercent}" Maximum="100" Height="6"
+                                                     Foreground="{StaticResource CM.LightGreenBrush}" Background="{StaticResource CM.InfoBrush}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CM.Card}">
+                    <StackPanel Spacing="8">
+                        <Grid>
+                            <TextBlock Text="Actions" Style="{StaticResource CM.BodyText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Button x:Name="AddActionButton" Content="Ajouter" HorizontalAlignment="Right"
+                                    Click="OnAddActionClick" Style="{StaticResource CM.SecondaryButton}" />
+                        </Grid>
+                        <TextBlock Text="Astuce : choisissez une équipe dans le filtre puis cliquez sur le terrain pour pré-remplir le point de départ."
+                                   Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" />
+                        <ItemsControl x:Name="ActionsList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="matches:PitchAction">
+                                    <Grid ColumnSpacing="6" Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{x:Bind Description}" Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Tag="{x:Bind Source.Id}" Click="OnDeleteActionClick"
+                                                Background="Transparent" BorderThickness="0" ToolTipService.ToolTip="Supprimer">
+                                            <FontIcon Glyph="&#xE74D;" FontSize="12" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

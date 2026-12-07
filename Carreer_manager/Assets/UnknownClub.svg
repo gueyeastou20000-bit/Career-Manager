@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#1c3152"/><stop offset="1" stop-color="#101a2b"/></linearGradient></defs>
+  <rect width="512" height="512" rx="64" fill="url(#bg)"/>
+  <path d="M256 58 414 118v130c0 104-63 169-158 207C161 417 98 352 98 248V118z" fill="none" stroke="#f58220" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M150 292h212v70H150zM171 214h170v78H171z" fill="#d9e3ef"/>
+  <path d="M190 178h132v36H190zM203 132h106v46H203z" fill="#d9e3ef"/>
+  <path d="M183 232v44m49-44v44m49-44v44m48-44v44M172 314h31m43 0h20m43 0h32" stroke="#f58220" stroke-width="11" stroke-linecap="round"/>
+  <text x="256" y="408" text-anchor="middle" fill="#eef3f8" font-family="Segoe UI,Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="4">CLUB</text>
+</svg>

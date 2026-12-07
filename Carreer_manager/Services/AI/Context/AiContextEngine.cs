@@ -164,5 +164,14 @@ public sealed class AiContextEngine : IAiContextEngine
         && (request.Resource.ResourceId is null || request.Resource.ResourceId != Guid.Empty)
         && (request.ResourceIds is null || (request.ResourceIds.Count > 0 && request.ResourceIds.Count <= _policy.MaxItems && request.ResourceIds.All(static id => id != Guid.Empty)))
         && (request.Query is null || request.Query.Length <= 512)
+        && (request.MaxItems is null || (request.MaxItems.Value > 0 && request.MaxItems.Value <= _policy.MaxItems))
+        && IsValidSearchFilter(request.SearchFilter)
         && request.CorrelationId != Guid.Empty;
+
+    private static bool IsValidSearchFilter(AiPlayerSearchFilter? filter) =>
+        filter is null
+        || ((filter.NameContains is null || filter.NameContains.Length <= 100)
+            && (filter.ClubId is null || filter.ClubId != Guid.Empty)
+            && (filter.PrimaryPosition is null || filter.PrimaryPosition.Length <= 64)
+            && (filter.Status is null || Enum.IsDefined(filter.Status.Value)));
 }

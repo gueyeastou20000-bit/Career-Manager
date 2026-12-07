@@ -1,0 +1,10 @@
+<UserControl
+    x:Class="Carreer_manager.Components.PitchView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Terrain 105 x 68 m dessiné à l'échelle 10 px / m, mis à l'échelle par la Viewbox. -->
+    <Viewbox Stretch="Uniform">
+        <Canvas x:Name="PitchCanvas" Width="1050" Height="680" />
+    </Viewbox>
+</UserControl>

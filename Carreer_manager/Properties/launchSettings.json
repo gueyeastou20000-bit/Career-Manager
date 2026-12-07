@@ -4,7 +4,8 @@
       "commandName": "MsixPackage"
     },
     "Carreer_manager (Unpackaged)": {
-      "commandName": "Project"
+      "commandName": "Project",
+      "workingDirectory": "C:\\Users\\GOLD COMPUTERS\\Documents\\GitHub\\DEVOIR_C#\\Carreer_Manager\\Carreer_manager"
     }
   }
 }

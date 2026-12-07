@@ -1,0 +1,138 @@
+<Page
+    x:Class="Carreer_manager.Pages.MatchesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:components="using:Carreer_manager.Components"
+    xmlns:matches="using:Carreer_manager.Services.Matches">
+
+    <Grid Background="{StaticResource CM.BackgroundBrush}" Padding="36,28" RowSpacing="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- En-tête -->
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock Text="SCOUTING &amp; ANALYSE" Style="{StaticResource CM.MutedText}" />
+                <TextBlock Text="Matchs" Style="{StaticResource CM.PageTitle}" />
+            </StackPanel>
+            <Button Grid.Column="1" Content="Importer" Click="OnImportClick"
+                    Style="{StaticResource CM.SecondaryButton}" VerticalAlignment="Bottom"
+                    ToolTipService.ToolTip="Importer des matchs, statistiques et événements (JSON ou CSV)" />
+            <Button Grid.Column="2" Content="Nouveau match" Click="OnNewMatchClick"
+                    Style="{StaticResource CM.PrimaryButton}" VerticalAlignment="Bottom" />
+        </Grid>
+
+        <!-- Filtres -->
+        <Border Grid.Row="1" Style="{StaticResource CM.Card}" Padding="16">
+            <Grid ColumnSpacing="12" RowSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <ComboBox x:Name="CompetitionFilter" Header="Championnat" HorizontalAlignment="Stretch"
+                          DisplayMemberPath="Name" PlaceholderText="Tous" />
+                <ComboBox x:Name="SeasonFilter" Grid.Column="1" Header="Saison"
+                          HorizontalAlignment="Stretch" PlaceholderText="Toutes" />
+                <ComboBox x:Name="ClubFilter" Grid.Column="2" Header="Club" HorizontalAlignment="Stretch"
+                          DisplayMemberPath="Name" PlaceholderText="Tous" />
+                <TextBox x:Name="TeamFilter" Grid.Column="3" Header="Équipe" PlaceholderText="ex. U19" />
+
+                <CalendarDatePicker x:Name="FromFilter" Grid.Row="1" Header="Du" HorizontalAlignment="Stretch" />
+                <CalendarDatePicker x:Name="ToFilter" Grid.Row="1" Grid.Column="1" Header="Au" HorizontalAlignment="Stretch" />
+                <ComboBox x:Name="StatusFilter" Grid.Row="1" Grid.Column="2" Header="État"
+                          HorizontalAlignment="Stretch" PlaceholderText="Tous" />
+                <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Horizontal" Spacing="8"
+                            VerticalAlignment="Bottom">
+                    <Button Content="Rechercher" Click="OnSearchClick" Style="{StaticResource CM.PrimaryButton}" />
+                    <Button Content="Réinitialiser" Click="OnResetClick" Style="{StaticResource CM.SecondaryButton}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TextBlock Grid.Row="2" x:Name="ResultCountText" Style="{StaticResource CM.MutedText}" />
+
+        <!-- Liste -->
+        <ListView Grid.Row="3" x:Name="MatchList" SelectionMode="None" IsItemClickEnabled="True"
+                  ItemClick="OnMatchClick">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="0,0,0,8" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="matches:MatchOverview">
+                    <Border Style="{StaticResource CM.Card}" Padding="16,12">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="110" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="{x:Bind DateLabel}" Style="{StaticResource CM.BodyText}" />
+                                <TextBlock Text="{x:Bind CompetitionName}" Style="{StaticResource CM.MutedText}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{x:Bind Match.Season}" Style="{StaticResource CM.MutedText}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
+                                        HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind HomeName}" Style="{StaticResource CM.BodyText}"
+                                           FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <Grid Width="32" Height="32">
+                                    <Ellipse Fill="{StaticResource CM.SurfaceBrush}" />
+                                    <Image Source="{Binding HomeLogoPath}" Stretch="Uniform" />
+                                </Grid>
+                            </StackPanel>
+
+                            <TextBlock Grid.Column="2" Text="{x:Bind ScoreLabel}" FontSize="20" FontWeight="Bold"
+                                       Foreground="{StaticResource CM.LightGreenBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <Grid Width="32" Height="32">
+                                    <Ellipse Fill="{StaticResource CM.SurfaceBrush}" />
+                                    <Image Source="{Binding AwayLogoPath}" Stretch="Uniform" />
+                                </Grid>
+                                <TextBlock Text="{x:Bind AwayName}" Style="{StaticResource CM.BodyText}"
+                                           FontWeight="SemiBold" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <Border Grid.Column="4" CornerRadius="12" Padding="10,4" HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    BorderThickness="1"
+                                    BorderBrush="{x:Bind components:MatchUi.StatusBrush(Match.Status)}">
+                                <TextBlock Text="{x:Bind StatusLabel}" FontSize="12"
+                                           Foreground="{x:Bind components:MatchUi.StatusBrush(Match.Status)}" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <components:EmptyState Grid.Row="3" x:Name="EmptyView" Visibility="Collapsed"
+                               Glyph="&#xE787;" Title="Aucun match"
+                               Message="Aucun match ne correspond aux filtres. Créez un match ou modifiez les critères." />
+    </Grid>
+</Page>

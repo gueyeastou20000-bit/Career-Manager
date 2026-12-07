@@ -1,6 +1,12 @@
-﻿using Carreer_manager.Data;
+using Carreer_manager.Auth;
+using Carreer_manager.Auth.Security;
+using Carreer_manager.Contracts;
+using Carreer_manager.Data;
 using Carreer_manager.Data.Repositories.Contracts;
 using Carreer_manager.Data.Repositories.SQLite;
+using Carreer_manager.Services.Matches;
+using Carreer_manager.Services.Players;
+using Carreer_manager.Services.ReferenceData;
 using Carreer_manager.Services.Settings;
 using Microsoft.UI.Xaml;
 
@@ -10,52 +16,63 @@ namespace Carreer_manager
     {
         private Window? _window;
 
-        public App()
-        {
-            InitializeComponent();
-        }
+        public App() { InitializeComponent(); }
 
-        // Initialisation centrale de la base de données.
         public static DatabaseInitializer Database { get; } = new();
 
-        // Repositories partagés entre les différents modules.
-        public static IPlayerRepository Players { get; } =
-            new SqlitePlayerRepository(Database.ConnectionFactory);
+        // M3 Auth/Session socle. Aucun raccordement aux autorisations IA ou à l'UI
+        // n'est effectué dans cette mission.
+        public static UserRepository Users { get; } = new(Database.ConnectionFactory);
+        public static SessionRepository Sessions { get; } = new(Database.ConnectionFactory);
+        public static IPasswordHasher PasswordHasher { get; } = new BcryptPasswordHasher();
+        public static ISessionService SessionService { get; } = new SessionService(Sessions, Users);
+        public static IAuthService AuthService { get; } = new AuthService(Users, PasswordHasher, SessionService);
 
-        public static IScoutingReportRepository ScoutingReports { get; } =
-            new SqliteScoutingReportRepository(Database.ConnectionFactory);
-
-        public static IDataAuditTicketRepository AuditTickets { get; } =
-            new SqliteDataAuditTicketRepository(Database.ConnectionFactory);
-
-        public static ISettingsRepository Settings { get; } =
-            new SqliteSettingsRepository(Database.ConnectionFactory);
-
-        // Utilisateur local provisoire (à remplacer par l'authentification réelle).
-        public static LocalUserService CurrentUser { get; } =
-            new LocalUserService(Database.ConnectionFactory);
-
+        public static IPlayerRepository Players { get; } = new SqlitePlayerRepository(Database.ConnectionFactory);
+        public static ILeagueRepository Leagues { get; } = new SqliteLeagueRepository(Database.ConnectionFactory);
+        public static IClubRepository Clubs { get; } = new SqliteClubRepository(Database.ConnectionFactory);
+        public static ICompetitionRepository Competitions { get; } = new SqliteCompetitionRepository(Database.ConnectionFactory);
+        public static ReferenceDataService ReferenceData { get; } = new(Leagues, Clubs, Competitions);
+        public static IPlayerMediaRepository PlayerMedia { get; } = new SqlitePlayerMediaRepository(Database.ConnectionFactory);
+        public static PlayerAccessService PlayerAccess { get; } = new(SessionService, Users, Players);
+        public static PlayerMediaService PlayerMediaService { get; } = new(
+            PlayerMedia,
+            PlayerAccess,
+            new PlayerMediaPathPolicy(Environment.GetEnvironmentVariable("CAREER_MANAGER_MEDIA_ROOT")));
+        public static IScoutingReportRepository ScoutingReports { get; } = new SqliteScoutingReportRepository(Database.ConnectionFactory);
+        public static IDataAuditTicketRepository AuditTickets { get; } = new SqliteDataAuditTicketRepository(Database.ConnectionFactory);
+        public static ISettingsRepository Settings { get; } = new SqliteSettingsRepository(Database.ConnectionFactory);
         public static ThemeService Theme { get; } = new();
-
-        // Racine visuelle de la fenêtre principale (pour appliquer le thème en direct).
         public static FrameworkElement? RootElement { get; private set; }
+        public static Guid SettingsUserId => SessionService.CurrentUser?.Id ?? Guid.Empty;
 
-        protected override void OnLaunched(
-            Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
+        public static IMatchRepository Matches { get; } = new SqliteMatchRepository(Database.ConnectionFactory);
+        public static IMatchEventRepository MatchEvents { get; } = new SqliteMatchEventRepository(Database.ConnectionFactory);
+        public static IMatchPerformanceRepository MatchPerformances { get; } = new SqliteMatchPerformanceRepository(Database.ConnectionFactory);
+        public static IPitchEventRepository PitchEvents { get; } = new SqlitePitchEventRepository(Database.ConnectionFactory);
+        public static IPlayerMatchRatingRepository PlayerMatchRatings { get; } = new SqlitePlayerMatchRatingRepository(Database.ConnectionFactory);
+        public static IPlayerSeasonStatRepository PlayerSeasonStats { get; } = new SqlitePlayerSeasonStatRepository(Database.ConnectionFactory);
+        public static IMatchReferenceDataReader MatchReferenceData { get; } = new SqliteMatchReferenceDataReader(Database.ConnectionFactory);
+
+        public static IMatchService MatchService { get; } = new MatchService(Matches, MatchReferenceData, PlayerMatchRatings);
+        public static IMatchEventService MatchEventService { get; } = new MatchEventService(Matches, MatchEvents, MatchPerformances, Players, MatchService);
+        public static IMatchStatisticsService MatchStatisticsService { get; } = new MatchStatisticsService(Matches, MatchPerformances, Players, MatchReferenceData);
+
+        // L'évaluateur M4 reste volontairement indisponible jusqu'à la mission dédiée.
+        public static IMatchEvaluatorProvider MatchEvaluators { get; } = new UnavailableMatchEvaluatorProvider();
+        public static IPlayerRatingService PlayerRatingService { get; } = new PlayerRatingService(Matches, MatchPerformances, PlayerMatchRatings, Players, MatchEvaluators);
+        public static IMatchAnalysisService MatchAnalysisService { get; } = new MatchAnalysisService(MatchService, MatchPerformances, PitchEvents, MatchEventService, MatchStatisticsService, Players);
+        public static IPerformanceHistoryService PerformanceHistoryService { get; } = new PerformanceHistoryService(MatchService, MatchPerformances, PlayerRatingService, Players, PlayerSeasonStats);
+        public static IMatchImportService MatchImportService { get; } = new MatchImportService(MatchService, MatchPerformances, MatchEvents, Players, new SqliteMatchImportWriter(Database.ConnectionFactory));
+
+        protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
             Database.Initialize();
-            CurrentUser.EnsureExists();
-
             _window = new MainWindow();
-
-            var settings = Settings.Get(CurrentUser.CurrentUserId);
-
             if (_window.Content is FrameworkElement root)
             {
                 RootElement = root;
-                Theme.Apply(settings, root);
             }
-
             _window.Activate();
         }
     }

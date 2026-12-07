@@ -9,5 +9,10 @@ public interface IScoutingReportRepository
 
     IReadOnlyList<ScoutingReport> GetByPlayerId(Guid playerId);
 
+    /// <summary>
+    /// Lecture bornée des rapports d'un joueur, du plus récent au plus ancien.
+    /// </summary>
+    IReadOnlyList<ScoutingReport> GetByPlayerIdBounded(Guid playerId, int limit = 20);
+
     void Add(ScoutingReport report);
 }

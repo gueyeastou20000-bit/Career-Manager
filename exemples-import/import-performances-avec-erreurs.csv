@@ -1,0 +1,5 @@
+matchId;player;side;starter;position;shirtNumber;minutes;goals;assists;shots;shotsOnTarget;passesCompleted;passesAttempted;expectedGoals;distanceKm
+729bcc38-e874-47fc-afba-a637d8d0453e;Sacha Morel;Home;oui;ST;9;90;2;0;5;3;20;26;1,2;10,8
+729bcc38-e874-47fc-afba-a637d8d0453e;Joueur Inconnu;Home;oui;CM;8;90;0;0;1;0;30;35;;
+729bcc38-e874-47fc-afba-a637d8d0453e;Malo Renard;Domicile;non;ST;19;200;0;0;0;0;0;0;;
+729bcc38-e874-47fc-afba-a637d8d0453e;Noah Vidal;Away;non;CM;14;20;0;0;3;5;8;10;;

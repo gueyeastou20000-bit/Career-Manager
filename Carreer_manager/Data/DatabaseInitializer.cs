@@ -1,4 +1,4 @@
-﻿using Carreer_manager.Data.Migrations;
+using Carreer_manager.Data.Migrations;
 using Microsoft.Data.Sqlite;
 
 namespace Carreer_manager.Data;
@@ -17,12 +17,20 @@ public sealed class DatabaseInitializer
         }
         else
         {
-            string appData = Environment.GetFolderPath(
-                Environment.SpecialFolder.LocalApplicationData);
+            string? envPath = Environment.GetEnvironmentVariable("CAREER_MANAGER_DB_PATH");
+            if (!string.IsNullOrWhiteSpace(envPath))
+            {
+                _databasePath = envPath;
+            }
+            else
+            {
+                string appData = Environment.GetFolderPath(
+                    Environment.SpecialFolder.LocalApplicationData);
 
-            string folder = Path.Combine(appData, "Carreer_manager");
+                string folder = Path.Combine(appData, "Carreer_manager");
 
-            _databasePath = Path.Combine(folder, "career_manager.db");
+                _databasePath = Path.Combine(folder, "career_manager.db");
+            }
         }
 
         string? directory = Path.GetDirectoryName(_databasePath);
@@ -38,11 +46,15 @@ public sealed class DatabaseInitializer
         _connectionFactory = new DatabaseConnectionFactory(ConnectionString);
 
         _migrator = new DatabaseMigrator(
-    new IDatabaseMigration[]
-    {
+            new IDatabaseMigration[]
+            {
                 new InitialSchemaMigration(),
-                new AddUserSettingsMigration()
-    });
+                new AddUserSettingsMigration(),
+                new MatchPerformanceSchemaMigration(),
+                new AuthSessionSchemaMigration(),
+                new PlayerMediaSchemaMigration(),
+                new EnsureUserSettingsMigration()
+            });
     }
     internal DatabaseConnectionFactory ConnectionFactory => _connectionFactory;
 

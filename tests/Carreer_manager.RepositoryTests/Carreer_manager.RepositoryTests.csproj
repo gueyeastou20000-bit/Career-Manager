@@ -8,33 +8,68 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
 		<PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Compile Include="..\..\Carreer_manager\Data\**\*.cs"
-				 Link="Data\%(RecursiveDir)%(Filename)%(Extension)" />
+			 Link="Data\%(RecursiveDir)%(Filename)%(Extension)" />
 		<Compile Include="..\..\Carreer_manager\Services\AI\AssistantModels.cs"
-				 Link="AI\AssistantModels.cs" />
+			 Link="AI\AssistantModels.cs" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\IAssistantService.cs"
+			 Link="AI\IAssistantService.cs" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\IClientScoutAssistant.cs"
+			 Link="AI\IClientScoutAssistant.cs" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\ScoutAiModels.cs"
+			 Link="AI\ScoutAiModels.cs" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\ClientScoutAssistant.cs"
+			 Link="AI\ClientScoutAssistant.cs" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\BackOfficeAdminAssistant.cs"
+			 Link="AI\BackOfficeAdminAssistant.cs" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\Admin\**\*.cs"
+			 Link="AI\Admin\%(RecursiveDir)%(Filename)%(Extension)" />
 		<Compile Include="..\..\Carreer_manager\Services\AI\Authorization\**\*.cs"
-				 Link="AI\Authorization\%(RecursiveDir)%(Filename)%(Extension)" />
+			 Link="AI\Authorization\%(RecursiveDir)%(Filename)%(Extension)" />
 		<Compile Include="..\..\Carreer_manager\Services\AI\Context\**\*.cs"
-				 Link="AI\Context\%(RecursiveDir)%(Filename)%(Extension)" />
+			 Link="AI\Context\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\Orchestration\**\*.cs"
+			 Link="AI\Orchestration\%(RecursiveDir)%(Filename)%(Extension)" />
+
+		<!-- Module Match & Performance Analysis (membre 4) : services sans dépendance WinUI. -->
+		<Compile Include="..\..\Carreer_manager\Services\Matches\**\*.cs"
+				 Link="Matches\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Services\Players\**\*.cs"
+				 Link="Players\%(RecursiveDir)%(Filename)%(Extension)" />
 
 		<Compile Include="..\..\Carreer_manager\Models\**\*.cs"
-				 Link="Models\%(RecursiveDir)%(Filename)%(Extension)" />
+			 Link="Models\%(RecursiveDir)%(Filename)%(Extension)" />
 
 		<Compile Include="..\..\Carreer_manager\Enums\**\*.cs"
-				 Link="Enums\%(RecursiveDir)%(Filename)%(Extension)" />
+			 Link="Enums\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Domain\**\*.cs"
+				 Link="Domain\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Contracts\**\*.cs"
+				 Link="Contracts\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Auth\**\*.cs"
+				 Link="Auth\%(RecursiveDir)%(Filename)%(Extension)" />
 
 		<Compile Include="..\..\Carreer_manager\Services\AI\Abstractions\**\*.cs"
-				 Link="AI\Abstractions\%(RecursiveDir)%(Filename)%(Extension)" />
+			 Link="AI\Abstractions\%(RecursiveDir)%(Filename)%(Extension)" />
 		<Compile Include="..\..\Carreer_manager\Services\AI\Configuration\**\*.cs"
-				 Link="AI\Configuration\%(RecursiveDir)%(Filename)%(Extension)" />
+			 Link="AI\Configuration\%(RecursiveDir)%(Filename)%(Extension)" />
 		<Compile Include="..\..\Carreer_manager\Services\AI\Models\**\*.cs"
-				 Link="AI\Models\%(RecursiveDir)%(Filename)%(Extension)" />
+			 Link="AI\Models\%(RecursiveDir)%(Filename)%(Extension)" />
 		<Compile Include="..\..\Carreer_manager\Services\AI\Providers\**\*.cs"
 				 Link="AI\Providers\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\tools\CareerManager.DemoSeed\AuthService.DevelopmentDemo.cs"
+				 Link="Development\AuthService.DevelopmentDemo.cs" />
+		<Compile Include="..\..\tools\CareerManager.DemoSeed\DemoAccountSeedRunner.cs"
+				 Link="Development\DemoAccountSeedRunner.cs" />
+		<Compile Include="..\..\tools\CareerManager.DemoSeed\PremierLeagueDemoSeedRunner.cs"
+				 Link="Development\PremierLeagueDemoSeedRunner.cs" />
+		<Compile Include="..\..\Carreer_manager\Services\ReferenceData\**\*.cs"
+				 Link="ReferenceData\%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 
 </Project>

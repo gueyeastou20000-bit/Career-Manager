@@ -7,6 +7,7 @@ public sealed class Player
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid? ClubId { get; set; }
     public string FullName { get; set; } = string.Empty;
+    /// <summary>DateOnly.MinValue (stored as 0001-01-01) means unknown; it is not an asserted birth date.</summary>
     public DateOnly BirthDate { get; set; }
     public string PrimaryPosition { get; set; } = string.Empty;
     public string StrongFoot { get; set; } = "Right";
