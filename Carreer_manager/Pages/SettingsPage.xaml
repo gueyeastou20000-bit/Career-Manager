@@ -3,6 +3,7 @@
     x:Class="Carreer_manager.Pages.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Carreer_manager.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="using:Carreer_manager.Pages"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -18,57 +19,26 @@
             <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Paramètres" />
 
             <!-- APPARENCE -->
-            <Border
-                Padding="20"
-                Background="{StaticResource CM.CardBrush}"
-                BorderBrush="{StaticResource CM.BorderBrush}"
-                BorderThickness="1"
-                CornerRadius="8">
+            <controls:SettingsSection Title="Apparence">
                 <StackPanel Spacing="18">
-                    <TextBlock
-                        FontWeight="SemiBold"
-                        Foreground="{StaticResource CM.TextPrimaryBrush}"
-                        Text="Apparence" />
 
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Foreground="{StaticResource CM.TextPrimaryBrush}" Text="Thème" />
-                            <TextBlock
-                                FontSize="12"
-                                Foreground="{StaticResource CM.TextSecondaryBrush}"
-                                Text="Clair, sombre, ou selon les réglages de Windows." />
-                        </StackPanel>
+                    <controls:SettingsRow
+                        Title="Thème"
+                        Description="Clair, sombre, ou selon les réglages de Windows.">
                         <ComboBox
                             x:Name="ThemeCombo"
-                            Grid.Column="1"
                             Width="190"
                             SelectionChanged="ThemeCombo_SelectionChanged">
                             <ComboBoxItem Content="Système" Tag="System" />
                             <ComboBoxItem Content="Clair" Tag="Light" />
                             <ComboBoxItem Content="Sombre" Tag="Dark" />
                         </ComboBox>
-                    </Grid>
+                    </controls:SettingsRow>
 
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Foreground="{StaticResource CM.TextPrimaryBrush}" Text="Couleur d'accentuation" />
-                            <TextBlock
-                                FontSize="12"
-                                Foreground="{StaticResource CM.TextSecondaryBrush}"
-                                Text="Remplace le vert de la marque." />
-                        </StackPanel>
-                        <StackPanel
-                            Grid.Column="1"
-                            Orientation="Horizontal"
-                            Spacing="10">
+                    <controls:SettingsRow
+                        Title="Couleur d'accentuation"
+                        Description="Remplace le vert de la marque.">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
                             <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource CM.DarkGreenBrush}" />
                             <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource CM.MoneyGreenBrush}" />
                             <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource CM.LightGreenBrush}" />
@@ -83,134 +53,67 @@
                                 <ComboBoxItem Content="Violet" Tag="Purple" />
                             </ComboBox>
                         </StackPanel>
-                    </Grid>
-                </StackPanel>
-            </Border>
+                    </controls:SettingsRow>
 
-            <!-- TAILLE DU TEXTE -->
-            <Border
-                Padding="20"
-                Background="{StaticResource CM.CardBrush}"
-                BorderBrush="{StaticResource CM.BorderBrush}"
-                BorderThickness="1"
-                CornerRadius="8">
-                <Grid ColumnSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock Foreground="{StaticResource CM.TextPrimaryBrush}" Text="Taille du texte" />
-                        <TextBlock
-                            FontSize="12"
-                            Foreground="{StaticResource CM.TextSecondaryBrush}"
-                            Text="S'applique aux pages ouvertes ensuite." />
-                    </StackPanel>
-                    <StackPanel
-                        Grid.Column="1"
-                        Orientation="Horizontal"
-                        Spacing="12">
-                        <Slider
-                            x:Name="FontScaleSlider"
-                            Width="190"
-                            Maximum="130"
-                            Minimum="85"
-                            StepFrequency="5"
-                            ValueChanged="FontScaleSlider_ValueChanged" />
-                        <TextBlock
-                            x:Name="FontScaleText"
-                            Width="44"
-                            VerticalAlignment="Center"
-                            Foreground="{StaticResource CM.TextSecondaryBrush}" />
-                    </StackPanel>
-                </Grid>
-            </Border>
+                    <controls:SettingsRow
+                        Title="Taille du texte"
+                        Description="S'applique aux pages ouvertes ensuite.">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Slider
+                                x:Name="FontScaleSlider"
+                                Width="190"
+                                Maximum="130"
+                                Minimum="85"
+                                StepFrequency="5"
+                                ValueChanged="FontScaleSlider_ValueChanged" />
+                            <TextBlock
+                                x:Name="FontScaleText"
+                                Width="44"
+                                VerticalAlignment="Center"
+                                Foreground="{StaticResource CM.TextSecondaryBrush}" />
+                        </StackPanel>
+                    </controls:SettingsRow>
+
+                </StackPanel>
+            </controls:SettingsSection>
 
             <!-- PRÉFÉRENCES -->
-            <Border
-                Padding="20"
-                Background="{StaticResource CM.CardBrush}"
-                BorderBrush="{StaticResource CM.BorderBrush}"
-                BorderThickness="1"
-                CornerRadius="8">
+            <controls:SettingsSection Title="Préférences">
                 <StackPanel Spacing="18">
-                    <TextBlock
-                        FontWeight="SemiBold"
-                        Foreground="{StaticResource CM.TextPrimaryBrush}"
-                        Text="Préférences" />
 
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Foreground="{StaticResource CM.TextPrimaryBrush}" Text="Notifications" />
-                            <TextBlock
-                                FontSize="12"
-                                Foreground="{StaticResource CM.TextSecondaryBrush}"
-                                Text="Activer ou désactiver les notifications de l'application." />
-                        </StackPanel>
+                    <controls:SettingsRow
+                        Title="Notifications"
+                        Description="Activer ou désactiver les notifications de l'application.">
                         <ToggleSwitch
                             x:Name="NotificationsSwitch"
-                            Grid.Column="1"
                             OffContent="Désactivées"
                             OnContent="Activées"
                             Toggled="NotificationsSwitch_Toggled" />
-                    </Grid>
+                    </controls:SettingsRow>
 
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Foreground="{StaticResource CM.TextPrimaryBrush}" Text="Langue" />
-                            <TextBlock
-                                FontSize="12"
-                                Foreground="{StaticResource CM.TextSecondaryBrush}"
-                                Text="Traduction de l'interface à venir." />
-                        </StackPanel>
+                    <controls:SettingsRow
+                        Title="Langue"
+                        Description="Traduction de l'interface à venir.">
                         <ComboBox
                             x:Name="LanguageCombo"
-                            Grid.Column="1"
                             Width="190"
                             SelectionChanged="LanguageCombo_SelectionChanged">
                             <ComboBoxItem Content="Français" Tag="fr" />
                             <ComboBoxItem Content="English" Tag="en" />
                         </ComboBox>
-                    </Grid>
+                    </controls:SettingsRow>
+
                 </StackPanel>
-            </Border>
+            </controls:SettingsSection>
 
             <!-- COMPTE -->
-            <Border
-                Padding="20"
-                Background="{StaticResource CM.CardBrush}"
-                BorderBrush="{StaticResource CM.BorderBrush}"
-                BorderThickness="1"
-                CornerRadius="8">
-                <Grid ColumnSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock
-                            FontWeight="SemiBold"
-                            Foreground="{StaticResource CM.TextPrimaryBrush}"
-                            Text="Compte" />
-                        <TextBlock
-                            FontSize="12"
-                            Foreground="{StaticResource CM.TextSecondaryBrush}"
-                            Text="Profil, rôle et mot de passe." />
-                    </StackPanel>
-                    <Button
-                        Grid.Column="1"
-                        Click="AccountButton_Click"
-                        Content="Mon compte" />
-                </Grid>
-            </Border>
+            <controls:SettingsSection Title="Compte">
+                <controls:SettingsRow
+                    Title="Mon compte"
+                    Description="Profil, rôle et mot de passe.">
+                    <Button Click="AccountButton_Click" Content="Ouvrir" />
+                </controls:SettingsRow>
+            </controls:SettingsSection>
 
             <!-- ACTIONS -->
             <StackPanel Orientation="Horizontal" Spacing="10">

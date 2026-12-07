@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="Carreer_manager.Controls.SettingsRow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel VerticalAlignment="Center">
+            <TextBlock
+                x:Name="TitleBlock"
+                Foreground="{StaticResource CM.TextPrimaryBrush}" />
+            <TextBlock
+                x:Name="DescriptionBlock"
+                FontSize="12"
+                Foreground="{StaticResource CM.TextSecondaryBrush}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ContentPresenter
+            x:Name="ControlPresenter"
+            Grid.Column="1"
+            VerticalAlignment="Center" />
+    </Grid>
+</UserControl>
