@@ -8,6 +8,13 @@ using Carreer_manager.Services.Matches;
 using Carreer_manager.Services.Players;
 using Carreer_manager.Services.ReferenceData;
 using Carreer_manager.Services.Settings;
+using Carreer_manager.Services.AI.Abstractions;
+using Carreer_manager.Services.AI.Authorization;
+using Carreer_manager.Services.AI.Configuration;
+using Carreer_manager.Services.AI.Context;
+using Carreer_manager.Services.AI.Manager;
+using Carreer_manager.Services.AI.Orchestration;
+using Carreer_manager.Services.AI.Providers;
 using Microsoft.UI.Xaml;
 
 namespace Carreer_manager
@@ -27,6 +34,24 @@ namespace Carreer_manager
         public static IPasswordHasher PasswordHasher { get; } = new BcryptPasswordHasher();
         public static ISessionService SessionService { get; } = new SessionService(Sessions, Users);
         public static IAuthService AuthService { get; } = new AuthService(Users, PasswordHasher, SessionService);
+
+        private static ICurrentIdentityProvider ManagerAiIdentity { get; } = new ManagerCurrentIdentityProvider(SessionService, Users);
+        private static IAiContextResourceAuthorizer ManagerAiResourceAuthorizer { get; } = new ManagerClubContextAuthorizer(Users);
+        private static IAiContextDataProvider ManagerAiDataProvider { get; } = new ManagerAiContextDataProvider(
+            Users, new SqliteClubRepository(Database.ConnectionFactory), new SqlitePlayerRepository(Database.ConnectionFactory),
+            new SqliteMatchPerformanceRepository(Database.ConnectionFactory));
+        private static AiContextPolicy ManagerAiContextPolicy { get; } = new(
+            maxItems: 32,
+            maxFieldCharacters: 512,
+            maxContextCharacters: 6000,
+            allowedFields: new[] { "ClubName", "IsPrimaryClub", "RosterCount", "PositionCounts", "PerformanceRecords", "MinutesPlayed", "Goals", "Assists", "PassesCompleted", "PassesAttempted", "Interceptions", "Tackles" },
+            allowedSensitivities: new[] { AiContextSensitivity.Internal });
+        private static IAiContextEngine ManagerAiContextEngine { get; } = new AiContextEngine(
+            ManagerAiIdentity, new AiAuthorizationService(ManagerAiIdentity), ManagerAiResourceAuthorizer,
+            ManagerAiDataProvider, ManagerAiContextPolicy);
+        private static IAiProvider AiProvider { get; } = new OpenRouterAiProvider(new HttpClient(), OpenRouterOptions.FromEnvironment());
+        private static IAiOrchestrator AiOrchestrator { get; } = new AiOrchestrator(ManagerAiContextEngine, AiProvider);
+        public static ManagerAiAnalysisService ManagerAiAnalysis { get; } = new(SessionService, Users, AiOrchestrator);
 
         public static IPlayerRepository Players { get; } = new SqlitePlayerRepository(Database.ConnectionFactory);
         public static ILeagueRepository Leagues { get; } = new SqliteLeagueRepository(Database.ConnectionFactory);

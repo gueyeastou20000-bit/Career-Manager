@@ -13,7 +13,7 @@ internal static class DemoAccountSeedTestSuite
 {
     public static void Run(Action<string, Action> check)
     {
-        check("[Seed démo] huit comptes canoniques actifs, hashés et authentifiables", CreatesAndAuthenticatesAllRoles);
+        check("[Seed démo] neuf comptes canoniques actifs, hashés et authentifiables", CreatesAndAuthenticatesAllRoles);
         check("[Seed démo] réexécution idempotente sans doublons", IsIdempotent);
         check("[Seed démo] mot de passe absent ou faible refusé avant création SQLite", RejectsMissingOrWeakPasswordBeforeDatabaseCreation);
         check("[Seed démo] une adresse existante différente n’est jamais écrasée", PreservesConflictingAccount);
@@ -36,7 +36,7 @@ internal static class DemoAccountSeedTestSuite
         {
             Environment.SetEnvironmentVariable("CAREER_MANAGER_DEMO_PASSWORD", previous);
         }
-        Assert(result.Created == 8 && result.AlreadyPresent == 0, "Le premier seed n'a pas créé exactement huit comptes.");
+        Assert(result.Created == 9 && result.AlreadyPresent == 0, "Le premier seed n'a pas créé exactement neuf comptes.");
 
         var users = new UserRepository(environment.Factory);
         var hasher = new BcryptPasswordHasher();
@@ -85,9 +85,9 @@ internal static class DemoAccountSeedTestSuite
         int demoCount = users.GetAllAsync().GetAwaiter().GetResult()
             .Count(user => DemoAccountSeedRunner.Accounts.Any(account =>
                 account.Email.Equals(user.Email, StringComparison.OrdinalIgnoreCase)));
-        Assert(first.Created == 8 && second.Created == 0 && second.AlreadyPresent == 8,
-            "Le second passage n'a pas reconnu les huit comptes identiques.");
-        Assert(demoCount == 8, "La réexécution a créé des doublons.");
+        Assert(first.Created == 9 && second.Created == 0 && second.AlreadyPresent == 9,
+            "Le second passage n'a pas reconnu les neuf comptes identiques.");
+        Assert(demoCount == 9, "La réexécution a créé des doublons.");
     }
 
     private static void RejectsMissingOrWeakPasswordBeforeDatabaseCreation()

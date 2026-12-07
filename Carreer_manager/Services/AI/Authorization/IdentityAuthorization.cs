@@ -38,7 +38,8 @@ public enum AiPermission
     UseAdminAssistant,
     DetectDataAnomalies,
     ProposeDuplicateMerges,
-    ReadAuditLogSummaries
+    ReadAuditLogSummaries,
+    UseManagerAssistant
 }
 
 /// <summary>Optional target scope. Supplying it does not imply that ownership checks exist.</summary>
@@ -123,14 +124,16 @@ public sealed class AiAuthorizationService(ICurrentIdentityProvider identityProv
                 return AuthorizationDecision.Deny(AuthorizationDenialReason.InvalidIdentity);
 
             allowed = (isScoutPermission && canonicalRole == M3CanonicalRole.Scout)
-                || (isAdminPermission && canonicalRole is M3CanonicalRole.DataModerator or M3CanonicalRole.Admin or M3CanonicalRole.SystemAdmin);
+                || (isAdminPermission && canonicalRole is M3CanonicalRole.DataModerator or M3CanonicalRole.Admin or M3CanonicalRole.SystemAdmin)
+                || (permission == AiPermission.UseManagerAssistant && canonicalRole == M3CanonicalRole.Manager);
         }
         else
         {
             if (!Enum.IsDefined(identity.Role))
                 return AuthorizationDecision.Deny(AuthorizationDenialReason.InvalidIdentity);
             allowed = (isScoutPermission && identity.Role == UserRole.Scout)
-                || (isAdminPermission && identity.Role is UserRole.DataModerator or UserRole.SystemAdmin);
+                || (isAdminPermission && identity.Role is UserRole.DataModerator or UserRole.SystemAdmin)
+                || (permission == AiPermission.UseManagerAssistant && identity.Role == UserRole.Manager);
         }
 
         return allowed

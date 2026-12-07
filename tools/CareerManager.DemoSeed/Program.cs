@@ -1,5 +1,8 @@
 using Carreer_manager.Development;
 
+if (args.Length > 0 && DemoDatabaseCommand.Handles(args[0]))
+    return await DemoDatabaseCommand.ExecuteAsync(args);
+
 #if !DEBUG
 Console.Error.WriteLine("Le seed des comptes de démonstration est désactivé hors configuration Debug.");
 return 2;
@@ -10,20 +13,9 @@ if (args.Length > 0 && string.Equals(args[0], "--seed-premier-league", StringCom
 
 if (args.Length != 1 || !string.Equals(args[0], "--execute", StringComparison.Ordinal))
 {
-    Console.Error.WriteLine("Aucune action effectuée. Relancez explicitement avec --execute.");
+    Console.Error.WriteLine("Commandes : --init-demo, --verify, --create-elcholo, --reset-demo.");
     return 1;
 }
 
-try
-{
-    DemoAccountSeedReport result = await new DemoAccountSeedRunner().RunFromEnvironmentAsync();
-    Console.WriteLine($"Seed terminé. Créés : {result.Created}; déjà présents et vérifiés : {result.AlreadyPresent}.");
-    Console.WriteLine("Aucun club ni permission globale n’a été attribué.");
-    return 0;
-}
-catch (Exception ex)
-{
-    // Ne jamais imprimer la variable de mot de passe ni le hash.
-    Console.Error.WriteLine($"Seed interrompu : {ex.Message}");
-    return 1;
-}
+Console.Error.WriteLine("--execute n'est plus pris en charge car il ciblait la base locale normale. Utilisez --init-demo pour créer une base isolée.");
+return 2;

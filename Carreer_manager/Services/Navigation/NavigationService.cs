@@ -26,6 +26,7 @@ public sealed class NavigationService : INavigationService
                 ["PitchMap"] = typeof(PitchMapPage),
                 ["Reports"] = typeof(PlaceholderPage),
                 ["ScoutAssistant"] = typeof(PlaceholderPage),
+                ["ManagerAssistant"] = typeof(ManagerAssistantPage),
                 ["MyProfile"] = typeof(PlaceholderPage),
                 ["MyStats"] = typeof(PlaceholderPage),
                 ["AuditTickets"] = typeof(PlaceholderPage),

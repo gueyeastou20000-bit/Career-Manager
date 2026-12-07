@@ -66,6 +66,10 @@
 				 Link="Development\AuthService.DevelopmentDemo.cs" />
 		<Compile Include="..\..\tools\CareerManager.DemoSeed\DemoAccountSeedRunner.cs"
 				 Link="Development\DemoAccountSeedRunner.cs" />
+		<Compile Include="..\..\tools\CareerManager.DemoSeed\DemoDatabaseInstaller.cs"
+				 Link="Development\DemoDatabaseInstaller.cs" />
+		<Compile Include="..\..\tools\CareerManager.DemoSeed\DemoMatchSeedRunner.cs"
+				 Link="Development\DemoMatchSeedRunner.cs" />
 		<Compile Include="..\..\tools\CareerManager.DemoSeed\PremierLeagueDemoSeedRunner.cs"
 				 Link="Development\PremierLeagueDemoSeedRunner.cs" />
 		<Compile Include="..\..\Carreer_manager\Services\ReferenceData\**\*.cs"

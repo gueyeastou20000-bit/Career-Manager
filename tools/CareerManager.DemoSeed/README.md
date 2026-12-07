@@ -1,19 +1,66 @@
-# Comptes locaux de démonstration
+﻿# Installer la base de démonstration
 
-Cet outil console séparé crée les huit comptes M3 du tableau de la mission 8.1 dans la base locale par défaut de Career Manager (`%LOCALAPPDATA%\Carreer_manager\career_manager.db`). Il n’est ni référencé par l’application WinUI ni exécuté au démarrage. Il n’accepte l’exécution qu’en configuration `Debug` et qu’avec l’argument explicite `--execute`.
+Chaque membre peut préparer localement une base Career Manager complète après avoir cloné ou tiré le dépôt. L’installation est explicite, locale et relançable. Elle applique les migrations SQL du projet puis installe les données de démonstration (ligue, compétition, clubs, joueurs et comptes).
 
-Comptes cibles : `player@career-manager.test` (Player), `scout@career-manager.test` (Scout), `manager@career-manager.test` (Manager), `analyst@career-manager.test` (Analyst), `videoanalyst@career-manager.test` (VideoAnalyst), `datamoderator@career-manager.test` (DataModerator), `admin@career-manager.test` (Admin) et `systemadmin@career-manager.test` (SystemAdmin).
+La base par défaut est séparée de la base personnelle de l’application:
 
-Définissez `CAREER_MANAGER_DEMO_PASSWORD` dans le processus PowerShell avant l’exécution. La politique appliquée est celle d’`AuthService.IsPasswordStrong` : 8 à 128 caractères, au moins une majuscule, une minuscule et un chiffre. Si la variable est absente ou invalide, le seed s’arrête avant l’ouverture et la migration de la base. La valeur du mot de passe et les hashes ne sont jamais affichés.
-
-Commande volontaire :
-
-```powershell
-dotnet run --project tools\CareerManager.DemoSeed\CareerManager.DemoSeed.csproj --configuration Debug -- --execute
+```text
+%LOCALAPPDATA%\CareerManagerDemo\career_manager_demo.db
 ```
 
-Le seed utilise le même `AuthService`, `IPasswordHasher` BCrypt et `UserRepository` que l’application. Avant toute insertion, il vérifie les huit adresses : pour une adresse déjà présente, il ne change rien que si le nom, le rôle canonique, l’état actif et le mot de passe correspondent exactement au seed; sinon il s’arrête sans écraser ce compte ni créer une partie du lot. Une réexécution avec le même mot de passe ne crée pas de doublons.
+L’installateur refuse le chemin de la base personnelle (`%LOCALAPPDATA%\Carreer_manager\career_manager.db`) et refuse d’écraser un fichier SQLite existant qui ne porte pas son marqueur de base démo. Avant de mettre à jour une base démo déjà installée, il en crée une sauvegarde SQLite cohérente. Les mots de passe sont hachés avec BCrypt; aucun mot de passe en clair n’est enregistré ni affiché.
 
-Les huit comptes sont créés avec les valeurs du rôle canonique M3. `Analyst` et `Admin` ne sont pas rabattus vers un rôle legacy. Les comptes ne reçoivent ni `OrganizationId`, ni joueur lié, ni association `UserClubs`, ni permission globale. Aucun rôle n’est considéré comme une autorisation globale Players. Il n’existe pas actuellement de permission Players explicite ni de service M3 de clubs raccordé à l’interface; la page Players demeure donc verrouillée.
+## Installation
 
-Les tests du seed sont ajoutés au véritable projet console de tests du dépôt. Ils vérifient les comptes, les rôles M3, les hashes BCrypt, les connexions, l’idempotence, les collisions, les clubs explicites, la variable absente/faible et le verrouillage Players. Le contrôle Players est une régression source du garde fail-closed, pas un test d’intégration UI : aucun fournisseur de scope M3/Players n’est raccordé. Le seed n’est pas lancé automatiquement et ne modifie pas les comptes déjà créés par l’inscription publique.
+Depuis la racine du dépôt, avec le SDK .NET 10:
+
+```powershell
+dotnet run --project tools\CareerManager.DemoSeed\CareerManager.DemoSeed.csproj -- --init-demo
+```
+
+La commande demande un mot de passe en saisie masquée et l’utilise pour les comptes de démonstration. Il doit contenir de 8 à 128 caractères, avec au moins une majuscule, une minuscule et un chiffre. Pour une installation automatisée, définir `CAREER_MANAGER_DEMO_PASSWORD` dans l’environnement du processus avant la commande.
+
+Les comptes installés comprennent `elcholo@gmail.com` (manager), les neuf comptes M3 de démonstration (huit rôles, dont deux Player : `player@career-manager.test`, `player2@career-manager.test`, `scout@career-manager.test`, `manager@career-manager.test`, `analyst@career-manager.test`, `videoanalyst@career-manager.test`, `datamoderator@career-manager.test`, `admin@career-manager.test`, `systemadmin@career-manager.test`), les données Premier League de démonstration et les associations nécessaires aux comptes manager et joueurs. Les deux comptes Player sont liés respectivement à Lucas Bernard et Thomas Moreau; leurs portraits sont chargés depuis `Media/Players/Photos/`. La base contient aussi deux matchs terminés, un match à venir et les performances de deux joueurs; ces enregistrements sont marqués comme données synthétiques de démonstration.
+
+Pour exécuter l’application avec la base installée, utiliser le chemin affiché par l’installateur:
+
+```powershell
+$env:CAREER_MANAGER_DB_PATH = "$env:LOCALAPPDATA\CareerManagerDemo\career_manager_demo.db"
+```
+
+Puis lancer l’application depuis la même session. Cette variable ne modifie pas le chemin de base par défaut pour les autres sessions.
+
+L’espace Manager fournit une analyse IA de l’effectif et des performances enregistrées du club principal. Pour les requêtes au modèle OpenRouter, définir `OPENROUTER_API_KEY` dans la session avant de lancer l’application. La commande `--smoke-manager-ai` vérifie le parcours de connexion Manager, le périmètre des clubs et une vraie réponse IA; elle exige aussi `CAREER_MANAGER_DEMO_PASSWORD`.
+
+## Vérification et commandes ciblées
+
+```powershell
+dotnet run --project tools\CareerManager.DemoSeed\CareerManager.DemoSeed.csproj -- --verify
+dotnet run --project tools\CareerManager.DemoSeed\CareerManager.DemoSeed.csproj -- --create-elcholo
+dotnet run --project tools\CareerManager.DemoSeed\CareerManager.DemoSeed.csproj -- --smoke-manager-ai
+```
+
+`--verify` vérifie le marqueur, les migrations, les tables, les comptes et données attendus, les photos et les clés étrangères. `--create-elcholo` ne fonctionne que sur une base démo marquée et vérifie/crée uniquement ce compte sans modifier ses identifiants existants.
+
+Pour installer ou vérifier un autre fichier explicitement:
+
+```powershell
+dotnet run --project tools\CareerManager.DemoSeed\CareerManager.DemoSeed.csproj -- --init-demo --database "D:\CareerManager\demo.db" --repository-root "$PWD"
+dotnet run --project tools\CareerManager.DemoSeed\CareerManager.DemoSeed.csproj -- --verify --database "D:\CareerManager\demo.db" --repository-root "$PWD"
+```
+
+La suppression est volontaire et exige un chemin explicite; une sauvegarde est faite avant suppression:
+
+```powershell
+dotnet run --project tools\CareerManager.DemoSeed\CareerManager.DemoSeed.csproj -- --reset-demo --database "D:\CareerManager\demo.db"
+```
+
+`--reset-demo` refuse les bases sans marqueur démo. Les commandes ne sont pas exécutées automatiquement au démarrage de l’application. L’ancien `--execute`, qui ciblait la base personnelle, est désactivé.
+
+## Vérifications développeur
+
+La suite de tests du dépôt couvre l’installation complète, la vérification, l’idempotence et les refus de chemins non sûrs:
+
+```powershell
+dotnet run --project tests\Carreer_manager.RepositoryTests\Carreer_manager.RepositoryTests.csproj
+```

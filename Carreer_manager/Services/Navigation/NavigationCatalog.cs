@@ -46,6 +46,7 @@ public static class NavigationCatalog
         new("PitchMap", "Analyse Terrain", "\uE707", "Scouting", StaffRoles),
         new("Reports", "Rapports Scouts", "\uE8A5", "Scouting", StaffRoles),
         new("ScoutAssistant", "Assistant Scout IA", "\uE99A", "Scouting", StaffRoles),
+        new("ManagerAssistant", "Analyse IA Manager", "\uE99A", "Scouting", new UserRole[] { UserRole.Manager }),
 
         // Espace Joueur
         new("MyProfile", "Mon Profil Joueur", "\uE77B", "PlayerPortal", new UserRole[] { UserRole.Player }),

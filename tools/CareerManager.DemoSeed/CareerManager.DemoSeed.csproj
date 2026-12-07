@@ -33,10 +33,16 @@
     <Compile Include="..\..\Carreer_manager\Models\User.cs" Link="Models\User.cs" />
     <Compile Include="..\..\Carreer_manager\Models\UserSession.cs" Link="Models\UserSession.cs" />
     <Compile Include="..\..\Carreer_manager\Models\Player.cs" Link="Models\Player.cs" />
+    <Compile Include="..\..\Carreer_manager\Models\MatchPerformance.cs" Link="Models\MatchPerformance.cs" />
+    <Compile Include="..\..\Carreer_manager\Models\Match.cs" Link="Models\Match.cs" />
+    <Compile Include="..\..\Carreer_manager\Models\MatchTeamStats.cs" Link="Models\MatchTeamStats.cs" />
     <Compile Include="..\..\Carreer_manager\Models\League.cs" Link="Models\League.cs" />
     <Compile Include="..\..\Carreer_manager\Models\Club.cs" Link="Models\Club.cs" />
     <Compile Include="..\..\Carreer_manager\Models\Competition.cs" Link="Models\Competition.cs" />
     <Compile Include="..\..\Carreer_manager\Enums\ValidationStatus.cs" Link="Enums\ValidationStatus.cs" />
+    <Compile Include="..\..\Carreer_manager\Enums\TeamSide.cs" Link="Enums\TeamSide.cs" />
+    <Compile Include="..\..\Carreer_manager\Enums\MatchStatus.cs" Link="Enums\MatchStatus.cs" />
+    <Compile Include="..\..\Carreer_manager\Models\MatchSearchCriteria.cs" Link="Models\MatchSearchCriteria.cs" />
     <Compile Include="..\..\Carreer_manager\Data\Repositories\Contracts\IPlayerRepository.cs" Link="Data\Repositories\Contracts\IPlayerRepository.cs" />
     <Compile Include="..\..\Carreer_manager\Data\Repositories\Contracts\ILeagueRepository.cs" Link="Data\Repositories\Contracts\ILeagueRepository.cs" />
     <Compile Include="..\..\Carreer_manager\Data\Repositories\Contracts\IClubRepository.cs" Link="Data\Repositories\Contracts\IClubRepository.cs" />
@@ -46,7 +52,23 @@
     <Compile Include="..\..\Carreer_manager\Data\Repositories\SQLite\SqliteClubRepository.cs" Link="Data\Repositories\SQLite\SqliteClubRepository.cs" />
     <Compile Include="..\..\Carreer_manager\Data\Repositories\SQLite\SqliteCompetitionRepository.cs" Link="Data\Repositories\SQLite\SqliteCompetitionRepository.cs" />
     <Compile Include="..\..\Carreer_manager\Data\Repositories\SQLite\SqliteConnectionScope.cs" Link="Data\Repositories\SQLite\SqliteConnectionScope.cs" />
-    <Compile Include="..\..\tools\CareerManager.DemoSeed\PremierLeagueDemoSeedRunner.cs" Link="Development\PremierLeagueDemoSeedRunner.cs" />
-    <Compile Include="..\..\tools\CareerManager.DemoSeed\PremierLeagueSeedCommand.cs" Link="Development\PremierLeagueSeedCommand.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\Repositories\SQLite\SqliteMatchPerformanceRepository.cs" Link="Data\Repositories\SQLite\SqliteMatchPerformanceRepository.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\Repositories\SQLite\SqliteMatchRepository.cs" Link="Data\Repositories\SQLite\SqliteMatchRepository.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\Repositories\Contracts\IMatchRepository.cs" Link="Data\Repositories\Contracts\IMatchRepository.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\Repositories\SQLite\MatchSqliteValues.cs" Link="Data\Repositories\SQLite\MatchSqliteValues.cs" />
+    <Compile Include="..\..\Carreer_manager\Data\Repositories\Contracts\IMatchPerformanceRepository.cs" Link="Data\Repositories\Contracts\IMatchPerformanceRepository.cs" />
+    <Compile Include="..\..\Carreer_manager\Services\AI\Abstractions\**\*.cs" Link="AI\Abstractions\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Carreer_manager\Services\AI\Authorization\**\*.cs" Link="AI\Authorization\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Carreer_manager\Services\AI\Admin\Identity\M3IdentityContracts.cs" Link="AI\Admin\Identity\M3IdentityContracts.cs" />
+    <Compile Include="..\..\Carreer_manager\Services\AI\Context\AiContextEngine.cs" Link="AI\Context\AiContextEngine.cs" />
+    <Compile Include="..\..\Carreer_manager\Services\AI\Context\AiContextModels.cs" Link="AI\Context\AiContextModels.cs" />
+    <Compile Include="..\..\Carreer_manager\Services\AI\Context\IAiContextDataProvider.cs" Link="AI\Context\IAiContextDataProvider.cs" />
+    <Compile Include="..\..\Carreer_manager\Services\AI\Context\IAiContextEngine.cs" Link="AI\Context\IAiContextEngine.cs" />
+    <Compile Include="..\..\Carreer_manager\Services\AI\Context\IAiContextResourceAuthorizer.cs" Link="AI\Context\IAiContextResourceAuthorizer.cs" />
+    <Compile Include="..\..\Carreer_manager\Services\AI\Orchestration\**\*.cs" Link="AI\Orchestration\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Carreer_manager\Services\AI\Providers\**\*.cs" Link="AI\Providers\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Carreer_manager\Services\AI\Configuration\**\*.cs" Link="AI\Configuration\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Carreer_manager\Services\AI\Models\**\*.cs" Link="AI\Models\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\Carreer_manager\Services\AI\Manager\ManagerAiAnalysis.cs" Link="AI\Manager\ManagerAiAnalysis.cs" />
   </ItemGroup>
 </Project>

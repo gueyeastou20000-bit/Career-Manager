@@ -12,7 +12,8 @@ public enum AiOrchestrationOperation
     ScoutingReportSummary,
     DataAnomalySummary,
     DuplicateCandidateAssessment,
-    AuditLogSummary
+    AuditLogSummary,
+    ManagerTeamAnalysis
 }
 
 /// <summary>Caller intent only; it does not carry a role or authorization decision.</summary>

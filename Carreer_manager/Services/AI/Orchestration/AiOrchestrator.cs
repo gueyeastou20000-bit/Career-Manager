@@ -143,6 +143,7 @@ public sealed class AiOrchestrator : IAiOrchestrator
             AiOrchestrationOperation.DataAnomalySummary => new(AiPermission.DetectDataAnomalies, "analyse descriptive d’anomalies"),
             AiOrchestrationOperation.DuplicateCandidateAssessment => new(AiPermission.ProposeDuplicateMerges, "évaluation consultative de doublons; ne jamais appliquer de fusion"),
             AiOrchestrationOperation.AuditLogSummary => new(AiPermission.ReadAuditLogSummaries, "synthèse consultative d’audit"),
+            AiOrchestrationOperation.ManagerTeamAnalysis => new(AiPermission.UseManagerAssistant, "analyse de l’effectif et de ses performances réelles pour le Manager; distinguer les données absentes et ne rien inventer"),
             _ => null!
         };
         return spec is not null;

@@ -16,6 +16,7 @@ public sealed class DemoAccountSeedRunner
     public static IReadOnlyList<DemoAccountDefinition> Accounts { get; } =
     [
         new("player@career-manager.test", "Demo Player", UserRole.Player),
+        new("player2@career-manager.test", "Demo Player 2", UserRole.Player),
         new("scout@career-manager.test", "Demo Scout", UserRole.Scout),
         new("manager@career-manager.test", "Demo Manager", UserRole.Manager),
         new("analyst@career-manager.test", "Demo Analyst", UserRole.Analyst),

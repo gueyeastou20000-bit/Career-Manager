@@ -5,7 +5,7 @@ namespace Carreer_manager.Services.AI.Configuration;
 public sealed class OpenRouterOptions
 {
     public const string DefaultBaseUrl = "https://openrouter.ai/api/v1/";
-    public const string DefaultGeminiModelId = "~google/gemini-pro-latest";
+    public const string DefaultGeminiModelId = "google/gemini-3.1-flash-lite";
     public const string DefaultGemmaModelId = "google/gemma-4-31b-it";
 
     public string BaseUrl { get; init; } = DefaultBaseUrl;

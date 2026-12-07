@@ -67,9 +67,71 @@ public sealed class UserRepository
         using var c = _factory.CreateOpenConnection(); using var cmd = c.CreateCommand(); cmd.CommandText = "INSERT INTO UserClubs(UserId,ClubId,IsPrimary,AssignedAt) VALUES($u,$c,$p,$at) ON CONFLICT(UserId,ClubId) DO UPDATE SET IsPrimary=excluded.IsPrimary"; cmd.Parameters.AddWithValue("$u", userId.ToString("D")); cmd.Parameters.AddWithValue("$c", clubId.ToString("D")); cmd.Parameters.AddWithValue("$p", primary ? 1 : 0); cmd.Parameters.AddWithValue("$at", DateTimeOffset.UtcNow.ToString("O")); await cmd.ExecuteNonQueryAsync(ct);
     }
 
+    /// <summary>Adds a membership only when absent; existing club permissions are preserved.</summary>
+    public async Task<bool> EnsureClubMembershipAsync(Guid userId, Guid clubId, bool primary, CancellationToken ct = default)
+    {
+        if (userId == Guid.Empty || clubId == Guid.Empty)
+            throw new ArgumentException("Les identifiants utilisateur et club doivent être valides.");
+
+        using var c = _factory.CreateOpenConnection();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "INSERT OR IGNORE INTO UserClubs(UserId,ClubId,IsPrimary,AssignedAt) VALUES($u,$c,$p,$at)";
+        cmd.Parameters.AddWithValue("$u", userId.ToString("D"));
+        cmd.Parameters.AddWithValue("$c", clubId.ToString("D"));
+        cmd.Parameters.AddWithValue("$p", primary ? 1 : 0);
+        cmd.Parameters.AddWithValue("$at", DateTimeOffset.UtcNow.ToString("O"));
+        return await cmd.ExecuteNonQueryAsync(ct) == 1;
+    }
+
+    /// <summary>Links a player account only if it is currently unlinked or already linked to this player.</summary>
+    public async Task EnsureLinkedPlayerAsync(Guid userId, Guid playerId, CancellationToken ct = default)
+    {
+        if (userId == Guid.Empty || playerId == Guid.Empty)
+            throw new ArgumentException("Les identifiants utilisateur et joueur doivent être valides.");
+
+        using var c = _factory.CreateOpenConnection();
+        using var transaction = c.BeginTransaction();
+        using var read = c.CreateCommand();
+        read.Transaction = transaction;
+        read.CommandText = "SELECT LinkedPlayerId FROM Users WHERE Id=$id";
+        read.Parameters.AddWithValue("$id", userId.ToString("D"));
+        object? stored = await read.ExecuteScalarAsync(ct);
+        if (stored is null)
+            throw new KeyNotFoundException("Le compte de démonstration est introuvable.");
+
+        if (stored is not DBNull)
+        {
+            string linkedValue = Convert.ToString(stored, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
+            if (!Guid.TryParse(linkedValue, out Guid currentPlayerId) || currentPlayerId != playerId)
+                throw new InvalidOperationException("Le compte joueur est déjà associé à un autre joueur; association conservée.");
+            transaction.Commit();
+            return;
+        }
+
+        using var update = c.CreateCommand();
+        update.Transaction = transaction;
+        update.CommandText = "UPDATE Users SET LinkedPlayerId=$player WHERE Id=$user AND LinkedPlayerId IS NULL";
+        update.Parameters.AddWithValue("$player", playerId.ToString("D"));
+        update.Parameters.AddWithValue("$user", userId.ToString("D"));
+        if (await update.ExecuteNonQueryAsync(ct) != 1)
+            throw new InvalidOperationException("L'association au joueur n'a pas pu être enregistrée.");
+        transaction.Commit();
+    }
+
     public async Task<IReadOnlyList<Guid>> GetUserClubIdsAsync(Guid userId, CancellationToken ct = default)
     {
         using var c = _factory.CreateOpenConnection(); using var cmd = c.CreateCommand(); cmd.CommandText = "SELECT ClubId FROM UserClubs WHERE UserId=$u"; cmd.Parameters.AddWithValue("$u", userId.ToString("D")); using var r = await cmd.ExecuteReaderAsync(ct); var ids = new List<Guid>(); while (await r.ReadAsync(ct) && Guid.TryParse(r.GetString(0), out var id)) ids.Add(id); return ids;
+    }
+
+    public Guid? GetPrimaryClubId(Guid userId)
+    {
+        if (userId == Guid.Empty) return null;
+        using var c = _factory.CreateOpenConnection();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT ClubId FROM UserClubs WHERE UserId=$u AND IsPrimary=1 LIMIT 1";
+        cmd.Parameters.AddWithValue("$u", userId.ToString("D"));
+        object? value = cmd.ExecuteScalar();
+        return value is string stored && Guid.TryParse(stored, out Guid clubId) ? clubId : null;
     }
 
     public User? FindById(Guid id)

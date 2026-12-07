@@ -20,7 +20,7 @@ internal static class IdentityAuthorizationTestSuite
         check("Player ne reçoit aucune permission privée IA", PlayerDenied);
         check("Scout reçoit uniquement ses permissions Scout", ScoutPermissions);
         check("VideoAnalyst ne reçoit pas de permission Scout ou Admin", () => RoleDenied(UserRole.VideoAnalyst));
-        check("Manager ne reçoit pas de permission IA non définie", () => RoleDenied(UserRole.Manager));
+        check("Manager reçoit uniquement sa permission d’analyse", ManagerPermissions);
         check("DataModerator reçoit les permissions Admin, pas Scout", () => AdminPermissions(UserRole.DataModerator));
         check("SystemAdmin reçoit les permissions Admin, pas Scout", () => AdminPermissions(UserRole.SystemAdmin));
         check("Un refus de capacité est explicite", () => Denied(Identity(UserRole.Player), AiPermission.UseAdminAssistant, AuthorizationDenialReason.PermissionNotGranted));
@@ -62,6 +62,16 @@ internal static class IdentityAuthorizationTestSuite
         {
             AuthorizationDecision decision = Decide(Identity(role), permission);
             Assert(decision.IsAllowed == granted.Contains(permission), $"Décision inattendue pour {role}/{permission}.");
+        }
+    }
+
+    private static void ManagerPermissions()
+    {
+        foreach (AiPermission permission in Enum.GetValues<AiPermission>())
+        {
+            bool allowed = Decide(Identity(UserRole.Manager), permission).IsAllowed;
+            Assert(allowed == (permission == AiPermission.UseManagerAssistant),
+                $"Le Manager ne doit recevoir que sa capacité d’analyse, pas {permission}.");
         }
     }
 

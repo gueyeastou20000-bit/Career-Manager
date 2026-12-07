@@ -66,8 +66,8 @@ public sealed partial class HomePage : Page
         string primaryClubName = "Arsenal";
         if (user is not null)
         {
-            var clubIds = App.Users.GetUserClubIdsAsync(user.Id).GetAwaiter().GetResult();
-            if (clubIds.Count > 0 && App.Clubs.GetById(clubIds[0]) is Club club)
+            Guid? primaryClubId = App.Users.GetPrimaryClubId(user.Id);
+            if (primaryClubId is Guid clubId && App.Clubs.GetById(clubId) is Club club)
             {
                 primaryClubName = club.Name;
             }
