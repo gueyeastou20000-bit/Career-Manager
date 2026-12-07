@@ -31,7 +31,7 @@
                         </Grid.Background>
                     </Grid>
                     <StackPanel Padding="28" VerticalAlignment="Center" Spacing="6">
-                        <TextBlock Text="ESPACE MANAGER" Style="{StaticResource CM.MutedText}" Foreground="{StaticResource CmAccentBrush}" FontWeight="SemiBold" />
+                        <TextBlock x:Name="SpaceLabel" Text="ESPACE MANAGER" Style="{StaticResource CM.MutedText}" Foreground="{StaticResource CmAccentBrush}" FontWeight="SemiBold" />
                         <TextBlock x:Name="WelcomeTitle" FontSize="28" FontWeight="Bold" Foreground="{StaticResource CmTextBrush}" Text="Tableau de Bord Manager" />
                         <TextBlock x:Name="WelcomeSubtitle" Foreground="{StaticResource CmTextBrush}" Opacity="0.8" Text="Gestion de l'effectif, suivi des matchs et analyses tactiques." />
                     </StackPanel>
@@ -95,34 +95,34 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <Border Style="{StaticResource CM.Card}" Padding="16">
+                    <Border x:Name="PlayersShortcut" Style="{StaticResource CM.Card}" Padding="16">
                         <StackPanel Spacing="10">
-                            <TextBlock Text="Effectif &amp; Joueurs" FontWeight="SemiBold" FontSize="16" />
-                            <TextBlock Text="Consulter les profils, les statistiques et gérer les médias." Style="{StaticResource CM.MutedText}" FontSize="12" TextWrapping="Wrap" Height="36" />
+                            <TextBlock Text="Effectif &amp; Joueurs" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" />
+                            <TextBlock Text="Consulter les profils, les statistiques et gérer les médias." Style="{StaticResource CM.MutedText}" FontSize="12" TextWrapping="Wrap" MinHeight="36" />
                             <Button Content="Voir l'effectif" Click="OnGoToPlayersClick" Style="{StaticResource CM.PrimaryButton}" HorizontalAlignment="Stretch" />
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Column="1" Style="{StaticResource CM.Card}" Padding="16">
+                    <Border x:Name="MatchesShortcut" Grid.Column="1" Style="{StaticResource CM.Card}" Padding="16">
                         <StackPanel Spacing="10">
-                            <TextBlock Text="Matchs &amp; Calendrier" FontWeight="SemiBold" FontSize="16" />
-                            <TextBlock Text="Rechercher, créer ou importer les matchs et résultats." Style="{StaticResource CM.MutedText}" FontSize="12" TextWrapping="Wrap" Height="36" />
+                            <TextBlock Text="Matchs &amp; Calendrier" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" />
+                            <TextBlock Text="Rechercher, créer ou importer les matchs et résultats." Style="{StaticResource CM.MutedText}" FontSize="12" TextWrapping="Wrap" MinHeight="36" />
                             <Button Content="Voir les matchs" Click="OnGoToMatchesClick" Style="{StaticResource CM.SecondaryButton}" HorizontalAlignment="Stretch" />
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Column="2" Style="{StaticResource CM.Card}" Padding="16">
+                    <Border x:Name="HistoryShortcut" Grid.Column="2" Style="{StaticResource CM.Card}" Padding="16">
                         <StackPanel Spacing="10">
-                            <TextBlock Text="Historique &amp; Évolutions" FontWeight="SemiBold" FontSize="16" />
-                            <TextBlock Text="Analyser les courbes d'évolutions et les notes obtenues." Style="{StaticResource CM.MutedText}" FontSize="12" TextWrapping="Wrap" Height="36" />
+                            <TextBlock Text="Historique &amp; Évolutions" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" />
+                            <TextBlock Text="Analyser les courbes d'évolutions et les notes obtenues." Style="{StaticResource CM.MutedText}" FontSize="12" TextWrapping="Wrap" MinHeight="36" />
                             <Button Content="Voir les évolutions" Click="OnGoToHistoryClick" Style="{StaticResource CM.SecondaryButton}" HorizontalAlignment="Stretch" />
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Column="3" Style="{StaticResource CM.Card}" Padding="16">
+                    <Border x:Name="PitchShortcut" Grid.Column="3" Style="{StaticResource CM.Card}" Padding="16">
                         <StackPanel Spacing="10">
-                            <TextBlock Text="Analyse Tactique" FontWeight="SemiBold" FontSize="16" />
-                            <TextBlock Text="Visualiser le terrain tactique et la composition de l'équipe." Style="{StaticResource CM.MutedText}" FontSize="12" TextWrapping="Wrap" Height="36" />
+                            <TextBlock Text="Analyse Tactique" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" />
+                            <TextBlock Text="Visualiser le terrain tactique et la composition de l'équipe." Style="{StaticResource CM.MutedText}" FontSize="12" TextWrapping="Wrap" MinHeight="36" />
                             <Button Content="Voir le terrain" Click="OnGoToPitchClick" Style="{StaticResource CM.SecondaryButton}" HorizontalAlignment="Stretch" />
                         </StackPanel>
                     </Border>

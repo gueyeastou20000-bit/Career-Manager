@@ -38,7 +38,7 @@ public sealed partial class HomePage : Page
         if (user is not null)
         {
             WelcomeTitle.Text = $"Bienvenue, {user.FullName}";
-            WelcomeSubtitle.Text = $"Espace Manager — Gestion de l'effectif et suivi des performances.";
+            ApplyRoleLayout(user);
             System.Diagnostics.Debug.WriteLine($"[DIAG HomePage] Utilisateur connecté : Id={user.Id}, Role={user.Role}");
         }
 
@@ -85,6 +85,34 @@ public sealed partial class HomePage : Page
         PlayerCardsGrid.ItemsSource = cards;
         EmptySquadText.Visibility = cards.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         System.Diagnostics.Debug.WriteLine("[DIAG HomePage] Dashboard affiché avec succès.");
+    }
+
+    /// <summary>
+    /// Adapte l'en-tête au rôle et n'affiche que les raccourcis vers des modules
+    /// présents dans le menu de ce rôle.
+    /// </summary>
+    private void ApplyRoleLayout(UserDto user)
+    {
+        (string label, string subtitle) = user.Role switch
+        {
+            Carreer_manager.Domain.Enums.UserRole.Manager => ("ESPACE MANAGER", "Gestion de l'effectif et suivi des performances."),
+            Carreer_manager.Domain.Enums.UserRole.Player => ("ESPACE JOUEUR", "Votre profil, vos statistiques et vos matchs."),
+            Carreer_manager.Domain.Enums.UserRole.Scout => ("ESPACE SCOUT", "Suivi des matchs, des performances et rapports de scouting."),
+            Carreer_manager.Domain.Enums.UserRole.VideoAnalyst => ("ESPACE ANALYSE VIDÉO", "Analyse des matchs et des actions sur le terrain."),
+            Carreer_manager.Domain.Enums.UserRole.DataModerator => ("ESPACE MODÉRATION", "Contrôle qualité des données et suivi des matchs."),
+            Carreer_manager.Domain.Enums.UserRole.SystemAdmin => ("ESPACE ADMINISTRATION", "Gestion des utilisateurs, des rôles et des données."),
+            _ => ("CAREER MANAGER", "Suivi des joueurs et des performances.")
+        };
+        SpaceLabel.Text = label;
+        WelcomeSubtitle.Text = subtitle;
+
+        var keys = MainWindow.TryMapNavigationRole(user.Role, out var navigationRole)
+            ? Services.Navigation.NavigationCatalog.GetRoutesForRole(navigationRole).Select(r => r.Key).ToHashSet(StringComparer.OrdinalIgnoreCase)
+            : new HashSet<string>();
+        PlayersShortcut.Visibility = keys.Contains("Players") ? Visibility.Visible : Visibility.Collapsed;
+        MatchesShortcut.Visibility = keys.Contains("Matches") ? Visibility.Visible : Visibility.Collapsed;
+        HistoryShortcut.Visibility = keys.Contains("PerformanceHistory") ? Visibility.Visible : Visibility.Collapsed;
+        PitchShortcut.Visibility = keys.Contains("PitchMap") ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnGoToPlayersClick(object sender, RoutedEventArgs e) => Frame.Navigate(typeof(PlayersPage));

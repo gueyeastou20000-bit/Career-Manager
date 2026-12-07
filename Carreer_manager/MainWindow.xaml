@@ -51,6 +51,17 @@
             <Frame x:Name="NavFrame" Background="{StaticResource CM.BackgroundBrush}" />
         </NavigationView>
 
+        <!-- Rôles authentifiés sans espace de navigation (Analyst, Admin). -->
+        <Grid x:Name="NoWorkspacePanel" Grid.Row="1" Visibility="Collapsed" Background="{StaticResource CM.BackgroundBrush}">
+            <Border Style="{StaticResource CM.Card}" Padding="32" MaxWidth="520" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Espace non disponible" Style="{StaticResource CM.PageTitle}" />
+                    <TextBlock x:Name="NoWorkspaceText" Style="{StaticResource CM.BodyText}" TextWrapping="Wrap" />
+                    <Button Content="Se déconnecter" Click="LogoutButton_Click" Style="{StaticResource CmPrimaryButtonStyle}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
         <Grid x:Name="AuthOverlay" Grid.Row="1" Visibility="Visible" SizeChanged="AuthOverlay_SizeChanged">
             <Image Source="Assets/hero.jpg" Stretch="UniformToFill" />
             <Rectangle Fill="#D9071424" />

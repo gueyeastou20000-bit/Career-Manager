@@ -55,6 +55,8 @@
                                     Fill="{StaticResource CM.WarningBrush}" />
 
                                 <TextBlock
+                                    x:Name="StatusText"
+                                    TextWrapping="Wrap"
                                     Text="Interface en attente d'implémentation"
                                     Foreground="{StaticResource CM.WarningBrush}"
                                     FontSize="13" />
@@ -64,6 +66,7 @@
                     </Border>
 
                     <TextBlock
+                        x:Name="FooterText"
                         Text="Cet espace accueillera progressivement les fonctionnalités de ce module."
                         Style="{StaticResource CM.MutedText}"
                         TextWrapping="Wrap" />

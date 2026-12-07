@@ -24,13 +24,13 @@ public sealed class NavigationService : INavigationService
                 ["Matches"] = typeof(MatchesPage),
                 ["PerformanceHistory"] = typeof(PerformanceHistoryPage),
                 ["PitchMap"] = typeof(PitchMapPage),
-                ["Reports"] = typeof(PlaceholderPage),
+                ["Reports"] = typeof(ScoutReportsPage),
                 ["ScoutAssistant"] = typeof(PlaceholderPage),
                 ["ManagerAssistant"] = typeof(ManagerAssistantPage),
-                ["MyProfile"] = typeof(PlaceholderPage),
-                ["MyStats"] = typeof(PlaceholderPage),
-                ["AuditTickets"] = typeof(PlaceholderPage),
-                ["UsersRoles"] = typeof(PlaceholderPage),
+                ["MyProfile"] = typeof(MyProfilePage),
+                ["MyStats"] = typeof(PerformanceHistoryPage),
+                ["AuditTickets"] = typeof(AuditTicketsPage),
+                ["UsersRoles"] = typeof(UsersRolesPage),
                 ["AdminAssistant"] = typeof(PlaceholderPage)
             };
     }

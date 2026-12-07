@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 
@@ -49,7 +49,7 @@ public sealed partial class PlaceholderPage : Page
                 "Consultez et préparez les rapports de scouting.",
 
             "ScoutAssistant" =>
-                "Accédez à l'assistant IA destiné au scouting.",
+                "Assistant IA destiné au scouting : questions sur les joueurs suivis et les rapports.",
 
             "MyProfile" =>
                 "Consultez et gérez votre profil de joueur.",
@@ -64,10 +64,18 @@ public sealed partial class PlaceholderPage : Page
                 "Gérez les utilisateurs et leurs rôles.",
 
             "AdminAssistant" =>
-                "Accédez à l'assistant IA d'administration.",
+                "Assistant IA d'administration : aide au contrôle qualité et à la gestion des comptes.",
 
             _ =>
                 "Cet espace accueillera prochainement les fonctionnalités du module."
         };
+
+        if (route.Key is "ScoutAssistant" or "AdminAssistant")
+        {
+            StatusText.Text = "Désactivé : l'accès de ce rôle aux données IA est verrouillé";
+            FooterText.Text =
+                "Par sécurité, l'assistant refuse tout accès aux données tant que les règles " +
+                "d'autorisation de ce rôle ne sont pas définies (seule l'Analyse IA Manager est ouverte).";
+        }
     }
 }

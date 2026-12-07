@@ -24,7 +24,7 @@ public sealed partial class PlayersPage : Page
         PositionBox.SelectedIndex = 0;
         StatusBox.Items.Add("Tous les statuts");
         foreach (ValidationStatus status in Enum.GetValues<ValidationStatus>())
-            StatusBox.Items.Add(status.ToString());
+            StatusBox.Items.Add(status.Label());
         StatusBox.SelectedIndex = 0;
         _isInitializing = false;
     }
@@ -83,10 +83,11 @@ public sealed partial class PlayersPage : Page
             string? position = PositionBox.SelectedIndex > 0
                 ? PositionBox.SelectedItem as string
                 : null;
-            ValidationStatus? status = StatusBox.SelectedIndex > 0
-                && Enum.TryParse(StatusBox.SelectedItem as string, out ValidationStatus parsed)
-                    ? parsed
-                    : null;
+            // L'index 0 est « Tous les statuts » ; les suivants suivent l'ordre de l'enum.
+            ValidationStatus[] statuses = Enum.GetValues<ValidationStatus>();
+            ValidationStatus? status = StatusBox.SelectedIndex > 0 && StatusBox.SelectedIndex <= statuses.Length
+                ? statuses[StatusBox.SelectedIndex - 1]
+                : null;
             IReadOnlyList<Player> players = App.PlayerAccess.SearchAccessiblePlayers(
                 name: SearchBox.Text,
                 status: status,
@@ -183,7 +184,7 @@ public sealed partial class PlayersPage : Page
             ClubText.Text = string.IsNullOrWhiteSpace(player.CurrentClub)
                 ? "Club : non renseigné"
                 : $"Club : {player.CurrentClub}";
-            StatusText.Text = $"Statut : {player.Status}";
+            StatusText.Text = $"Statut : {player.Status.Label()}";
 
             var stats = App.PlayerSeasonStats.GetByPlayerIdBounded(player.Id, limit: 20)
                 .Select(s => new SeasonStatDisplay(
@@ -339,7 +340,7 @@ public sealed partial class PlayersPage : Page
         catch (Exception ex) { throw new InvalidOperationException($"La vidéo n’a pas pu être ouverte : {ex.Message}", ex); }
     }
 
-    private sealed record SeasonStatDisplay(string Season, string Competition, string Summary);
+    public sealed record SeasonStatDisplay(string Season, string Competition, string Summary);
 
 }
 

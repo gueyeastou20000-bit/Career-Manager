@@ -5,7 +5,9 @@
     },
     "Carreer_manager (Unpackaged)": {
       "commandName": "Project",
-      "workingDirectory": "C:\\Users\\GOLD COMPUTERS\\Documents\\GitHub\\DEVOIR_C#\\Carreer_Manager\\Carreer_manager"
+      "environmentVariables": {
+        "CAREER_MANAGER_DB_PATH": "C:/Users/judef/AppData/Local/CareerManagerDemo/career_manager_demo.db"
+      }
     }
   }
 }

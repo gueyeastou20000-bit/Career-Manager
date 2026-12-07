@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="Carreer_manager.Pages.MyProfilePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer Background="{StaticResource CM.BackgroundBrush}">
+        <StackPanel Padding="28" Spacing="16" MaxWidth="900" HorizontalAlignment="Left">
+            <StackPanel Spacing="4">
+                <TextBlock Text="ESPACE JOUEUR" Style="{StaticResource CM.MutedText}" />
+                <TextBlock Text="Mon profil joueur" Style="{StaticResource CM.PageTitle}" />
+            </StackPanel>
+
+            <InfoBar x:Name="MessageBar" IsClosable="False" />
+
+            <Border x:Name="ProfileCard" Style="{StaticResource CM.Card}" Padding="20">
+                <Grid ColumnSpacing="20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="120" Height="120" CornerRadius="60" Background="{StaticResource CM.SurfaceBrush}" VerticalAlignment="Top">
+                        <Image x:Name="PhotoImage" Stretch="UniformToFill" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="6">
+                        <TextBlock x:Name="NameText" Style="{StaticResource CM.PageTitle}" FontSize="26" TextWrapping="Wrap" />
+                        <TextBlock x:Name="PositionText" Style="{StaticResource CM.BodyText}" />
+                        <TextBlock x:Name="ClubText" Style="{StaticResource CM.BodyText}" />
+                        <TextBlock x:Name="BirthText" Style="{StaticResource CM.MutedText}" />
+                        <TextBlock x:Name="FootText" Style="{StaticResource CM.MutedText}" />
+                        <TextBlock x:Name="StatusText" Style="{StaticResource CM.MutedText}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource CM.Card}" Padding="20">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="COMPTE" Style="{StaticResource CM.SectionTitle}" />
+                    <TextBlock x:Name="AccountNameText" Style="{StaticResource CM.BodyText}" />
+                    <TextBlock x:Name="AccountEmailText" Style="{StaticResource CM.MutedText}" />
+                    <TextBlock x:Name="AccountLastLoginText" Style="{StaticResource CM.MutedText}" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="StatsButton" Content="Voir mes statistiques" Click="OnStatsClick" Style="{StaticResource CM.PrimaryButton}" />
+                <Button x:Name="DetailsButton" Content="Fiche complète" Click="OnDetailsClick" Style="{StaticResource CM.SecondaryButton}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

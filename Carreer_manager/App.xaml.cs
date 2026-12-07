@@ -23,7 +23,32 @@ namespace Carreer_manager
     {
         private Window? _window;
 
-        public App() { InitializeComponent(); }
+        public App()
+        {
+            InitializeComponent();
+            UnhandledException += (_, e) => LogUnhandled("UI", e.Exception);
+            AppDomain.CurrentDomain.UnhandledException += (_, e) => LogUnhandled("AppDomain", e.ExceptionObject as Exception);
+            TaskScheduler.UnobservedTaskException += (_, e) => LogUnhandled("Task", e.Exception);
+        }
+
+        // Journal local des exceptions non gérées, pour diagnostiquer un crash
+        // sans débogueur : %LOCALAPPDATA%\Carreer_manager\logs\unhandled.log
+        private static void LogUnhandled(string source, Exception? exception)
+        {
+            try
+            {
+                string folder = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Carreer_manager", "logs");
+                Directory.CreateDirectory(folder);
+                File.AppendAllText(Path.Combine(folder, "unhandled.log"),
+                    $"[{DateTimeOffset.Now:O}] {source}: {exception}{Environment.NewLine}{Environment.NewLine}");
+            }
+            catch
+            {
+                // Le journal ne doit jamais provoquer lui-même un crash.
+            }
+        }
 
         public static DatabaseInitializer Database { get; } = new();
 

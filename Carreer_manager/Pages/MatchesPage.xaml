@@ -43,6 +43,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <ComboBox x:Name="CompetitionFilter" Header="Championnat" HorizontalAlignment="Stretch"
@@ -57,8 +58,8 @@
                 <CalendarDatePicker x:Name="ToFilter" Grid.Row="1" Grid.Column="1" Header="Au" HorizontalAlignment="Stretch" />
                 <ComboBox x:Name="StatusFilter" Grid.Row="1" Grid.Column="2" Header="État"
                           HorizontalAlignment="Stretch" PlaceholderText="Tous" />
-                <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Horizontal" Spacing="8"
-                            VerticalAlignment="Bottom">
+                <StackPanel Grid.Row="2" Grid.ColumnSpan="4" Orientation="Horizontal" Spacing="8"
+                            HorizontalAlignment="Right">
                     <Button Content="Rechercher" Click="OnSearchClick" Style="{StaticResource CM.PrimaryButton}" />
                     <Button Content="Réinitialiser" Click="OnResetClick" Style="{StaticResource CM.SecondaryButton}" />
                 </StackPanel>
@@ -95,28 +96,39 @@
                                 <TextBlock Text="{x:Bind Match.Season}" Style="{StaticResource CM.MutedText}" />
                             </StackPanel>
 
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
-                                        HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Grid Grid.Column="1" ColumnSpacing="10" VerticalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
                                 <TextBlock Text="{x:Bind HomeName}" Style="{StaticResource CM.BodyText}"
-                                           FontWeight="SemiBold" VerticalAlignment="Center" />
-                                <Grid Width="32" Height="32">
+                                           FontWeight="SemiBold" VerticalAlignment="Center"
+                                           TextAlignment="Right" TextTrimming="CharacterEllipsis"
+                                           ToolTipService.ToolTip="{x:Bind HomeName}" />
+                                <Grid Grid.Column="1" Width="32" Height="32">
                                     <Ellipse Fill="{StaticResource CM.SurfaceBrush}" />
                                     <Image Source="{Binding HomeLogoPath}" Stretch="Uniform" />
                                 </Grid>
-                            </StackPanel>
+                            </Grid>
 
                             <TextBlock Grid.Column="2" Text="{x:Bind ScoreLabel}" FontSize="20" FontWeight="Bold"
                                        Foreground="{StaticResource CM.LightGreenBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
 
-                            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Grid Grid.Column="3" ColumnSpacing="10" VerticalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
                                 <Grid Width="32" Height="32">
                                     <Ellipse Fill="{StaticResource CM.SurfaceBrush}" />
                                     <Image Source="{Binding AwayLogoPath}" Stretch="Uniform" />
                                 </Grid>
-                                <TextBlock Text="{x:Bind AwayName}" Style="{StaticResource CM.BodyText}"
-                                           FontWeight="SemiBold" VerticalAlignment="Center" />
-                            </StackPanel>
+                                <TextBlock Grid.Column="1" Text="{x:Bind AwayName}" Style="{StaticResource CM.BodyText}"
+                                           FontWeight="SemiBold" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTipService.ToolTip="{x:Bind AwayName}" />
+                            </Grid>
 
                             <Border Grid.Column="4" CornerRadius="12" Padding="10,4" HorizontalAlignment="Right"
                                     VerticalAlignment="Center"

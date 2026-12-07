@@ -114,6 +114,7 @@ public sealed partial class MainWindow : Window
     {
         bool authenticated = _sessionService.IsAuthenticated && _sessionService.CurrentUser is not null;
         AuthOverlay.Visibility = authenticated ? Visibility.Collapsed : Visibility.Visible;
+        NoWorkspacePanel.Visibility = Visibility.Collapsed;
         if (!authenticated)
         {
             _navigationAvailable = false;
@@ -149,6 +150,10 @@ public sealed partial class MainWindow : Window
             NavView.Visibility = Visibility.Collapsed;
             _navigationService.ClearMenu();
             AppTitleBar.IsPaneToggleButtonVisible = false;
+            NoWorkspaceText.Text =
+                $"Connecté en tant que {user.FullName} (rôle {user.Role}). " +
+                "Aucun espace de travail n'est encore disponible pour ce rôle dans l'application.";
+            NoWorkspacePanel.Visibility = Visibility.Visible;
         }
     }
 
@@ -439,7 +444,7 @@ public sealed partial class MainWindow : Window
         _navigationService.NavigateTo("Home");
     }
 
-    private static bool TryMapNavigationRole(CanonicalUserRole role, out LegacyUserRole legacy)
+    internal static bool TryMapNavigationRole(CanonicalUserRole role, out LegacyUserRole legacy)
     {
         legacy = role switch
         {

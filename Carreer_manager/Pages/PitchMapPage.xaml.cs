@@ -25,7 +25,10 @@ public sealed partial class PitchMapPage : Page
 
     private void FormationPicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!_loading)
+        // SelectionChanged se déclenche pendant InitializeComponent(), avant que
+        // SquadSummaryText et LineupList soient créés : le premier rendu se fait
+        // dans OnNavigatedTo.
+        if (!_loading && SquadSummaryText is not null && LineupList is not null)
             RenderTacticalPitch();
     }
 
@@ -75,7 +78,7 @@ public sealed partial class PitchMapPage : Page
                     number,
                     player.FullName,
                     string.IsNullOrWhiteSpace(player.PrimaryPosition) ? "Poste non défini" : player.PrimaryPosition,
-                    player.Status.ToString()
+                    player.Status.Label()
                 ));
             }
 
@@ -108,5 +111,5 @@ public sealed partial class PitchMapPage : Page
         }
     }
 
-    private sealed record LineupItem(int Number, string FullName, string Position, string Status);
+    public sealed record LineupItem(int Number, string FullName, string Position, string Status);
 }
