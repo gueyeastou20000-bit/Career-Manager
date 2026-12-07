@@ -87,6 +87,45 @@
                 </StackPanel>
             </Border>
 
+            <!-- TAILLE DU TEXTE -->
+            <Border
+                Padding="20"
+                Background="{StaticResource CM.CardBrush}"
+                BorderBrush="{StaticResource CM.BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Foreground="{StaticResource CM.TextPrimaryBrush}" Text="Taille du texte" />
+                        <TextBlock
+                            FontSize="12"
+                            Foreground="{StaticResource CM.TextSecondaryBrush}"
+                            Text="S'applique aux pages ouvertes ensuite." />
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="12">
+                        <Slider
+                            x:Name="FontScaleSlider"
+                            Width="190"
+                            Maximum="130"
+                            Minimum="85"
+                            StepFrequency="5"
+                            ValueChanged="FontScaleSlider_ValueChanged" />
+                        <TextBlock
+                            x:Name="FontScaleText"
+                            Width="44"
+                            VerticalAlignment="Center"
+                            Foreground="{StaticResource CM.TextSecondaryBrush}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
             <!-- PRÉFÉRENCES -->
             <Border
                 Padding="20"

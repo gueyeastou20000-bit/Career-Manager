@@ -1,8 +1,11 @@
 ﻿using Carreer_manager.Enums;
 using Carreer_manager.Models;
+using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
+using Windows.UI.Text;
 using Windows.UI.ViewManagement;
 
 namespace Carreer_manager.Services.Settings;
@@ -55,7 +58,18 @@ public sealed class ThemeService
         ["Purple"] = (C("#9B51E0"), C("#C79BF5"), C("#5E2B97")),
     };
 
-    /// <summary>Applique thème et accent. root = contenu de la fenêtre.</summary>
+    // Styles de texte du groupe (Typography.xaml) : clé, taille d'origine, graisse, pinceau
+    private static readonly (string Key, double Size, FontWeight Weight, string Brush)[] TextStyles =
+    {
+        ("CM.PageTitle", 28, FontWeights.Bold, "CM.TextPrimaryBrush"),
+        ("CM.SectionTitle", 19, FontWeights.SemiBold, "CM.TextPrimaryBrush"),
+        ("CM.Subtitle", 14, FontWeights.Normal, "CM.TextSecondaryBrush"),
+        ("CM.BodyText", 14, FontWeights.Normal, "CM.TextPrimaryBrush"),
+        ("CM.MutedText", 12, FontWeights.Normal, "CM.TextSecondaryBrush"),
+        ("CM.MetricValue", 26, FontWeights.Bold, "CM.LightGreenBrush"),
+    };
+
+    /// <summary>Applique thème, accent et taille du texte. root = contenu de la fenêtre.</summary>
     public void Apply(UserSettings settings, FrameworkElement root)
     {
         ArgumentNullException.ThrowIfNull(settings);
@@ -69,6 +83,7 @@ public sealed class ThemeService
             SetBrush(key, color);
 
         ApplyAccent(settings.AccentColor);
+        ApplyFontScale(settings.FontScale);
     }
 
     private static void ApplyAccent(string accentName)
@@ -80,6 +95,31 @@ public sealed class ThemeService
         SetBrush("CM.MoneyGreenBrush", accent.Main);
         SetBrush("CM.LightGreenBrush", accent.Light);
         SetBrush("CM.DarkGreenBrush", accent.Dark);
+    }
+
+    /// <summary>
+    /// Recrée les styles de texte avec la taille multipliée par le coefficient.
+    /// Ne s'applique qu'aux pages ouvertes après l'appel.
+    /// </summary>
+    private static void ApplyFontScale(double scale)
+    {
+        scale = Math.Clamp(scale, 0.85, 1.3);
+        var resources = Application.Current.Resources;
+
+        foreach (var (key, size, weight, brushKey) in TextStyles)
+        {
+            ResourceDictionary? owner = FindOwner(resources, key);
+            if (owner is null) continue;
+
+            var style = new Style(typeof(TextBlock));
+            style.Setters.Add(new Setter(TextBlock.FontSizeProperty, Math.Round(size * scale, 1)));
+            style.Setters.Add(new Setter(TextBlock.FontWeightProperty, weight));
+
+            if (FindBrush(resources, brushKey) is SolidColorBrush brush)
+                style.Setters.Add(new Setter(TextBlock.ForegroundProperty, brush));
+
+            owner[key] = style;
+        }
     }
 
     private static bool ResolveIsDark(AppTheme theme)
@@ -109,6 +149,20 @@ public sealed class ThemeService
         foreach (var merged in dictionary.MergedDictionaries)
         {
             var found = FindBrush(merged, key);
+            if (found != null) return found;
+        }
+
+        return null;
+    }
+
+    private static ResourceDictionary? FindOwner(ResourceDictionary dictionary, string key)
+    {
+        if (dictionary.ContainsKey(key))
+            return dictionary;
+
+        foreach (var merged in dictionary.MergedDictionaries)
+        {
+            var found = FindOwner(merged, key);
             if (found != null) return found;
         }
 

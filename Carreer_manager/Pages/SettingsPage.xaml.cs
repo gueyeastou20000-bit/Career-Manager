@@ -33,6 +33,8 @@ namespace Carreer_manager.Pages
             SelectByTag(AccentCombo, _working.AccentColor);
             SelectByTag(LanguageCombo, _working.Language);
             NotificationsSwitch.IsOn = _working.NotificationsEnabled;
+            FontScaleSlider.Value = Math.Round(_working.FontScale * 100);
+            FontScaleText.Text = $"{FontScaleSlider.Value:0}%";
 
             _loading = false;
             UpdateState();
@@ -59,6 +61,15 @@ namespace Carreer_manager.Pages
             if (_loading || LanguageCombo.SelectedItem is not ComboBoxItem item) return;
             _working.Language = (string)item.Tag;
             UpdateState();
+        }
+
+        private void FontScaleSlider_ValueChanged(
+            object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+        {
+            if (_loading) return;
+            _working.FontScale = Math.Round(FontScaleSlider.Value) / 100.0;
+            FontScaleText.Text = $"{FontScaleSlider.Value:0}%";
+            Preview();
         }
 
         private void NotificationsSwitch_Toggled(object sender, RoutedEventArgs e)
@@ -145,7 +156,8 @@ namespace Carreer_manager.Pages
             _working.Theme != _saved.Theme ||
             _working.AccentColor != _saved.AccentColor ||
             _working.Language != _saved.Language ||
-            _working.NotificationsEnabled != _saved.NotificationsEnabled;
+            _working.NotificationsEnabled != _saved.NotificationsEnabled ||
+            Math.Abs(_working.FontScale - _saved.FontScale) > 0.001;
 
         private static UserSettings Clone(UserSettings s) => new()
         {
