@@ -82,6 +82,21 @@
                 <StackPanel Spacing="18">
 
                     <controls:SettingsRow
+                        Title="Page de démarrage"
+                        Description="La page qui s'ouvre au lancement de l'application.">
+                        <ComboBox
+                            x:Name="StartPageCombo"
+                            Width="190"
+                            SelectionChanged="StartPageCombo_SelectionChanged">
+                            <ComboBoxItem Content="Accueil" Tag="Home" />
+                            <ComboBoxItem Content="Joueurs &amp; Stats" Tag="Players" />
+                            <ComboBoxItem Content="Analyse Terrain" Tag="PitchMap" />
+                            <ComboBoxItem Content="Rapports Scouts" Tag="Reports" />
+                            <ComboBoxItem Content="Assistant Scout IA" Tag="ScoutAssistant" />
+                        </ComboBox>
+                    </controls:SettingsRow>
+
+                    <controls:SettingsRow
                         Title="Notifications"
                         Description="Activer ou désactiver les notifications de l'application.">
                         <ToggleSwitch

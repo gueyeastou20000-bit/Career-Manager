@@ -32,6 +32,7 @@ namespace Carreer_manager.Pages
             SelectByTag(ThemeCombo, _working.Theme.ToString());
             SelectByTag(AccentCombo, _working.AccentColor);
             SelectByTag(LanguageCombo, _working.Language);
+            SelectByTag(StartPageCombo, _working.StartPage);
             NotificationsSwitch.IsOn = _working.NotificationsEnabled;
             FontScaleSlider.Value = Math.Round(_working.FontScale * 100);
             FontScaleText.Text = $"{FontScaleSlider.Value:0}%";
@@ -60,6 +61,13 @@ namespace Carreer_manager.Pages
         {
             if (_loading || LanguageCombo.SelectedItem is not ComboBoxItem item) return;
             _working.Language = (string)item.Tag;
+            UpdateState();
+        }
+
+        private void StartPageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loading || StartPageCombo.SelectedItem is not ComboBoxItem item) return;
+            _working.StartPage = (string)item.Tag;
             UpdateState();
         }
 
@@ -156,6 +164,7 @@ namespace Carreer_manager.Pages
             _working.Theme != _saved.Theme ||
             _working.AccentColor != _saved.AccentColor ||
             _working.Language != _saved.Language ||
+            _working.StartPage != _saved.StartPage ||
             _working.NotificationsEnabled != _saved.NotificationsEnabled ||
             Math.Abs(_working.FontScale - _saved.FontScale) > 0.001;
 
