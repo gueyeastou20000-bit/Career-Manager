@@ -39,6 +39,8 @@
 		<!-- Module Match & Performance Analysis (membre 4) : services sans dépendance WinUI. -->
 		<Compile Include="..\..\Carreer_manager\Services\Matches\**\*.cs"
 				 Link="Matches\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Services\Players\**\*.cs"
+				 Link="Players\%(RecursiveDir)%(Filename)%(Extension)" />
 
 		<Compile Include="..\..\Carreer_manager\Models\**\*.cs"
 			 Link="Models\%(RecursiveDir)%(Filename)%(Extension)" />
@@ -59,7 +61,15 @@
 		<Compile Include="..\..\Carreer_manager\Services\AI\Models\**\*.cs"
 			 Link="AI\Models\%(RecursiveDir)%(Filename)%(Extension)" />
 		<Compile Include="..\..\Carreer_manager\Services\AI\Providers\**\*.cs"
-			 Link="AI\Providers\%(RecursiveDir)%(Filename)%(Extension)" />
+				 Link="AI\Providers\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\tools\CareerManager.DemoSeed\AuthService.DevelopmentDemo.cs"
+				 Link="Development\AuthService.DevelopmentDemo.cs" />
+		<Compile Include="..\..\tools\CareerManager.DemoSeed\DemoAccountSeedRunner.cs"
+				 Link="Development\DemoAccountSeedRunner.cs" />
+		<Compile Include="..\..\tools\CareerManager.DemoSeed\PremierLeagueDemoSeedRunner.cs"
+				 Link="Development\PremierLeagueDemoSeedRunner.cs" />
+		<Compile Include="..\..\Carreer_manager\Services\ReferenceData\**\*.cs"
+				 Link="ReferenceData\%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 
 </Project>

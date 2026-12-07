@@ -1,10 +1,145 @@
 
+using Carreer_manager.Auth;
+using Carreer_manager.Auth.Security;
 using Carreer_manager.Data;
 using Carreer_manager.Data.Repositories.SQLite;
+using Carreer_manager.Development;
+using DomainUserRole = Carreer_manager.Domain.Enums.UserRole;
+using LegacyUserRole = Carreer_manager.Enums.UserRole;
 using Carreer_manager.Enums;
 using Carreer_manager.Models;
-using Microsoft.Data.Sqlite;
 using Carreer_manager.RepositoryTests;
+using Microsoft.Data.Sqlite;
+
+if (args.Length > 0 && args[0] == "--seed-demo-db")
+{
+    string targetDb = "demo-data/career_manager_demo_20261207.db";
+    string repoRoot = ".";
+    for (int i = 1; i < args.Length - 1; i++)
+    {
+        if (args[i] == "--database") targetDb = args[i + 1];
+        if (args[i] == "--repository-root") repoRoot = args[i + 1];
+    }
+    targetDb = Path.GetFullPath(targetDb);
+    repoRoot = Path.GetFullPath(repoRoot);
+
+    Console.WriteLine("=== EXECUTION SEED DEMO ===");
+    Console.WriteLine($"Base cible : {targetDb}");
+    Console.WriteLine($"Racine : {repoRoot}");
+
+    string? parentDir = Path.GetDirectoryName(targetDb);
+    if (!string.IsNullOrWhiteSpace(parentDir)) Directory.CreateDirectory(parentDir);
+
+    if (File.Exists(targetDb))
+    {
+        string backup = targetDb + ".bak_" + DateTimeOffset.UtcNow.ToString("yyyyMMdd_HHmmss");
+        File.Copy(targetDb, backup, overwrite: true);
+        Console.WriteLine($"Sauvegarde pré-seed créée : {backup}");
+    }
+
+    var dbInitializer = new DatabaseInitializer(targetDb);
+    dbInitializer.Initialize();
+    var factory = dbInitializer.ConnectionFactory;
+
+    // 1. Seed demo accounts
+    var demoAccountRunner = new DemoAccountSeedRunner();
+    var accountReport = demoAccountRunner.RunAsync("Elcholo2026", dbInitializer).GetAwaiter().GetResult();
+    Console.WriteLine($"Seed comptes démo : {accountReport.Created} créés, {accountReport.AlreadyPresent} conservés.");
+
+    // 2. Ensure elcholo account exists with Manager role & active status
+    var hasher = new BcryptPasswordHasher();
+    string elcholoId;
+    using (var conn = factory.CreateOpenConnection())
+    {
+        using var checkCmd = conn.CreateCommand();
+        checkCmd.CommandText = "SELECT Id FROM Users WHERE Email='elcholo@test.local' OR FullName='elcholo' LIMIT 1;";
+        object? existingId = checkCmd.ExecuteScalar();
+        if (existingId is string idStr)
+        {
+            elcholoId = idStr;
+            using var updateCmd = conn.CreateCommand();
+            updateCmd.CommandText = "UPDATE Users SET PasswordHash=$h, Role=3, M3Role=3, Status=1, IsActive=1 WHERE Id=$id;";
+            updateCmd.Parameters.AddWithValue("$h", hasher.Hash("Elcholo2026"));
+            updateCmd.Parameters.AddWithValue("$id", elcholoId);
+            updateCmd.ExecuteNonQuery();
+            Console.WriteLine($"Compte elcholo mis à jour (Id={elcholoId}).");
+        }
+        else
+        {
+            elcholoId = Guid.NewGuid().ToString("D");
+            using var insertCmd = conn.CreateCommand();
+            insertCmd.CommandText = @"INSERT INTO Users (Id, FullName, Email, PasswordHash, Role, M3Role, Status, IsActive, CreatedAt)
+                VALUES ($id, 'elcholo', 'elcholo@test.local', $h, 3, 3, 1, 1, $at);";
+            insertCmd.Parameters.AddWithValue("$id", elcholoId);
+            insertCmd.Parameters.AddWithValue("$h", hasher.Hash("Elcholo2026"));
+            insertCmd.Parameters.AddWithValue("$at", DateTimeOffset.UtcNow.ToString("O"));
+            insertCmd.ExecuteNonQuery();
+            Console.WriteLine($"Compte elcholo créé (Id={elcholoId}).");
+        }
+    }
+
+    // 3. Seed Premier League
+    var leagues = new SqliteLeagueRepository(factory);
+    var clubs = new SqliteClubRepository(factory);
+    var competitions = new SqliteCompetitionRepository(factory);
+    var players = new SqlitePlayerRepository(factory);
+    var plRunner = new PremierLeagueDemoSeedRunner(factory, leagues, clubs, competitions, players);
+    PremierLeagueDemoSeedReport plReport = plRunner.Run(repoRoot);
+    Console.WriteLine($"Seed Premier League : Ligue={plReport.LeagueCreated}, Compétition={plReport.CompetitionCreated}, Clubs={plReport.ClubsCreated}, Joueurs={plReport.PlayersCreated}, Joueurs conservés={plReport.PlayersPreserved}");
+
+    // 4. Assign UserClubs for elcholo & manager@career-manager.test
+    Club? arsenal = clubs.FindByName("Arsenal");
+    if (arsenal is not null)
+    {
+        var usersRepo = new UserRepository(factory);
+        var demoClubs = new[] { "Arsenal", "Chelsea", "Liverpool", "Manchester City", "Newcastle United", "Aston Villa", "Manchester United", "Tottenham Hotspur" };
+        var demoClubIds = demoClubs.Select(name => clubs.FindByName(name)?.Id).OfType<Guid>().ToArray();
+
+        User? managerUser = usersRepo.FindByEmailAsync("manager@career-manager.test").GetAwaiter().GetResult();
+
+        foreach (string uId in new[] { elcholoId, managerUser?.Id.ToString("D") }.OfType<string>())
+        {
+            if (Guid.TryParse(uId, out Guid userGuid))
+            {
+                usersRepo.AssignClubAsync(userGuid, arsenal.Id, primary: true).GetAwaiter().GetResult();
+                foreach (Guid cId in demoClubIds.Where(id => id != arsenal.Id))
+                {
+                    usersRepo.AssignClubAsync(userGuid, cId, primary: false).GetAwaiter().GetResult();
+                }
+            }
+        }
+        Console.WriteLine($"Associations UserClubs ajoutées pour elcholo et manager@career-manager.test (Club principal : Arsenal + 7 clubs secondaires).");
+    }
+
+    // 5. Verification Report
+    Console.WriteLine("\n=== VERIFICATION SQL ===");
+    using (var conn = factory.CreateOpenConnection())
+    {
+        static int Scalar(SqliteConnection c, string sql)
+        {
+            using var cmd = c.CreateCommand(); cmd.CommandText = sql; return Convert.ToInt32(cmd.ExecuteScalar());
+        }
+        Console.WriteLine($"Users: {Scalar(conn, "SELECT COUNT(*) FROM Users")}");
+        Console.WriteLine($"Leagues: {Scalar(conn, "SELECT COUNT(*) FROM Leagues")}");
+        Console.WriteLine($"Competitions: {Scalar(conn, "SELECT COUNT(*) FROM Competitions")}");
+        Console.WriteLine($"Clubs: {Scalar(conn, "SELECT COUNT(*) FROM Clubs")}");
+        Console.WriteLine($"CompetitionClubs: {Scalar(conn, "SELECT COUNT(*) FROM CompetitionClubs")}");
+        Console.WriteLine($"Players: {Scalar(conn, "SELECT COUNT(*) FROM Players")}");
+        Console.WriteLine($"UserClubs: {Scalar(conn, "SELECT COUNT(*) FROM UserClubs")}");
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT p.FullName, p.CurrentClub, c.Name, p.PhotoPath FROM Players p LEFT JOIN Clubs c ON p.ClubId = c.Id;";
+        using var reader = cmd.ExecuteReader();
+        Console.WriteLine("\n--- Joueurs dans la base ---");
+        while (reader.Read())
+        {
+            Console.WriteLine($"- {reader.GetString(0)} | Club: {reader.GetString(1)} (DbClub: {reader.GetString(2)}) | Photo: {reader.GetString(3)}");
+        }
+    }
+
+    Console.WriteLine("\n=== SEED TERMINE AVEC SUCCES ===");
+    return;
+}
 
 string databasePath = Path.Combine(
     Path.GetTempPath(),
@@ -490,9 +625,12 @@ try
     AiOrchestratorTestSuite.Run(Check);
     ScoutAiTestSuite.Run(Check);
     BackOfficeAdminTestSuite.Run(Check);
-    AuthSessionTestSuite.Run(Check);
+	    AuthSessionTestSuite.Run(Check);
+		    DemoAccountSeedTestSuite.Run(Check);
+		    PlayerMediaTestSuite.Run(Check);
+		    PremierLeagueDemoSeedTestSuite.Run(Check);
 
-    // Module Match & Performance Analysis (membre 4).
+		    // Module Match & Performance Analysis (membre 4).
     MatchPersistenceTestSuite.Run(Check);
     MatchManagementTestSuite.Run(Check);
     MatchEventTestSuite.Run(Check);

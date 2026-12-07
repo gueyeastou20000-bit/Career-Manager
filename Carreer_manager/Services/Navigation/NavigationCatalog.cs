@@ -1,4 +1,4 @@
-﻿using Carreer_manager.Enums;
+using Carreer_manager.Enums;
 
 namespace Carreer_manager.Services.Navigation;
 
@@ -19,6 +19,12 @@ public static class NavigationCatalog
         UserRole.SystemAdmin
     };
 
+    private static readonly UserRole[] PlayerDirectoryRoles = new UserRole[]
+    {
+        UserRole.Manager,
+        UserRole.Player
+    };
+
     private static readonly UserRole[] AllRoles = new UserRole[]
     {
         UserRole.Scout,
@@ -34,7 +40,7 @@ public static class NavigationCatalog
         new("Home", "Accueil", "\uE80F", "General", AllRoles),
 
         // Espace Scouting & Analyse
-        new("Players", "Joueurs & Stats", "\uE716", "Scouting", StaffRoles),
+        new("Players", "Joueurs & Stats", "\uE716", "Scouting", PlayerDirectoryRoles),
         new("Matches", "Matchs", "\uE787", "Scouting", StaffRoles),
         new("PerformanceHistory", "Historique & \u00C9volution", "\uE9D2", "Scouting", StaffRoles),
         new("PitchMap", "Analyse Terrain", "\uE707", "Scouting", StaffRoles),

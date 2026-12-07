@@ -20,10 +20,10 @@ public sealed class NavigationService : INavigationService
             {
                 ["Home"] = typeof(HomePage),
                 ["Settings"] = typeof(SettingsPage),
-                ["Players"] = typeof(PlaceholderPage),
+                ["Players"] = typeof(PlayersPage),
                 ["Matches"] = typeof(MatchesPage),
                 ["PerformanceHistory"] = typeof(PerformanceHistoryPage),
-                ["PitchMap"] = typeof(PlaceholderPage),
+                ["PitchMap"] = typeof(PitchMapPage),
                 ["Reports"] = typeof(PlaceholderPage),
                 ["ScoutAssistant"] = typeof(PlaceholderPage),
                 ["MyProfile"] = typeof(PlaceholderPage),

@@ -33,14 +33,67 @@ internal static class AuthSessionTestSuite
         });
         check("[Auth] migration v3 conserve les tables M4 et crée les tables session", () =>
         {
-            using var env = EnvironmentFixture.Create();
-            True(env.Scalar("PRAGMA user_version") is long v && v == 3, "Version v3 absente.");
-            True(env.TableExists("Matches") && env.TableExists("UserSessions") && env.TableExists("UserClubs"), "Tables attendues absentes.");
+            var path = Path.Combine(Path.GetTempPath(), $"cm_auth_v3_{Guid.NewGuid():N}.db");
+            try
+            {
+                var factory = new DatabaseConnectionFactory(
+                    new SqliteConnectionStringBuilder { DataSource = path }.ToString());
+                using var connection = factory.CreateOpenConnection();
+                var v3Migrator = new DatabaseMigrator(new IDatabaseMigration[]
+                {
+                    new InitialSchemaMigration(),
+                    new MatchPerformanceSchemaMigration(),
+                    new AuthSessionSchemaMigration()
+                });
+
+                int appliedVersion = v3Migrator.ApplyPendingMigrations(connection);
+                using var versionCommand = connection.CreateCommand();
+                versionCommand.CommandText = "PRAGMA user_version";
+                long storedVersion = Convert.ToInt64(versionCommand.ExecuteScalar());
+
+                bool TableExists(string tableName)
+                {
+                    using var command = connection.CreateCommand();
+                    command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=$name";
+                    command.Parameters.AddWithValue("$name", tableName);
+                    return Convert.ToInt64(command.ExecuteScalar()) == 1;
+                }
+
+                True(appliedVersion == 3 && storedVersion == 3,
+                    "La séquence historique 1–3 n'a pas enregistré la version 3.");
+                True(TableExists("Matches") && TableExists("UserSessions") && TableExists("UserClubs"),
+                    "La migration v3 n'a pas conservé M4 ou créé les tables de session.");
+                True(!TableExists("PlayerMedia"),
+                    "Le schéma de test v3 a appliqué une migration ultérieure.");
+            }
+            finally
+            {
+                SqliteConnection.ClearAllPools();
+                foreach (var file in new[] { path, path + "-wal", path + "-shm" })
+                    if (File.Exists(file)) File.Delete(file);
+            }
         });
         check("[Auth] connexion valide et LastLoginAt", () =>
         {
             using var env = EnvironmentFixture.Create(); var user = env.CreateUser(AccountStatus.Active); var result = env.Auth.LoginAsync(user.Email, "Password123").GetAwaiter().GetResult();
             True(result.Success && result.Session is not null && env.Session.IsAuthenticated, "Connexion valide refusée."); True(env.Users.FindByIdAsync(user.Id).GetAwaiter().GetResult()!.LastLoginAt is not null, "LastLoginAt absent.");
+        });
+        check("[Users] les champs optionnels NULL restent NULL après round-trip", () =>
+        {
+            using var env = EnvironmentFixture.Create();
+            var user = new User
+            {
+                FullName = "Utilisateur sans rattachement",
+                Email = $"nullable_{Guid.NewGuid():N}@test.local",
+                PasswordHash = "hash-test",
+                Role = UserRole.Player,
+                Status = AccountStatus.PendingValidation
+            };
+            env.Users.AddAsync(user).GetAwaiter().GetResult();
+            var saved = env.Users.FindByIdAsync(user.Id).GetAwaiter().GetResult()!;
+            True(saved.OrganizationId is null && saved.LinkedPlayerId is null && saved.PhotoPath is null
+                && saved.PhotoUpdatedAt is null && saved.LastLoginAt is null && saved.EmailVerifiedAt is null,
+                "Un champ optionnel NULL a été lu comme une valeur présente.");
         });
         check("[Auth] mot de passe invalide refusé", () => { using var env = EnvironmentFixture.Create(); var user = env.CreateUser(AccountStatus.Active); var result = env.Auth.LoginAsync(user.Email, "Wrong1234").GetAwaiter().GetResult(); True(!result.Success && result.ErrorCode == AuthService.ErrInvalidCreds, "Mauvais mot de passe accepté."); });
         check("[Auth] compte PendingValidation refusé", () => { using var env = EnvironmentFixture.Create(); var user = env.CreateUser(AccountStatus.PendingValidation); var result = env.Auth.LoginAsync(user.Email, "Password123").GetAwaiter().GetResult(); True(!result.Success && result.ErrorCode == AuthService.ErrAccountPending, "Compte en attente accepté."); });

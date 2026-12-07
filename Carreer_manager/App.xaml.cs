@@ -5,6 +5,8 @@ using Carreer_manager.Data;
 using Carreer_manager.Data.Repositories.Contracts;
 using Carreer_manager.Data.Repositories.SQLite;
 using Carreer_manager.Services.Matches;
+using Carreer_manager.Services.Players;
+using Carreer_manager.Services.ReferenceData;
 using Microsoft.UI.Xaml;
 
 namespace Carreer_manager
@@ -26,6 +28,16 @@ namespace Carreer_manager
         public static IAuthService AuthService { get; } = new AuthService(Users, PasswordHasher, SessionService);
 
         public static IPlayerRepository Players { get; } = new SqlitePlayerRepository(Database.ConnectionFactory);
+        public static ILeagueRepository Leagues { get; } = new SqliteLeagueRepository(Database.ConnectionFactory);
+        public static IClubRepository Clubs { get; } = new SqliteClubRepository(Database.ConnectionFactory);
+        public static ICompetitionRepository Competitions { get; } = new SqliteCompetitionRepository(Database.ConnectionFactory);
+        public static ReferenceDataService ReferenceData { get; } = new(Leagues, Clubs, Competitions);
+        public static IPlayerMediaRepository PlayerMedia { get; } = new SqlitePlayerMediaRepository(Database.ConnectionFactory);
+        public static PlayerAccessService PlayerAccess { get; } = new(SessionService, Users, Players);
+        public static PlayerMediaService PlayerMediaService { get; } = new(
+            PlayerMedia,
+            PlayerAccess,
+            new PlayerMediaPathPolicy(Environment.GetEnvironmentVariable("CAREER_MANAGER_MEDIA_ROOT")));
         public static IScoutingReportRepository ScoutingReports { get; } = new SqliteScoutingReportRepository(Database.ConnectionFactory);
         public static IDataAuditTicketRepository AuditTickets { get; } = new SqliteDataAuditTicketRepository(Database.ConnectionFactory);
 

@@ -27,6 +27,10 @@
     <Content Include="Assets\AppIcon.ico" />
     <Content Include="Assets\hero.jpg" />
     <Content Include="Assets\Wide310x150Logo.scale-200.png" />
+    <Content Include="Assets\UnknownPlayer.svg" />
+    <Content Include="Assets\UnknownClub.svg" />
+    <Content Include="Assets\UnknownLeague.svg" />
+    <Content Include="..\Media\Players\Photos\*.jpg" Link="Media\Players\Photos\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

@@ -85,7 +85,7 @@ public sealed partial class MainWindow : Window
         AuthContentGrid.ColumnDefinitions[1].Width = compact
             ? new GridLength(1, GridUnitType.Star)
             : new GridLength(420);
-        Grid.SetColumn(AuthFormScroller, compact ? 0 : 1);
+        Grid.SetColumn(AuthFormScroller, 1);
         AuthContentGrid.Padding = compact ? new Thickness(16, 12, 16, 12) : new Thickness(48, 32, 48, 32);
         AuthFormScroller.HorizontalAlignment = compact ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
         AuthFormScroller.VerticalAlignment = VerticalAlignment.Stretch;
@@ -128,12 +128,14 @@ public sealed partial class MainWindow : Window
         UserDto user = _sessionService.CurrentUser!;
         AuthenticatedUserNameText.Text = user.FullName;
         AuthenticatedUserRoleText.Text = $"Rôle M3 : {user.Role}";
+        System.Diagnostics.Debug.WriteLine($"[DIAG AuthShell] Utilisateur authentifié : {user.FullName} ({user.Role})");
 
         if (TryMapNavigationRole(user.Role, out LegacyUserRole navigationRole))
         {
             _navigationAvailable = true;
             NavView.Visibility = Visibility.Visible;
             _navigationService.RefreshMenuForRole(navigationRole);
+            System.Diagnostics.Debug.WriteLine($"[DIAG AuthShell] Navigation vers Home pour rôle {user.Role}");
             _navigationService.NavigateTo("Home");
             SelectHomeMenuItem();
             AppTitleBar.IsPaneToggleButtonVisible = NavView.MenuItems.Count > 0;
@@ -154,8 +156,10 @@ public sealed partial class MainWindow : Window
         if (_loginInProgress)
             return;
 
+        System.Diagnostics.Debug.WriteLine("[DIAG Login] 1. Clic sur le bouton de connexion détecté.");
         string email = LoginEmailTextBox.Text?.Trim() ?? string.Empty;
         string password = LoginPasswordBox.Password ?? string.Empty;
+        System.Diagnostics.Debug.WriteLine($"[DIAG Login] 2. Champs de connexion récupérés (Email: {email}).");
         if (!ValidateLoginFields(email, password))
             return;
 
@@ -167,7 +171,9 @@ public sealed partial class MainWindow : Window
 
         try
         {
+            System.Diagnostics.Debug.WriteLine("[DIAG Login] 3. Authentification en cours (_authService.LoginAsync)...");
             AuthResult result = await _authService.LoginAsync(email, password);
+            System.Diagnostics.Debug.WriteLine($"[DIAG Login] 4. Résultat de l'authentification : Success={result.Success}, ErrorCode={result.ErrorCode}");
             if (!result.Success)
             {
                 if (result.ErrorCode == AuthService.ErrInvalidEmail)
@@ -177,12 +183,21 @@ public sealed partial class MainWindow : Window
                 return;
             }
 
+            if (_sessionService.CurrentUser is UserDto userDto)
+            {
+                System.Diagnostics.Debug.WriteLine($"[DIAG Login] 5. Utilisateur identifié : Id={userDto.Id}, Rôle={userDto.Role}");
+            }
+            System.Diagnostics.Debug.WriteLine("[DIAG Login] 6. Chargement du contexte utilisateur terminé.");
+
             LoginPasswordBox.Password = string.Empty;
             UpdateAuthenticationShell();
+            System.Diagnostics.Debug.WriteLine("[DIAG Login] 7. Navigation vers l'espace correspondant au rôle demandée.");
         }
-        catch
+        catch (Exception ex)
         {
-            ShowLoginError("Connexion indisponible. Réessayez plus tard.");
+            string err = $"Exception lors de la connexion :\nType: {ex.GetType().FullName}\nMessage: {ex.Message}\nStack: {ex.StackTrace}";
+            System.Diagnostics.Debug.WriteLine($"[DIAG ERROR Login] {err}");
+            ShowLoginError("Connexion indisponible : " + ex.Message);
         }
         finally
         {
@@ -190,6 +205,26 @@ public sealed partial class MainWindow : Window
             LoginButton.IsEnabled = true;
             LoginProgressRing.IsActive = false;
             LoginProgressRing.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private async Task ShowDiagDialogAsync(string title, string message)
+    {
+        try
+        {
+            var dialog = new ContentDialog
+            {
+                XamlRoot = this.Content.XamlRoot,
+                RequestedTheme = ElementTheme.Dark,
+                Title = title,
+                Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
+                CloseButtonText = "OK"
+            };
+            await dialog.ShowAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DIAG ERROR Dialog] {ex}");
         }
     }
 

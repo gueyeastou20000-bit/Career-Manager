@@ -18,8 +18,18 @@ internal static class MatchPersistenceTestSuite
 
         using var fx = new MatchTestFixture();
 
-        check("[Matchs] Schéma en version 3 (M4 + Auth/Session)", () =>
-            True(Convert.ToInt32(fx.Scalar("PRAGMA user_version;")) == 3, "La version attendue est 3."));
+        check("[Matchs] Schéma en version 4 (M4 + Auth/Session + PlayerMedia)", () =>
+        {
+            True(Convert.ToInt32(fx.Scalar("PRAGMA user_version;")) == 4,
+                "L'initialiseur courant n'a pas appliqué la version 4.");
+            foreach (string table in new[] { "Matches", "UserSessions", "UserClubs", "PlayerMedia" })
+            {
+                long count = Convert.ToInt64(fx.Scalar(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=$name;",
+                    ("$name", table)));
+                True(count == 1, $"Table attendue absente après migration v4 : {table}.");
+            }
+        });
 
         check("[Matchs] Ajout, lecture et mise à jour d'un match", () =>
         {

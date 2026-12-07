@@ -56,12 +56,45 @@ public sealed class UserRepository
 
     public async Task<IReadOnlyList<Guid>> GetUserClubIdsAsync(Guid userId, CancellationToken ct = default)
     {
-        using var c = _factory.CreateOpenConnection(); using var cmd = c.CreateCommand(); cmd.CommandText = "SELECT ClubId FROM UserClubs WHERE UserId=$u UNION SELECT OrganizationId FROM Users WHERE Id=$u AND OrganizationId IS NOT NULL"; cmd.Parameters.AddWithValue("$u", userId.ToString("D")); using var r = await cmd.ExecuteReaderAsync(ct); var ids = new List<Guid>(); while (await r.ReadAsync(ct) && Guid.TryParse(r.GetString(0), out var id)) ids.Add(id); return ids;
+        using var c = _factory.CreateOpenConnection(); using var cmd = c.CreateCommand(); cmd.CommandText = "SELECT ClubId FROM UserClubs WHERE UserId=$u"; cmd.Parameters.AddWithValue("$u", userId.ToString("D")); using var r = await cmd.ExecuteReaderAsync(ct); var ids = new List<Guid>(); while (await r.ReadAsync(ct) && Guid.TryParse(r.GetString(0), out var id)) ids.Add(id); return ids;
+    }
+
+    public User? FindById(Guid id)
+    {
+        using var c = _factory.CreateOpenConnection();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT * FROM Users WHERE Id=$value LIMIT 1";
+        cmd.Parameters.AddWithValue("$value", id.ToString("D"));
+        using var r = cmd.ExecuteReader();
+        return r.Read() ? Map(r) : null;
+    }
+
+    public IReadOnlyList<Guid> GetUserClubIds(Guid userId)
+    {
+        using var c = _factory.CreateOpenConnection();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT ClubId FROM UserClubs WHERE UserId=$u";
+        cmd.Parameters.AddWithValue("$u", userId.ToString("D"));
+        using var r = cmd.ExecuteReader();
+        var ids = new List<Guid>();
+        while (r.Read() && Guid.TryParse(r.GetString(0), out var id)) ids.Add(id);
+        return ids;
     }
 
     private static User Map(SqliteDataReader r)
     {
-        static T? Optional<T>(SqliteDataReader x, string n, Func<string, T> parse) { int i = x.GetOrdinal(n); return x.IsDBNull(i) ? default : parse(x.GetString(i)); }
+        static T? OptionalReference<T>(SqliteDataReader x, string name, Func<string, T> parse) where T : class
+        {
+            int ordinal = x.GetOrdinal(name);
+            return x.IsDBNull(ordinal) ? null : parse(x.GetString(ordinal));
+        }
+
+        static T? OptionalValue<T>(SqliteDataReader x, string name, Func<string, T> parse) where T : struct
+        {
+            int ordinal = x.GetOrdinal(name);
+            return x.IsDBNull(ordinal) ? null : parse(x.GetString(ordinal));
+        }
+
         int legacyRole = r.GetInt32(r.GetOrdinal("Role"));
         int m3Ordinal = r.GetOrdinal("M3Role");
         UserRole role;
@@ -82,7 +115,24 @@ public sealed class UserRepository
         }
         int statusValue = r.GetInt32(r.GetOrdinal("Status"));
         if (!Enum.IsDefined(typeof(AccountStatus), statusValue)) throw new InvalidDataException("Statut de compte invalide en base.");
-        return new User { Id = Guid.Parse(r.GetString(r.GetOrdinal("Id"))), OrganizationId = Optional(r, "OrganizationId", Guid.Parse), LinkedPlayerId = Optional(r, "LinkedPlayerId", Guid.Parse), FullName = r.GetString(r.GetOrdinal("FullName")), Email = r.GetString(r.GetOrdinal("Email")), PasswordHash = r.GetString(r.GetOrdinal("PasswordHash")), PhotoPath = Optional(r, "PhotoPath", s => s), PhotoUpdatedAt = Optional(r, "PhotoUpdatedAt", DateTimeOffset.Parse), Role = role, CanonicalRole = canonical, LegacyRole = legacy, Status = (AccountStatus)statusValue, CreatedAt = DateTimeOffset.Parse(r.GetString(r.GetOrdinal("CreatedAt"))), LastLoginAt = Optional(r, "LastLoginAt", DateTimeOffset.Parse), EmailVerifiedAt = Optional(r, "EmailVerifiedAt", DateTimeOffset.Parse) };
+        return new User
+        {
+            Id = Guid.Parse(r.GetString(r.GetOrdinal("Id"))),
+            OrganizationId = OptionalValue(r, "OrganizationId", Guid.Parse),
+            LinkedPlayerId = OptionalValue(r, "LinkedPlayerId", Guid.Parse),
+            FullName = r.GetString(r.GetOrdinal("FullName")),
+            Email = r.GetString(r.GetOrdinal("Email")),
+            PasswordHash = r.GetString(r.GetOrdinal("PasswordHash")),
+            PhotoPath = OptionalReference(r, "PhotoPath", s => s),
+            PhotoUpdatedAt = OptionalValue(r, "PhotoUpdatedAt", s => DateTimeOffset.Parse(s)),
+            Role = role,
+            CanonicalRole = canonical,
+            LegacyRole = legacy,
+            Status = (AccountStatus)statusValue,
+            CreatedAt = DateTimeOffset.Parse(r.GetString(r.GetOrdinal("CreatedAt"))),
+            LastLoginAt = OptionalValue(r, "LastLoginAt", s => DateTimeOffset.Parse(s)),
+            EmailVerifiedAt = OptionalValue(r, "EmailVerifiedAt", s => DateTimeOffset.Parse(s))
+        };
     }
 
     public async Task<bool> ClubExistsAsync(Guid clubId, CancellationToken ct = default)

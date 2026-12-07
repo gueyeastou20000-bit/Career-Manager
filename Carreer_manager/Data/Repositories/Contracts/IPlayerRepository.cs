@@ -1,6 +1,7 @@
 
 using Carreer_manager.Enums;
 using Carreer_manager.Models;
+using Microsoft.Data.Sqlite;
 
 namespace Carreer_manager.Data.Repositories.Contracts;
 
@@ -8,7 +9,7 @@ public interface IPlayerRepository
 {
     Player? GetById(Guid id);
 
-    IReadOnlyList<Player> GetAll();
+    IReadOnlyList<Player> GetAll(SqliteTransaction? transaction = null);
 
     /// <summary>
     /// Recherche les joueurs en combinant les critères renseignés.
@@ -33,7 +34,7 @@ public interface IPlayerRepository
 
     IReadOnlyList<Player> GetByClubId(Guid clubId);
 
-    void Add(Player player);
+    void Add(Player player, SqliteTransaction? transaction = null);
 
     void Update(Player player);
 

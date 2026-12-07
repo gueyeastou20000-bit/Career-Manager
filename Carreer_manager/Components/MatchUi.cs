@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Carreer_manager.Services.Media;
 
 namespace Carreer_manager.Components;
 
@@ -31,35 +32,45 @@ public static class MatchUi
     /// </summary>
     public static FrameworkElement CreateLogo(string? logoPath, string name, double size)
     {
-        if (!string.IsNullOrWhiteSpace(logoPath) && File.Exists(logoPath))
+        try
         {
-            return new Image
+            var image = new Image
             {
                 Width = size,
                 Height = size,
                 Stretch = Stretch.Uniform,
-                Source = new BitmapImage(new Uri(Path.GetFullPath(logoPath)))
+                Source = EntityImageSource.Club(logoPath)
+            };
+            bool fallbackApplied = false;
+            image.ImageFailed += (_, _) =>
+            {
+                if (fallbackApplied) return;
+                fallbackApplied = true;
+                image.Source = EntityImageSource.Club(null);
+            };
+            return image;
+        }
+        catch
+        {
+            return new Border
+            {
+                Width = size,
+                Height = size,
+                CornerRadius = new CornerRadius(size / 2),
+                Background = Brush("CM.SurfaceBrush"),
+                BorderBrush = Brush("CM.BorderBrush"),
+                BorderThickness = new Thickness(1),
+                Child = new TextBlock
+                {
+                    Text = string.IsNullOrWhiteSpace(name) ? "?" : name.Trim()[..1].ToUpperInvariant(),
+                    FontSize = size * 0.42,
+                    FontWeight = Microsoft.UI.Text.FontWeights.Bold,
+                    Foreground = Brush("CM.LightGreenBrush"),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                }
             };
         }
-
-        return new Border
-        {
-            Width = size,
-            Height = size,
-            CornerRadius = new CornerRadius(size / 2),
-            Background = Brush("CM.SurfaceBrush"),
-            BorderBrush = Brush("CM.BorderBrush"),
-            BorderThickness = new Thickness(1),
-            Child = new TextBlock
-            {
-                Text = string.IsNullOrWhiteSpace(name) ? "?" : name.Trim()[..1].ToUpperInvariant(),
-                FontSize = size * 0.42,
-                FontWeight = Microsoft.UI.Text.FontWeights.Bold,
-                Foreground = Brush("CM.LightGreenBrush"),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center
-            }
-        };
     }
 
     /// <summary>Champ de formulaire : libellé au-dessus du contrôle.</summary>

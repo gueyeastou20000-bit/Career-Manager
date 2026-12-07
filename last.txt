@@ -1,0 +1,351 @@
+# CAREER MANAGER — ÉTAT DU PROJET ET DOCUMENT DE PASSATION
+
+**Date de passation : 7 décembre 2026**
+
+## 1. Présentation du projet
+
+Career Manager est une application de gestion et de suivi du football développée en C# avec WinUI et SQLite.
+
+Elle doit permettre de gérer :
+- Les joueurs et leurs fiches individuelles.
+- Les clubs, les effectifs et les compétitions.
+- Les matchs, les événements et les résultats.
+- Les évaluations et les statistiques des joueurs.
+- Les rapports de scouting.
+- Les utilisateurs, les rôles et les permissions.
+- Les assistants IA destinés aux différents profils.
+
+L'objectif est de livrer une application fonctionnelle, cohérente visuellement et suffisamment stable pour une démonstration.
+
+## 2. État technique connu
+
+### Architecture
+Le projet comporte plusieurs ensembles fonctionnels :
+
+- **M1 — Interface et navigation :** structure visuelle, pages et navigation.
+- **M2 — Gestion des joueurs :** fiches, données et gestion des joueurs.
+- **M3 — Authentification et administration :** utilisateurs, sessions, clubs, compétitions, rôles et permissions.
+- **M4 — Matchs et performances :** matchs, événements, statistiques, évaluations et historique.
+- **M5 — Intelligence artificielle :** abstraction des fournisseurs IA, orchestration, Scout AI et assistant administratif.
+
+Technologies principales :
+- C#
+- WinUI
+- SQLite
+- .NET
+- Repository pattern et services applicatifs.
+
+La navigation canonique se trouve dans :
+- `Carreer_manager/Services/Navigation/AppRoute.cs`
+- `Carreer_manager/Services/Navigation/NavigationCatalog.cs`
+- `Carreer_manager/Services/Navigation/NavigationService.cs`
+
+Ne pas remplacer cette architecture par une nouvelle navigation sans nécessité.
+
+### Tests et compilation
+Dernier résultat communiqué :
+- RepositoryTests : **240 réussis, 0 échec**.
+- Application WinUI : démarrage précédemment confirmé.
+- Avertissement connu : `CS0108`, concernant `PerformanceHistoryPage.Style(string)`.
+- Le projet de génération de données a rencontré des problèmes de restauration NuGet `NU1301`. Une méthode alternative de seed via le projet RepositoryTests a été utilisée.
+
+Ces résultats sont historiques : le prochain intervenant doit vérifier l'état actuel avant de conclure que tout fonctionne.
+
+## 3. Données de démonstration
+
+Une base de démonstration isolée a été créée :
+
+`demo-data/career_manager_demo_20261207.db`
+
+Pour lancer l'application sur cette base :
+
+```powershell
+$env:CAREER_MANAGER_DB_PATH = "C:\Users\GOLD COMPUTERS\Documents\GitHub\DEVOIR_C#\Carreer_Manager\Carreer_manager\demo-data\career_manager_demo_20261207.db"
+
+dotnet run --project .\Carreer_manager\Carreer_manager.csproj --no-restore
+```
+
+La variable `CAREER_MANAGER_DB_PATH` permet de ne pas modifier la base personnelle habituelle.
+
+La base de démonstration contient, selon le dernier rapport de seed :
+- 9 utilisateurs.
+- 1 ligue.
+- 1 compétition.
+- 20 clubs.
+- 20 associations compétition-club.
+- 8 joueurs.
+- 16 associations utilisateur-club.
+
+### Les huit joueurs de démonstration
+
+| Joueur | Poste | Club |
+|---|---|---|
+| Lucas Bernard | Attaquant | Chelsea |
+| Thomas Moreau | Milieu offensif | Liverpool |
+| Hugo Lefèvre | Gardien | Manchester City |
+| Emma Dubois | Défenseur | Arsenal |
+| Malik Petit | Milieu défensif | Newcastle United |
+| Antoine Martin | Défenseur | Aston Villa |
+| Kévin Dubois | Milieu offensif | Manchester United |
+| Léo Garcia | Attaquant | Tottenham Hotspur |
+
+Les portraits locaux sont dans :
+
+`Media/Players/Photos/`
+
+### Compte Manager de démonstration
+
+Le compte `elcholo` doit être conservé.
+
+**Ne pas modifier son compte, son rôle ou ses associations de clubs pendant la reprise sans nécessité et sans vérification préalable.**
+
+Le dernier rapport de seed mentionne le mot de passe temporaire `Elcholo2026`. Il faut vérifier son fonctionnement réel avant de le communiquer comme identifiant garanti.
+
+## 4. NOUVELLE TÂCHE IMPORTANTE — Programme d'initialisation des données
+
+Il faut créer un programme permettant à chaque membre de l'équipe d'initialiser facilement une base de données Career Manager.
+
+Ce programme ne doit pas dépendre de la base personnelle du développeur principal.
+
+### Objectif
+
+Un membre doit pouvoir :
+1. Récupérer le projet.
+2. Configurer et lancer l'initialisation.
+3. Obtenir une base SQLite indépendante.
+4. Disposer des données nécessaires pour tester l'application.
+5. Se connecter avec un compte de démonstration.
+6. Retrouver les joueurs, clubs, compétitions et images de démonstration.
+
+### Fonctionnalités attendues
+
+Créer un outil de seed ou d'initialisation qui :
+
+- Crée ou initialise une base SQLite à un emplacement configurable.
+- Applique les migrations officielles du projet.
+- Insère les clubs de démonstration.
+- Insère la ligue et la compétition.
+- Insère les huit joueurs et leurs associations.
+- Associe les portraits locaux.
+- Crée les comptes de démonstration nécessaires.
+- Attribue les rôles à partir des enums canoniques.
+- Crée les associations utilisateur-club nécessaires.
+- Initialise les données de démonstration supplémentaires lorsqu'elles sont utiles.
+- Affiche un rapport final avec le nombre d'enregistrements créés.
+
+### Exigences de qualité
+
+Le programme doit :
+- Être réexécutable sans créer de doublons.
+- Pouvoir initialiser une nouvelle base sans toucher à une base existante.
+- Ne jamais écraser silencieusement une base personnelle.
+- Vérifier que les images et ressources nécessaires existent.
+- Utiliser les migrations officielles.
+- Respecter les rôles et permissions.
+- Ne pas confondre les enums de rôles historiques et canoniques.
+- Fournir un mode de vérification ou de simulation avant modification.
+- Signaler clairement les erreurs.
+
+Les mots de passe doivent être hachés par les mécanismes d'authentification existants. Ne pas stocker de mots de passe en clair.
+
+Prévoir idéalement deux modes :
+- `--init-demo` : initialise une nouvelle base de démonstration.
+- `--verify` : vérifie les données, associations et ressources.
+
+Le programme peut être un projet console .NET séparé, à condition de réutiliser les services et migrations du projet principal.
+
+**Ne pas utiliser la base personnelle de l'ancien développeur comme base distribuée aux autres membres. Chaque membre doit posséder sa propre base.**
+
+## 5. PROBLÈME BLOQUANT NON RÉSOLU — AFFICHAGE DE L'APPLICATION
+
+C'est le problème sur lequel le prochain intervenant doit travailler.
+
+### Problème A : interface de connexion
+
+Lorsque la fenêtre est petite, le formulaire de connexion disparaît.
+
+Résultat attendu :
+- Le formulaire reste visible.
+- Les champs identifiant et mot de passe sont accessibles.
+- Le bouton de connexion reste accessible.
+- Un ScrollViewer vertical est utilisé si nécessaire.
+- L'interface s'adapte à la taille de la fenêtre.
+
+### Problème B : fenêtre principale vide
+
+Après la connexion, l'application affiche uniquement un fond sombre. Le dashboard Manager ne s'affiche pas.
+
+La cause exacte n'a pas encore été identifiée.
+
+Le prochain intervenant doit examiner :
+- `MainWindow.xaml`
+- `MainWindow.xaml.cs`
+- `HomePage.xaml`
+- `HomePage.xaml.cs`
+- `NavigationService.cs`
+- `NavigationCatalog.cs`
+- Le processus d'authentification.
+- Le chargement du contexte utilisateur.
+- L'instanciation et l'affectation des pages.
+- Les bindings XAML et les exceptions de chargement.
+
+### Diagnostic demandé
+
+Ajouter temporairement des MessageBox ou ContentDialog aux étapes importantes :
+
+1. Application démarrée.
+2. Base de données initialisée.
+3. Bouton de connexion déclenché.
+4. Authentification réussie ou échouée.
+5. Utilisateur et rôle récupérés.
+6. Contexte utilisateur chargé.
+7. Navigation initiale demandée.
+8. Page instanciée.
+9. Page affectée au conteneur principal.
+10. Dashboard chargé.
+
+En cas d'exception, afficher le type, le message et la stack trace.
+
+Ne pas absorber silencieusement les exceptions.
+
+Le but est d'identifier exactement la dernière étape atteinte avant l'écran vide.
+
+### Critère d'acceptation
+
+- La connexion fonctionne dans une petite fenêtre.
+- La connexion fonctionne dans une fenêtre agrandie.
+- Le dashboard Manager s'affiche réellement après authentification.
+- Les erreurs de chargement ne produisent plus une fenêtre entièrement vide.
+- Les captures d'écran confirment le fonctionnement réel.
+
+## 6. INTERFACES À TERMINER
+
+Une fois le problème d'affichage corrigé, poursuivre avec les interfaces.
+
+### A. Espace Manager — priorité absolue
+
+Le Manager doit pouvoir gérer son club.
+
+À terminer :
+- Dashboard dynamique.
+- Liste des joueurs.
+- Portraits des joueurs.
+- Fiches individuelles.
+- Gestion de l'effectif.
+- Informations et performances des joueurs.
+- Matchs et détails des matchs.
+- Résultats et événements.
+- Évaluations de performances.
+- Historique et statistiques.
+- Rapports.
+- Assistant IA Manager.
+
+Les vues doivent utiliser les vrais services et repositories. Éviter les statistiques fictives et les boutons sans action.
+
+### B. Espace Admin
+
+À terminer :
+- Dashboard administratif.
+- Gestion des utilisateurs.
+- Approbation et rejet des comptes.
+- Activation et suspension des comptes.
+- Gestion des rôles et permissions.
+- Gestion des clubs.
+- Gestion des ligues et compétitions.
+- Gestion des sessions.
+- Audits.
+- Tickets de modération et de données.
+
+Admin et SystemAdmin doivent rester deux rôles distincts.
+
+### C. Assistant IA Manager
+
+L'assistant doit réutiliser l'architecture IA existante.
+
+Fonctions attendues :
+- Analyse des performances.
+- Suggestions tactiques.
+- Recommandations sur l'effectif.
+- Analyse des matchs.
+- Génération de rapports.
+- Réponses fondées sur les données autorisées du club.
+
+Les modifications de données doivent rester soumises à validation humaine.
+
+L'assistant ne doit jamais accéder directement à SQLite ni contourner les permissions du Manager.
+
+### D. Finition générale
+
+- Harmoniser les interfaces.
+- Vérifier la navigation.
+- Remplacer les pages provisoires.
+- Supprimer les faux boutons et interactions non fonctionnelles.
+- Prévoir des états vides propres.
+- Vérifier les tailles de fenêtres.
+- Vérifier les messages d'erreur.
+- Vérifier les ressources et portraits.
+
+## 7. RÈGLES DE SÉCURITÉ ET DE REPRISE
+
+Avant toute modification :
+
+1. Vérifier la branche Git actuelle.
+2. Vérifier `git status`.
+3. Identifier les modifications locales déjà présentes.
+4. Lire le README et les éventuelles notes de livraison.
+5. Examiner les commits et les fichiers existants.
+6. Faire une sauvegarde avant les changements importants.
+
+Ne pas :
+- Exécuter `git reset --hard`.
+- Exécuter `git clean`.
+- Écraser les modifications locales.
+- Supprimer les sauvegardes.
+- Supprimer les worktrees existants.
+- Faire `git add .`.
+- Modifier `launchSettings.json` sans nécessité.
+- Modifier les bases personnelles.
+- Effectuer un commit ou un push sans autorisation.
+
+Éléments locaux à préserver :
+- `.manus/`
+- `M5_local_backup_20261206_184213`
+- `M4_preview_20261206`
+- `M3_auth_session_safety_20261206`
+- Les fichiers de sauvegarde de la base.
+- Les modifications locales préexistantes.
+
+## 8. ORDRE DE LIVRAISON RECOMMANDÉ
+
+Ne pas développer toutes les fonctionnalités en même temps.
+
+Ordre de priorité :
+
+1. Diagnostiquer et corriger la connexion et la fenêtre principale vide.
+2. Valider visuellement le dashboard Manager.
+3. Terminer les vues Manager.
+4. Développer le programme d'initialisation des bases pour tous les membres.
+5. Terminer l'espace Admin.
+6. Finaliser l'assistant IA Manager.
+7. Effectuer les tests fonctionnels et les vérifications visuelles.
+8. Préparer une version de démonstration reproductible.
+
+## 9. VALIDATION FINALE
+
+Le projet ne doit pas être déclaré terminé uniquement parce que le build réussit.
+
+Il faut vérifier :
+- La création d'une nouvelle base.
+- L'initialisation des données.
+- La connexion.
+- Le rendu réel de l'interface.
+- La navigation par rôle.
+- Les opérations Manager.
+- Les opérations Admin.
+- Les permissions.
+- Les assistants IA.
+- Les états d'erreur et états vides.
+
+Les tests doivent être exécutés et leurs résultats consignés.
+
+**La priorité est une application réellement utilisable et démontrable, pas seulement une architecture qui compile.**

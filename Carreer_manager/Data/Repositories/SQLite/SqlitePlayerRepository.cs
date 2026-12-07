@@ -42,12 +42,12 @@ public sealed class SqlitePlayerRepository : IPlayerRepository
         return reader.Read() ? ReadPlayer(reader) : null;
     }
 
-    public IReadOnlyList<Player> GetAll()
+    public IReadOnlyList<Player> GetAll(SqliteTransaction? transaction = null)
     {
         var players = new List<Player>();
 
-        using var connection = _connectionFactory.CreateOpenConnection();
-        using var command = connection.CreateCommand();
+        using var scope = SqliteConnectionScope.Open(_connectionFactory, transaction);
+        using var command = scope.CreateCommand();
 
         command.CommandText = """
             SELECT Id, ClubId, FullName, BirthDate, PrimaryPosition,
@@ -207,13 +207,13 @@ public sealed class SqlitePlayerRepository : IPlayerRepository
         return players;
     }
 
-    public void Add(Player player)
+    public void Add(Player player, SqliteTransaction? transaction = null)
     {
         ArgumentNullException.ThrowIfNull(player);
         ValidatePlayer(player);
 
-        using var connection = _connectionFactory.CreateOpenConnection();
-        using var command = connection.CreateCommand();
+        using var scope = SqliteConnectionScope.Open(_connectionFactory, transaction);
+        using var command = scope.CreateCommand();
 
         command.CommandText = """
             INSERT INTO Players (
@@ -342,6 +342,7 @@ public sealed class SqlitePlayerRepository : IPlayerRepository
 
         command.Parameters.AddWithValue("$fullName", player.FullName);
 
+        // The existing NOT NULL column stores the unknown-date sentinel as 0001-01-01.
         command.Parameters.AddWithValue(
             "$birthDate",
             player.BirthDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
