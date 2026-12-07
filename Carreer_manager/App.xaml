@@ -28,6 +28,13 @@
                 <ResourceDictionary
                     Source="ms-appx:///Themes/Styles.xaml" />
 
+                <!-- Ressources M1 (clés Cm*, distinctes du thème historique CM.*). -->
+                <ResourceDictionary
+                    Source="ms-appx:///Styles/Colors.xaml" />
+
+                <ResourceDictionary
+                    Source="ms-appx:///Styles/Controls.xaml" />
+
             </ResourceDictionary.MergedDictionaries>
 
         </ResourceDictionary>

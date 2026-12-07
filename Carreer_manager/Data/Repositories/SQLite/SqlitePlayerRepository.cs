@@ -1,4 +1,4 @@
-﻿
+
 using System.Globalization;
 using Carreer_manager.Data.Repositories.Contracts;
 using Carreer_manager.Enums;
@@ -59,6 +59,68 @@ public sealed class SqlitePlayerRepository : IPlayerRepository
         {
             players.Add(ReadPlayer(reader));
         }
+
+        return players;
+    }
+
+    /// <summary>
+    /// Recherche en lecture seule. Les filtres null sont ignorés ; les critères
+    /// fournis sont combinés avec AND. Les caractères LIKE saisis sont littéraux.
+    /// SQLite LIKE par défaut ne garantit l'insensibilité à la casse que pour ASCII.
+    /// </summary>
+    public IReadOnlyList<Player> Search(
+        string? name = null,
+        Guid? clubId = null,
+        ValidationStatus? status = null)
+    {
+        if (clubId == Guid.Empty)
+            throw new ArgumentException("L'identifiant du club est invalide.", nameof(clubId));
+
+        if (status.HasValue && !Enum.IsDefined(typeof(ValidationStatus), status.Value))
+            throw new ArgumentOutOfRangeException(nameof(status));
+
+        var conditions = new List<string>();
+        using var connection = _connectionFactory.CreateOpenConnection();
+        using var command = connection.CreateCommand();
+
+        if (!string.IsNullOrWhiteSpace(name))
+        {
+            string escapedName = name.Trim()
+                .Replace("\\", "\\\\", StringComparison.Ordinal)
+                .Replace("%", "\\%", StringComparison.Ordinal)
+                .Replace("_", "\\_", StringComparison.Ordinal);
+            conditions.Add("FullName LIKE $name ESCAPE '\\'");
+            command.Parameters.AddWithValue("$name", $"%{escapedName}%");
+        }
+
+        if (clubId.HasValue)
+        {
+            conditions.Add("ClubId = $clubId");
+            command.Parameters.AddWithValue("$clubId", clubId.Value.ToString("D"));
+        }
+
+        if (status.HasValue)
+        {
+            conditions.Add("Status = $status");
+            command.Parameters.AddWithValue("$status", (int)status.Value);
+        }
+
+        string whereClause = conditions.Count == 0
+            ? string.Empty
+            : $"WHERE {string.Join(" AND ", conditions)}";
+
+        command.CommandText = $"""
+            SELECT Id, ClubId, FullName, BirthDate, PrimaryPosition,
+                   StrongFoot, CurrentClub, PhotoPath, PhotoUpdatedAt, Status
+            FROM Players
+            {whereClause}
+            ORDER BY FullName COLLATE NOCASE, Id;
+            """;
+
+        var players = new List<Player>();
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+            players.Add(ReadPlayer(reader));
 
         return players;
     }
