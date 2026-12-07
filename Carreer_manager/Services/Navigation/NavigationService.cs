@@ -123,7 +123,10 @@ public sealed class NavigationService : INavigationService
         if (!_routeMap.TryGetValue(route.Key, out Type? pageType))
             return false;
 
-        if (_frame.CurrentSourcePageType == pageType &&
+        // ClearMenu() vide _frame.Content sans réinitialiser CurrentSourcePageType :
+        // sans le test sur Content, la page d'accueil restait blanche après connexion.
+        if (_frame.Content is not null &&
+            _frame.CurrentSourcePageType == pageType &&
             pageType != typeof(PlaceholderPage))
             return true;
 

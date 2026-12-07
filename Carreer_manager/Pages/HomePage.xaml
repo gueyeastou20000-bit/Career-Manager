@@ -60,7 +60,7 @@
                 <Border Grid.Column="1" Style="{StaticResource CM.Card}" Padding="16">
                     <StackPanel Spacing="6">
                         <TextBlock Text="CLUB PRINCIPAL" Style="{StaticResource CM.MutedText}" FontSize="11" />
-                        <TextBlock x:Name="PrimaryClubText" Text="--" FontSize="22" FontWeight="Bold" Foreground="{StaticResource CmTextBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="PrimaryClubText" Text="--" FontSize="22" FontWeight="Bold" Foreground="{StaticResource CM.TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
                         <TextBlock x:Name="ClubLocationText" Text="Compétition locale" Style="{StaticResource CM.MutedText}" FontSize="12" />
                     </StackPanel>
                 </Border>
@@ -69,7 +69,7 @@
                 <Border Grid.Column="2" Style="{StaticResource CM.Card}" Padding="16">
                     <StackPanel Spacing="6">
                         <TextBlock Text="CHAMPIONNAT" Style="{StaticResource CM.MutedText}" FontSize="11" />
-                        <TextBlock x:Name="CompetitionText" Text="Premier League" FontSize="20" FontWeight="Bold" Foreground="{StaticResource CmTextBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="CompetitionText" Text="Premier League" FontSize="20" FontWeight="Bold" Foreground="{StaticResource CM.TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Text="Saison 2026/2027" Style="{StaticResource CM.MutedText}" FontSize="12" />
                     </StackPanel>
                 </Border>
@@ -150,7 +150,7 @@
                                         </Border>
                                         <TextBlock Text="{Binding FullName}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" />
                                         <TextBlock Text="{Binding PrimaryPosition}" Style="{StaticResource CM.MutedText}" FontSize="12" HorizontalAlignment="Center" />
-                                        <Border Background="{StaticResource CM.Card}" CornerRadius="6" Padding="8,3" HorizontalAlignment="Center">
+                                        <Border Background="{StaticResource CM.CardBrush}" CornerRadius="6" Padding="8,3" HorizontalAlignment="Center">
                                             <TextBlock Text="{Binding CurrentClub}" FontSize="11" Foreground="{StaticResource CM.LightGreenBrush}" FontWeight="SemiBold" />
                                         </Border>
                                     </StackPanel>

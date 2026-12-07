@@ -122,12 +122,12 @@ public sealed partial class PlayersPage : Page
             PlayerList.ItemsSource = players;
             PlayerList.Visibility = Visibility.Visible;
             CountText.Text = players.Count == PageSize
-                ? $"Joueurs â€” {players.Count} affichÃ©s (limite de consultation)"
-                : $"Joueurs â€” {players.Count}";
+                ? $"Joueurs — {players.Count} affichés (limite de consultation)"
+                : $"Joueurs — {players.Count}";
             ListMessage.Text = players.Count == 0
-                ? "Aucun joueur ne correspond aux critÃ¨res."
+                ? "Aucun joueur ne correspond aux critères."
                 : players.Count == PageSize
-                    ? "RÃ©sultats limitÃ©s Ã  50. Affinez la recherche pour rÃ©duire la liste."
+                    ? "Résultats limités à 50. Affinez la recherche pour réduire la liste."
                     : string.Empty;
 
             if (_selectedPlayerId is { } selectedId)
@@ -138,7 +138,7 @@ public sealed partial class PlayersPage : Page
                 else
                 {
                     _selectedPlayerId = null;
-                    ClearDetails("SÃ©lectionnez un joueur");
+                    ClearDetails("Sélectionnez un joueur");
                 }
             }
         }
@@ -146,7 +146,7 @@ public sealed partial class PlayersPage : Page
         {
             PlayerList.ItemsSource = Array.Empty<Player>();
             CountText.Text = "Joueurs";
-            ListMessage.Text = "La liste nâ€™a pas pu Ãªtre chargÃ©e.";
+            ListMessage.Text = "La liste n’a pas pu être chargée.";
             ErrorBar.Message = $"Impossible de charger les joueurs : {ex.Message}";
             ErrorBar.IsOpen = true;
         }
@@ -177,11 +177,11 @@ public sealed partial class PlayersPage : Page
             DetailName.Text = player.FullName;
             AgeText.Text = $"Poste : {player.PrimaryPosition}";
             BirthText.Text = player.BirthDate == default
-                ? "Date de naissance : non renseignÃ©e"
+                ? "Date de naissance : non renseignée"
                 : $"Date de naissance : {player.BirthDate:dd/MM/yyyy} Â· {player.CalculateAge()} ans";
-            FootText.Text = $"Pied prÃ©fÃ©rÃ© : {player.StrongFoot}";
+            FootText.Text = $"Pied préféré : {player.StrongFoot}";
             ClubText.Text = string.IsNullOrWhiteSpace(player.CurrentClub)
-                ? "Club : non renseignÃ©"
+                ? "Club : non renseigné"
                 : $"Club : {player.CurrentClub}";
             StatusText.Text = $"Statut : {player.Status}";
 
@@ -189,7 +189,7 @@ public sealed partial class PlayersPage : Page
                 .Select(s => new SeasonStatDisplay(
                     s.Season,
                     s.Competition,
-                    $"{s.MatchesPlayed} matchs Â· {s.MinutesPlayed} min Â· {s.Goals} buts Â· {s.Assists} passes dÃ©cisives Â· passes {s.PassCompletionRate.ToString("0.#", CultureInfo.CurrentCulture)}% Â· xG {s.ExpectedGoals.ToString("0.00", CultureInfo.CurrentCulture)}"))
+                    $"{s.MatchesPlayed} matchs · {s.MinutesPlayed} min · {s.Goals} buts · {s.Assists} passes décisives · passes {s.PassCompletionRate.ToString("0.#", CultureInfo.CurrentCulture)}% · xG {s.ExpectedGoals.ToString("0.00", CultureInfo.CurrentCulture)}"))
                 .ToArray();
             SeasonStatsList.ItemsSource = stats;
             StatsEmptyText.Visibility = stats.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -199,8 +199,8 @@ public sealed partial class PlayersPage : Page
             {
                 SeasonStatsList.ItemsSource = stats.Concat(history.Select(s => new SeasonStatDisplay(
                     s.Season,
-                    "Historique des matchs terminÃ©s",
-                    $"{s.Totals.Matches} matchs Â· {s.Totals.Minutes} min Â· {s.Totals.Goals} buts Â· {s.Totals.Assists} passes dÃ©cisives Â· note moyenne {s.RatingLabel}"))).ToArray();
+                    "Historique des matchs terminés",
+                    $"{s.Totals.Matches} matchs · {s.Totals.Minutes} min · {s.Totals.Goals} buts · {s.Totals.Assists} passes décisives · note moyenne {s.RatingLabel}"))).ToArray();
                 StatsEmptyText.Visibility = Visibility.Collapsed;
             }
             DetailPanel.Visibility = Visibility.Visible;
