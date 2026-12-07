@@ -37,6 +37,9 @@ namespace Carreer_manager
 
         public static ThemeService Theme { get; } = new();
 
+        // Racine visuelle de la fenêtre principale (pour appliquer le thème en direct).
+        public static FrameworkElement? RootElement { get; private set; }
+
         protected override void OnLaunched(
             Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
@@ -46,11 +49,10 @@ namespace Carreer_manager
             _window = new MainWindow();
 
             var settings = Settings.Get(CurrentUser.CurrentUserId);
-            settings.Theme = Carreer_manager.Enums.AppTheme.System;   
-            Settings.Save(settings);                                  
 
             if (_window.Content is FrameworkElement root)
             {
+                RootElement = root;
                 Theme.Apply(settings, root);
             }
 

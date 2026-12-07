@@ -1,18 +1,170 @@
-// Copyright (c) Microsoft Corporation.
-// Licensed under the MIT License.
-
+using Carreer_manager.Enums;
+using Carreer_manager.Models;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
+using Microsoft.UI.Xaml.Navigation;
 
 namespace Carreer_manager.Pages
 {
     public sealed partial class SettingsPage : Page
     {
+        private UserSettings _saved = null!;    // ce qui est enregistré en base
+        private UserSettings _working = null!;  // ce que l'utilisateur est en train de modifier
+        private bool _loading = true;
+
         public SettingsPage()
         {
             InitializeComponent();
+            Load();
+        }
+
+        private void Load()
+        {
+            _saved = App.Settings.Get(App.CurrentUser.CurrentUserId);
+            _working = Clone(_saved);
+            BindToControls();
+        }
+
+        private void BindToControls()
+        {
+            _loading = true;
+
+            SelectByTag(ThemeCombo, _working.Theme.ToString());
+            SelectByTag(AccentCombo, _working.AccentColor);
+            SelectByTag(LanguageCombo, _working.Language);
+            NotificationsSwitch.IsOn = _working.NotificationsEnabled;
+
+            _loading = false;
+            UpdateState();
+        }
+
+        // ---------- Modifications ----------
+
+        private void ThemeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loading || ThemeCombo.SelectedItem is not ComboBoxItem item) return;
+            _working.Theme = Enum.Parse<AppTheme>((string)item.Tag);
+            Preview();
+        }
+
+        private void AccentCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loading || AccentCombo.SelectedItem is not ComboBoxItem item) return;
+            _working.AccentColor = (string)item.Tag;
+            Preview();
+        }
+
+        private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loading || LanguageCombo.SelectedItem is not ComboBoxItem item) return;
+            _working.Language = (string)item.Tag;
+            UpdateState();
+        }
+
+        private void NotificationsSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_loading) return;
+            _working.NotificationsEnabled = NotificationsSwitch.IsOn;
+            UpdateState();
+        }
+
+        // ---------- Boutons ----------
+
+        private void SaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            App.Settings.Save(_working);
+            _saved = Clone(_working);
+            UpdateState();
+            StatusText.Text = "Paramètres enregistrés.";
+        }
+
+        private void CancelButton_Click(object sender, RoutedEventArgs e)
+        {
+            _working = Clone(_saved);
+            BindToControls();
+            Preview();
+        }
+
+        private async void ResetButton_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new ContentDialog
+            {
+                Title = "Réinitialiser les paramètres ?",
+                Content = "Tous les paramètres reviendront aux valeurs par défaut.",
+                PrimaryButtonText = "Réinitialiser",
+                CloseButtonText = "Annuler",
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = XamlRoot
+            };
+
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+
+            _saved = App.Settings.Reset(App.CurrentUser.CurrentUserId);
+            _working = Clone(_saved);
+            BindToControls();
+            Preview();
+            StatusText.Text = "Paramètres réinitialisés.";
+        }
+
+        // Si on quitte la page sans enregistrer, on remet l'apparence enregistrée.
+        protected override void OnNavigatedFrom(NavigationEventArgs e)
+        {
+            base.OnNavigatedFrom(e);
+
+            if (IsDirty() && App.RootElement is { } root)
+            {
+                App.Theme.Apply(_saved, root);
+            }
+        }
+
+        // ---------- Utilitaires ----------
+
+        private void Preview()
+        {
+            if (App.RootElement is { } root)
+            {
+                App.Theme.Apply(_working, root);
+            }
+            UpdateState();
+        }
+
+        private void UpdateState()
+        {
+            bool dirty = IsDirty();
+            SaveButton.IsEnabled = dirty;
+            CancelButton.IsEnabled = dirty;
+            StatusText.Text = dirty ? "Modifications non enregistrées." : string.Empty;
+        }
+
+        private bool IsDirty() =>
+            _working.Theme != _saved.Theme ||
+            _working.AccentColor != _saved.AccentColor ||
+            _working.Language != _saved.Language ||
+            _working.NotificationsEnabled != _saved.NotificationsEnabled;
+
+        private static UserSettings Clone(UserSettings s) => new()
+        {
+            UserId = s.UserId,
+            Theme = s.Theme,
+            AccentColor = s.AccentColor,
+            FontScale = s.FontScale,
+            Language = s.Language,
+            NotificationsEnabled = s.NotificationsEnabled,
+            StartPage = s.StartPage,
+            UpdatedAt = s.UpdatedAt
+        };
+
+        private static void SelectByTag(ComboBox combo, string tag)
+        {
+            foreach (object o in combo.Items)
+            {
+                if (o is ComboBoxItem item && (item.Tag as string) == tag)
+                {
+                    combo.SelectedItem = item;
+                    return;
+                }
+            }
+            combo.SelectedIndex = 0;
         }
     }
 }

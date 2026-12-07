@@ -8,12 +8,163 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid Padding="24,16,24,16" RowSpacing="24">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-        <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Settings" />
-        <TextBlock Grid.Row="1" Text="This is the Settings page" />
-    </Grid>
+    <ScrollViewer>
+        <StackPanel
+            Padding="24,16,24,24"
+            MaxWidth="760"
+            HorizontalAlignment="Left"
+            Spacing="16">
+
+            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Paramètres" />
+
+            <!-- APPARENCE -->
+            <Border
+                Padding="20"
+                Background="{StaticResource CM.CardBrush}"
+                BorderBrush="{StaticResource CM.BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel Spacing="18">
+                    <TextBlock
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource CM.TextPrimaryBrush}"
+                        Text="Apparence" />
+
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Foreground="{StaticResource CM.TextPrimaryBrush}" Text="Thème" />
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{StaticResource CM.TextSecondaryBrush}"
+                                Text="Clair, sombre, ou selon les réglages de Windows." />
+                        </StackPanel>
+                        <ComboBox
+                            x:Name="ThemeCombo"
+                            Grid.Column="1"
+                            Width="190"
+                            SelectionChanged="ThemeCombo_SelectionChanged">
+                            <ComboBoxItem Content="Système" Tag="System" />
+                            <ComboBoxItem Content="Clair" Tag="Light" />
+                            <ComboBoxItem Content="Sombre" Tag="Dark" />
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Foreground="{StaticResource CM.TextPrimaryBrush}" Text="Couleur d'accentuation" />
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{StaticResource CM.TextSecondaryBrush}"
+                                Text="Remplace le vert de la marque." />
+                        </StackPanel>
+                        <StackPanel
+                            Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="10">
+                            <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource CM.DarkGreenBrush}" />
+                            <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource CM.MoneyGreenBrush}" />
+                            <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource CM.LightGreenBrush}" />
+                            <ComboBox
+                                x:Name="AccentCombo"
+                                Width="150"
+                                SelectionChanged="AccentCombo_SelectionChanged">
+                                <ComboBoxItem Content="Vert" Tag="Green" />
+                                <ComboBoxItem Content="Bleu" Tag="Blue" />
+                                <ComboBoxItem Content="Orange" Tag="Orange" />
+                                <ComboBoxItem Content="Rouge" Tag="Red" />
+                                <ComboBoxItem Content="Violet" Tag="Purple" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- PRÉFÉRENCES -->
+            <Border
+                Padding="20"
+                Background="{StaticResource CM.CardBrush}"
+                BorderBrush="{StaticResource CM.BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel Spacing="18">
+                    <TextBlock
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource CM.TextPrimaryBrush}"
+                        Text="Préférences" />
+
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Foreground="{StaticResource CM.TextPrimaryBrush}" Text="Notifications" />
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{StaticResource CM.TextSecondaryBrush}"
+                                Text="Activer ou désactiver les notifications de l'application." />
+                        </StackPanel>
+                        <ToggleSwitch
+                            x:Name="NotificationsSwitch"
+                            Grid.Column="1"
+                            OffContent="Désactivées"
+                            OnContent="Activées"
+                            Toggled="NotificationsSwitch_Toggled" />
+                    </Grid>
+
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Foreground="{StaticResource CM.TextPrimaryBrush}" Text="Langue" />
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{StaticResource CM.TextSecondaryBrush}"
+                                Text="Traduction de l'interface à venir." />
+                        </StackPanel>
+                        <ComboBox
+                            x:Name="LanguageCombo"
+                            Grid.Column="1"
+                            Width="190"
+                            SelectionChanged="LanguageCombo_SelectionChanged">
+                            <ComboBoxItem Content="Français" Tag="fr" />
+                            <ComboBoxItem Content="English" Tag="en" />
+                        </ComboBox>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- ACTIONS -->
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button
+                    x:Name="SaveButton"
+                    Click="SaveButton_Click"
+                    Content="Enregistrer"
+                    Style="{StaticResource AccentButtonStyle}" />
+                <Button
+                    x:Name="CancelButton"
+                    Click="CancelButton_Click"
+                    Content="Annuler" />
+                <Button
+                    x:Name="ResetButton"
+                    Click="ResetButton_Click"
+                    Content="Réinitialiser" />
+                <TextBlock
+                    x:Name="StatusText"
+                    VerticalAlignment="Center"
+                    Foreground="{StaticResource CM.TextSecondaryBrush}" />
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
 </Page>
