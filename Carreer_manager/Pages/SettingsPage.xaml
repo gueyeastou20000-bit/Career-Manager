@@ -144,6 +144,35 @@
                 </StackPanel>
             </Border>
 
+            <!-- COMPTE -->
+            <Border
+                Padding="20"
+                Background="{StaticResource CM.CardBrush}"
+                BorderBrush="{StaticResource CM.BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource CM.TextPrimaryBrush}"
+                            Text="Compte" />
+                        <TextBlock
+                            FontSize="12"
+                            Foreground="{StaticResource CM.TextSecondaryBrush}"
+                            Text="Profil, rôle et mot de passe." />
+                    </StackPanel>
+                    <Button
+                        Grid.Column="1"
+                        Click="AccountButton_Click"
+                        Content="Mon compte" />
+                </Grid>
+            </Border>
+
             <!-- ACTIONS -->
             <StackPanel Orientation="Horizontal" Spacing="10">
                 <Button

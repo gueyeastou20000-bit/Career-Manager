@@ -106,6 +106,11 @@ namespace Carreer_manager.Pages
             StatusText.Text = "Paramètres réinitialisés.";
         }
 
+        private void AccountButton_Click(object sender, RoutedEventArgs e)
+        {
+            Frame.Navigate(typeof(AccountPage));
+        }
+
         // Si on quitte la page sans enregistrer, on remet l'apparence enregistrée.
         protected override void OnNavigatedFrom(NavigationEventArgs e)
         {

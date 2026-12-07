@@ -1,4 +1,6 @@
 ﻿using Carreer_manager.Data;
+using Carreer_manager.Enums;
+using Carreer_manager.Models;
 
 namespace Carreer_manager.Services.Settings;
 
@@ -30,6 +32,45 @@ public sealed class LocalUserService : ICurrentUserService
         command.CommandText = @"
 INSERT OR IGNORE INTO Users (Id, FullName, Email, Role, IsActive)
 VALUES ($id, 'Utilisateur local', 'local@careermanager.local', 0, 1);";
+        command.Parameters.AddWithValue("$id", LocalUserId.ToString());
+        command.ExecuteNonQuery();
+    }
+
+    /// <summary>Lit les informations de l'utilisateur courant.</summary>
+    public User GetCurrentUser()
+    {
+        using var connection = _factory.CreateOpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText =
+            "SELECT FullName, Email, Role, IsActive FROM Users WHERE Id = $id;";
+        command.Parameters.AddWithValue("$id", LocalUserId.ToString());
+
+        using var reader = command.ExecuteReader();
+        if (!reader.Read())
+            throw new InvalidOperationException("Utilisateur local introuvable.");
+
+        return new User
+        {
+            Id = LocalUserId,
+            FullName = reader.GetString(0),
+            Email = reader.GetString(1),
+            Role = (UserRole)reader.GetInt32(2),
+            IsActive = reader.GetInt32(3) == 1
+        };
+    }
+
+    /// <summary>Modifie uniquement le nom complet (information non sensible).</summary>
+    public void UpdateFullName(string fullName)
+    {
+        fullName = (fullName ?? string.Empty).Trim();
+
+        if (fullName.Length < 2 || fullName.Length > 80)
+            throw new ArgumentException("Le nom doit contenir entre 2 et 80 caractères.");
+
+        using var connection = _factory.CreateOpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = "UPDATE Users SET FullName = $name WHERE Id = $id;";
+        command.Parameters.AddWithValue("$name", fullName);
         command.Parameters.AddWithValue("$id", LocalUserId.ToString());
         command.ExecuteNonQuery();
     }

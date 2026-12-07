@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="Carreer_manager.Pages.AccountPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <ScrollViewer>
+        <StackPanel
+            Padding="24,16,24,24"
+            MaxWidth="760"
+            HorizontalAlignment="Left"
+            Spacing="16">
+
+            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Mon compte" />
+
+            <!-- INFORMATIONS -->
+            <Border
+                Padding="20"
+                Background="{StaticResource CM.CardBrush}"
+                BorderBrush="{StaticResource CM.BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel Spacing="14">
+                    <TextBlock
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource CM.TextPrimaryBrush}"
+                        Text="Informations du profil" />
+
+                    <TextBox
+                        x:Name="NameBox"
+                        Header="Nom complet"
+                        MaxLength="80" />
+
+                    <TextBox
+                        x:Name="EmailBox"
+                        Header="Adresse e-mail"
+                        IsReadOnly="True" />
+
+                    <TextBox
+                        x:Name="RoleBox"
+                        Header="Rôle"
+                        IsReadOnly="True" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button
+                            x:Name="SaveNameButton"
+                            Click="SaveNameButton_Click"
+                            Content="Enregistrer le nom"
+                            Style="{StaticResource AccentButtonStyle}" />
+                        <TextBlock
+                            x:Name="NameStatus"
+                            VerticalAlignment="Center"
+                            Foreground="{StaticResource CM.TextSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- MOT DE PASSE -->
+            <Border
+                Padding="20"
+                Background="{StaticResource CM.CardBrush}"
+                BorderBrush="{StaticResource CM.BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel Spacing="14">
+                    <TextBlock
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource CM.TextPrimaryBrush}"
+                        Text="Changer le mot de passe" />
+
+                    <PasswordBox x:Name="CurrentPasswordBox" Header="Mot de passe actuel" />
+                    <PasswordBox x:Name="NewPasswordBox" Header="Nouveau mot de passe" />
+                    <PasswordBox x:Name="ConfirmPasswordBox" Header="Confirmer le nouveau mot de passe" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button
+                            x:Name="ChangePasswordButton"
+                            Click="ChangePasswordButton_Click"
+                            Content="Changer le mot de passe" />
+                        <TextBlock
+                            x:Name="PasswordStatus"
+                            VerticalAlignment="Center"
+                            Foreground="{StaticResource CM.TextSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>
