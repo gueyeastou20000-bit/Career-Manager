@@ -72,6 +72,22 @@
     <HasPackageAndPublishMenu>true</HasPackageAndPublishMenu>
   </PropertyGroup>
 
+  <!--
+    Installation de la base de démonstration à la première compilation Debug.
+    Ne fait rien si la base existe déjà. Pour désactiver : /p:SkipDemoDatabaseInstall=true
+    (ou variable d'environnement SkipDemoDatabaseInstall=true). Un échec n'interrompt pas la compilation.
+    Le chemin doit rester celui de launchSettings.json (profil Unpackaged).
+  -->
+  <PropertyGroup>
+    <CareerManagerDemoDatabase Condition="'$(CareerManagerDemoDatabase)' == ''">$(LOCALAPPDATA)\CareerManagerDemo\career_manager_demo.db</CareerManagerDemoDatabase>
+  </PropertyGroup>
+  <Target Name="InstallDemoDatabaseOnFirstBuild" AfterTargets="Build"
+          Condition="'$(Configuration)' == 'Debug' and '$(SkipDemoDatabaseInstall)' != 'true' and '$(DesignTimeBuild)' != 'true' and !Exists('$(CareerManagerDemoDatabase)')">
+    <Message Importance="high" Text="Career Manager : première compilation, installation de la base de démonstration..." />
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\tools\CareerManager.DemoSeed\Install-DemoDatabase.ps1&quot; -DatabasePath &quot;$(CareerManagerDemoDatabase)&quot;"
+          ContinueOnError="true" />
+  </Target>
+
   <!-- Publish Properties -->
   <PropertyGroup>
     <PublishReadyToRun Condition="'$(Configuration)' == 'Debug'">False</PublishReadyToRun>

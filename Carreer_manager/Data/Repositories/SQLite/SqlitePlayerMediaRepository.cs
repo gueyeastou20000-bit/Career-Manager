@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using Carreer_manager.Data.Repositories.Contracts;
 using Carreer_manager.Models;
 using Microsoft.Data.Sqlite;
@@ -19,7 +19,7 @@ public sealed class SqlitePlayerMediaRepository : IPlayerMediaRepository
         using var command = connection.CreateCommand();
         command.CommandText = """
             SELECT Id, PlayerId, FilePath, MediaType, Description, AddedAt
-            FROM PlayerMedia WHERE PlayerId=$player
+            FROM PlayerMedia WHERE PlayerId=$player AND Status=1
             ORDER BY AddedAt DESC, Id;
             """;
         command.Parameters.AddWithValue("$player", playerId.ToString("D"));

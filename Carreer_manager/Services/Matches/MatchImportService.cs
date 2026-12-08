@@ -362,7 +362,15 @@ public sealed class MatchImportService : IMatchImportService
         private Match? BuildMatch(MatchImportItem item)
         {
             var errors = new List<string>();
-            var competition = Resolve(_competitions, item.Competition, c => c.Id, c => c.Name, "Compétition", errors);
+            // Plusieurs compétitions portent le même nom (une par saison) : on cherche d'abord
+            // parmi celles de la saison indiquée dans le fichier.
+            string? rowSeason = string.IsNullOrWhiteSpace(item.Season) ? null : item.Season.Trim();
+            var seasonCompetitions = rowSeason is null
+                ? _competitions
+                : _competitions.Where(c => string.IsNullOrEmpty(c.Season) || string.Equals(c.Season, rowSeason, StringComparison.Ordinal)).ToList();
+            var competition = Resolve(seasonCompetitions, item.Competition, c => c.Id, c => c.Name, "Compétition", errors);
+            if (competition is null && rowSeason is not null && errors.Count > 0 && errors[^1].StartsWith("Compétition introuvable", StringComparison.Ordinal))
+                errors[^1] = errors[^1].TrimEnd('.') + $" pour la saison {rowSeason}.";
             var home = Resolve(_clubs, item.HomeClub, c => c.Id, c => c.Name, "Club domicile", errors);
             var away = Resolve(_clubs, item.AwayClub, c => c.Id, c => c.Name, "Club extérieur", errors);
 
@@ -377,7 +385,7 @@ public sealed class MatchImportService : IMatchImportService
             var match = new Match
             {
                 CompetitionId = competition?.Id ?? Guid.Empty,
-                Season = item.Season?.Trim() ?? string.Empty,
+                Season = string.IsNullOrWhiteSpace(item.Season) ? competition?.Season ?? string.Empty : item.Season.Trim(),
                 Round = item.Round?.Trim() ?? string.Empty,
                 HomeClubId = home?.Id ?? Guid.Empty,
                 AwayClubId = away?.Id ?? Guid.Empty,

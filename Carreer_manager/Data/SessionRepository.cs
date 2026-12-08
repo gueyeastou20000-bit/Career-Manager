@@ -13,7 +13,8 @@ public sealed class SessionRepository
         using var c = _factory.CreateOpenConnection();
         using var cmd = c.CreateCommand();
         cmd.CommandText = "INSERT INTO UserSessions(Id,UserId,SessionToken,CreatedAt,ExpiresAt,LastActivityAt,RevokedAt,DeviceName) VALUES($id,$uid,$token,$created,$expires,$activity,$revoked,$device)";
-        cmd.Parameters.AddWithValue("$id", session.Id.ToString("D")); cmd.Parameters.AddWithValue("$uid", session.UserId.ToString("D")); cmd.Parameters.AddWithValue("$token", session.SessionToken);
+        cmd.Parameters.AddWithValue("$id", session.Id.ToString("D")); cmd.Parameters.AddWithValue("$uid", session.UserId.ToString("D")); // Seule l'empreinte SHA-256 du jeton est enregistrée, jamais le jeton lui-même.
+        cmd.Parameters.AddWithValue("$token", Carreer_manager.Data.Migrations.DataIntegrityMigration.HashSessionToken(session.SessionToken));
         cmd.Parameters.AddWithValue("$created", session.CreatedAt.ToString("O")); cmd.Parameters.AddWithValue("$expires", session.ExpiresAt.ToString("O")); cmd.Parameters.AddWithValue("$activity", session.LastActivityAt.ToString("O"));
         cmd.Parameters.AddWithValue("$revoked", (object?)session.RevokedAt?.ToString("O") ?? DBNull.Value); cmd.Parameters.AddWithValue("$device", session.DeviceName);
         await cmd.ExecuteNonQueryAsync(ct);
@@ -49,6 +50,20 @@ public sealed class SessionRepository
     {
         using var c = _factory.CreateOpenConnection(); using var cmd = c.CreateCommand(); cmd.CommandText = "UPDATE UserSessions SET RevokedAt=$at WHERE UserId=$uid AND RevokedAt IS NULL";
         cmd.Parameters.AddWithValue("$at", DateTimeOffset.UtcNow.ToString("O")); cmd.Parameters.AddWithValue("$uid", userId.ToString("D")); await cmd.ExecuteNonQueryAsync(ct);
+    }
+
+    /// <summary>Révoque les sessions expirées et supprime celles expirées depuis plus de 30 jours.</summary>
+    public async Task<int> PurgeExpiredAsync(CancellationToken ct = default)
+    {
+        using var c = _factory.CreateOpenConnection();
+        using var revoke = c.CreateCommand();
+        revoke.CommandText = "UPDATE UserSessions SET RevokedAt=ExpiresAt WHERE RevokedAt IS NULL AND ExpiresAt < $now";
+        revoke.Parameters.AddWithValue("$now", DateTimeOffset.UtcNow.ToString("O"));
+        await revoke.ExecuteNonQueryAsync(ct);
+        using var purge = c.CreateCommand();
+        purge.CommandText = "DELETE FROM UserSessions WHERE ExpiresAt < $before";
+        purge.Parameters.AddWithValue("$before", DateTimeOffset.UtcNow.AddDays(-Carreer_manager.Data.Migrations.DataIntegrityMigration.ExpiredSessionRetentionDays).ToString("O"));
+        return await purge.ExecuteNonQueryAsync(ct);
     }
 
     private static UserSession Map(SqliteDataReader r) => new()

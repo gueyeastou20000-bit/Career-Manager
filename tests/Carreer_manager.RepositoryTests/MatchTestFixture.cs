@@ -37,6 +37,9 @@ internal sealed class MatchTestFixture : IDisposable
         Execute("INSERT INTO Users (Id, FullName, Email, Role) VALUES ($a, 'Analyste Test', $b, 1);",
             ("$a", AnalystId), ("$b", $"analyst_{AnalystId:N}@test.local"));
 
+        foreach (string season in new[] { "2024/2025", "2025/2026", "2026/2027" })
+            CompetitionFor(season);
+
         HomePlayer = AddPlayer("Joueur Domicile", "Forward", HomeClubId);
         HomePlayer2 = AddPlayer("Milieu Domicile", "Midfielder", HomeClubId);
         AwayPlayer = AddPlayer("Joueur Extérieur", "Defender", AwayClubId);
@@ -53,6 +56,22 @@ internal sealed class MatchTestFixture : IDisposable
     public SqliteMatchReferenceDataReader References { get; }
 
     public Guid LeagueId { get; } = Guid.NewGuid();
+
+    /// <summary>Compétition « Ligue Test » de la saison par défaut (2025/2026).</summary>
+    public Guid CompetitionId => CompetitionFor("2025/2026");
+
+    private readonly Dictionary<string, Guid> _competitions = new(StringComparer.Ordinal);
+
+    /// <summary>Depuis la migration 8, un match appartient à une compétition (ligue + saison).</summary>
+    public Guid CompetitionFor(string season)
+    {
+        if (_competitions.TryGetValue(season, out Guid id)) return id;
+        id = Guid.NewGuid();
+        Execute("INSERT INTO Competitions (Id, LeagueId, Name, Season, Country) VALUES ($a, $b, 'Ligue Test', $s, 'FR');",
+            ("$a", id), ("$b", LeagueId), ("$s", season));
+        _competitions[season] = id;
+        return id;
+    }
     public Guid HomeClubId { get; } = Guid.NewGuid();
     public Guid AwayClubId { get; } = Guid.NewGuid();
     public Guid AnalystId { get; } = Guid.NewGuid();
@@ -67,7 +86,7 @@ internal sealed class MatchTestFixture : IDisposable
         string season = "2025/2026",
         DateTimeOffset? kickoff = null) => new()
     {
-        CompetitionId = LeagueId,
+        CompetitionId = CompetitionFor(season),
         Season = season,
         Round = "J1",
         HomeClubId = HomeClubId,

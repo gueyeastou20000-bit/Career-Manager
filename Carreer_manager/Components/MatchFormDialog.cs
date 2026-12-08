@@ -22,9 +22,15 @@ public static class MatchFormDialog
         bool isNew = existing is null;
         var match = existing is null ? new Match { Season = DefaultSeason() } : Clone(existing);
 
-        var competition = new ComboBox { ItemsSource = competitions, DisplayMemberPath = nameof(CompetitionReference.Name), PlaceholderText = "Choisir" };
+        var competition = new ComboBox { ItemsSource = competitions, DisplayMemberPath = nameof(CompetitionReference.DisplayName), PlaceholderText = "Choisir" };
         competition.SelectedItem = competitions.FirstOrDefault(c => c.Id == match.CompetitionId);
         var season = new TextBox { Text = match.Season, PlaceholderText = "2025/2026" };
+        // Une compétition correspond à une saison : la saison suit la compétition choisie.
+        competition.SelectionChanged += (_, _) =>
+        {
+            if (competition.SelectedItem is CompetitionReference { Season.Length: > 0 } selected)
+                season.Text = selected.Season;
+        };
         var round = new TextBox { Text = match.Round, PlaceholderText = "Journée 1" };
         var stadium = new TextBox { Text = match.Stadium };
         var homeClub = new ComboBox { ItemsSource = clubs, DisplayMemberPath = nameof(ClubReference.Name), PlaceholderText = "Club domicile" };

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="Carreer_manager.Pages.ModerationPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{StaticResource CM.BackgroundBrush}" Padding="28,20,28,20" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="ADMINISTRATION" Style="{StaticResource CM.MutedText}" />
+            <TextBlock Text="Validation des contenus" Style="{StaticResource CM.PageTitle}" />
+            <TextBlock Text="Confirmez les inscriptions des joueurs amateurs et semi-pros, leurs vidéos et les matchs qu'ils déclarent." Style="{StaticResource CM.BodyText}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Spacing="8">
+            <InfoBar x:Name="MessageBar" IsClosable="True" />
+            <TextBox x:Name="CommentBox" Header="Commentaire au joueur (facultatif, matchs)" MaxLength="500" HorizontalAlignment="Left" MinWidth="420" />
+        </StackPanel>
+
+        <Pivot Grid.Row="2" x:Name="ModerationPivot">
+            <PivotItem x:Name="PlayersTab" Header="Fiches joueurs">
+                <Border Style="{StaticResource CM.Card}" Padding="12" Margin="0,8,0,0">
+                    <Grid RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <ListView x:Name="PlayersList" SelectionMode="Single" SelectionChanged="OnSelectionChanged">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Padding="0,8" Spacing="2">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource CM.BodyText}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Meta}" Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                            <Button Content="Valider" Click="OnApproveClick" Tag="Players" Style="{StaticResource CM.PrimaryButton}" />
+                            <Button Content="Rejeter" Click="OnRejectClick" Tag="Players" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </PivotItem>
+            <PivotItem x:Name="VideosTab" Header="Vidéos">
+                <Border Style="{StaticResource CM.Card}" Padding="12" Margin="0,8,0,0">
+                    <Grid RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <ListView x:Name="VideosList" SelectionMode="Single" SelectionChanged="OnSelectionChanged">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Padding="0,8" Spacing="2">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource CM.BodyText}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Meta}" Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                            <Button x:Name="WatchButton" Content="Visionner" Click="OnWatchClick" />
+                            <Button Content="Valider" Click="OnApproveClick" Tag="Videos" Style="{StaticResource CM.PrimaryButton}" />
+                            <Button Content="Rejeter" Click="OnRejectClick" Tag="Videos" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </PivotItem>
+            <PivotItem x:Name="MatchesTab" Header="Matchs déclarés">
+                <Border Style="{StaticResource CM.Card}" Padding="12" Margin="0,8,0,0">
+                    <Grid RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <ListView x:Name="MatchesList" SelectionMode="Single" SelectionChanged="OnSelectionChanged">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Padding="0,8" Spacing="2">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource CM.BodyText}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Meta}" Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                            <Button Content="Valider" Click="OnApproveClick" Tag="Matches" Style="{StaticResource CM.PrimaryButton}" />
+                            <Button Content="Rejeter" Click="OnRejectClick" Tag="Matches" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </PivotItem>
+        </Pivot>
+    </Grid>
+</Page>

@@ -4,70 +4,255 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Grid Background="{StaticResource CM.BackgroundBrush}" Padding="28" RowSpacing="16">
+    <Grid Background="{StaticResource CM.BackgroundBrush}" Padding="28,20,28,20" RowSpacing="12">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <StackPanel Spacing="4">
-            <TextBlock Text="SCOUTING &amp; ANALYSE" Style="{StaticResource CM.MutedText}" />
-            <TextBlock Text="Rapports de scouting" Style="{StaticResource CM.PageTitle}" />
-            <TextBlock Text="Évaluations techniques, tactiques, physiques et mentales des joueurs." Style="{StaticResource CM.BodyText}" TextWrapping="Wrap" />
+            <TextBlock x:Name="SpaceText" Text="SCOUTING" Style="{StaticResource CM.MutedText}" />
+            <TextBlock x:Name="PageTitle" Text="Rapports de scouts" Style="{StaticResource CM.PageTitle}" />
+            <TextBlock x:Name="PageSubtitle" Style="{StaticResource CM.BodyText}" TextWrapping="Wrap" />
         </StackPanel>
 
-        <Border Grid.Row="1" Style="{StaticResource CM.Card}" Padding="14">
-            <ComboBox x:Name="PlayerPicker" Header="Joueur" HorizontalAlignment="Left" MinWidth="320"
-                      DisplayMemberPath="FullName" PlaceholderText="Choisir un joueur"
-                      SelectionChanged="OnPlayerChanged" />
-        </Border>
+        <InfoBar Grid.Row="1" x:Name="MessageBar" IsClosable="True" />
 
-        <InfoBar Grid.Row="2" x:Name="MessageBar" IsClosable="True" />
-
-        <Grid Grid.Row="3" ColumnSpacing="16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" MaxWidth="420" />
-            </Grid.ColumnDefinitions>
-
-            <Border Style="{StaticResource CM.Card}" Padding="16">
-                <Grid RowSpacing="8">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <TextBlock x:Name="ReportsTitle" Text="RAPPORTS" Style="{StaticResource CM.SectionTitle}" TextWrapping="Wrap" />
-                    <ListView Grid.Row="1" x:Name="ReportsList" SelectionMode="None">
-                        <ListView.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Padding="0,8" Spacing="4">
-                                    <TextBlock Text="{Binding Header}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding Ratings}" Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding Notes}" Style="{StaticResource CM.BodyText}" TextWrapping="Wrap" />
+        <!-- ===================== VUE MANAGER ===================== -->
+        <Pivot Grid.Row="2" x:Name="ManagerPivot" Visibility="Collapsed">
+            <PivotItem x:Name="ReceivedTab" Header="Dossiers reçus">
+                <Grid ColumnSpacing="16" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="280" MaxWidth="440" />
+                        <ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource CM.Card}" Padding="12">
+                        <Grid RowSpacing="8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock x:Name="ReceivedTitle" Text="DOSSIERS" Style="{StaticResource CM.SectionTitle}" />
+                            <ListView Grid.Row="1" x:Name="ReceivedList" SelectionMode="Single" SelectionChanged="OnReceivedSelected">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Padding="0,8" Spacing="2">
+                                            <TextBlock Text="{Binding Header}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding SubHeader}" Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Badge}" Foreground="{StaticResource CmPrimaryBrush}" FontSize="12" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource CM.Card}" Padding="20">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Spacing="12" Padding="0,0,12,0">
+                                <TextBlock x:Name="DetailTitle" Text="Sélectionnez un dossier" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" />
+                                <TextBlock x:Name="DetailMeta" Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" />
+                                <TextBlock x:Name="DetailVerdict" FontWeight="SemiBold" Foreground="{StaticResource CmPrimaryBrush}" />
+                                <TextBlock x:Name="DetailRatings" TextWrapping="Wrap" />
+                                <TextBlock Text="STATISTIQUES" Style="{StaticResource CM.SectionTitle}" />
+                                <TextBlock x:Name="DetailStats" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                <TextBlock Text="ANALYSE VIDÉO" Style="{StaticResource CM.SectionTitle}" />
+                                <TextBlock x:Name="DetailVideo" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                <TextBlock Text="POINTS FORTS" Style="{StaticResource CM.SectionTitle}" />
+                                <TextBlock x:Name="DetailStrengths" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                <TextBlock Text="AXES DE PROGRÈS" Style="{StaticResource CM.SectionTitle}" />
+                                <TextBlock x:Name="DetailWeaknesses" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                <TextBlock Text="JUGEMENT ET AVIS DU SCOUT" Style="{StaticResource CM.SectionTitle}" />
+                                <TextBlock x:Name="DetailSummary" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                <StackPanel x:Name="PlayerVideosPanel" Spacing="6">
+                                    <TextBlock Text="VIDÉOS DU JOUEUR" Style="{StaticResource CM.SectionTitle}" />
+                                    <ItemsControl x:Name="DetailVideoList">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Click="OnOpenVideoClick" Tag="{Binding}" Margin="0,2" HorizontalAlignment="Left">
+                                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                 </StackPanel>
-                            </DataTemplate>
-                        </ListView.ItemTemplate>
-                    </ListView>
+                                <TextBox x:Name="FeedbackBox" Header="Votre retour au scout" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" MaxLength="1000" />
+                                <Button x:Name="FeedbackButton" Content="Enregistrer le retour" Click="OnFeedbackClick" Style="{StaticResource CM.PrimaryButton}" IsEnabled="False" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
                 </Grid>
-            </Border>
+            </PivotItem>
 
-            <Border Grid.Column="1" Style="{StaticResource CM.Card}" Padding="16">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel x:Name="FormPanel" Spacing="10">
-                        <TextBlock Text="NOUVEAU RAPPORT" Style="{StaticResource CM.SectionTitle}" />
-                        <NumberBox x:Name="TechnicalBox" Header="Technique (1 à 10)" Minimum="1" Maximum="10" Value="5" SpinButtonPlacementMode="Inline" />
-                        <NumberBox x:Name="TacticalBox" Header="Tactique (1 à 10)" Minimum="1" Maximum="10" Value="5" SpinButtonPlacementMode="Inline" />
-                        <NumberBox x:Name="PhysicalBox" Header="Physique (1 à 10)" Minimum="1" Maximum="10" Value="5" SpinButtonPlacementMode="Inline" />
-                        <NumberBox x:Name="MentalBox" Header="Mental (1 à 10)" Minimum="1" Maximum="10" Value="5" SpinButtonPlacementMode="Inline" />
-                        <TextBox x:Name="NotesBox" Header="Observations" AcceptsReturn="True" TextWrapping="Wrap"
-                                 MinHeight="100" MaxLength="2000" PlaceholderText="Points forts, axes de progrès, contexte du match…" />
-                        <Button x:Name="SaveButton" Content="Enregistrer le rapport" Click="OnSaveClick"
-                                Style="{StaticResource CM.PrimaryButton}" HorizontalAlignment="Stretch" />
-                    </StackPanel>
-                </ScrollViewer>
-            </Border>
-        </Grid>
+            <PivotItem x:Name="AgreementsTab" Header="Mes scouts &amp; accords">
+                <Grid ColumnSpacing="16" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" MaxWidth="440" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource CM.Card}" Padding="12">
+                        <Grid RowSpacing="8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="ACCORDS AVEC MES SCOUTS" Style="{StaticResource CM.SectionTitle}" />
+                            <ListView Grid.Row="1" x:Name="ManagerEngagementList" SelectionMode="Single" SelectionChanged="OnManagerEngagementSelected">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Padding="0,8" Spacing="2">
+                                            <TextBlock Text="{Binding Header}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Mission}" Style="{StaticResource CM.BodyText}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Terms}" Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="ManagerWhatsAppButton" Content="Discuter sur WhatsApp" Click="OnWhatsAppClick" IsEnabled="False" />
+                                <Button x:Name="EndEngagementButton" Content="Mettre fin / retirer" Click="OnEndEngagementClick" IsEnabled="False" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource CM.Card}" Padding="16">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Spacing="10" Padding="0,0,12,0">
+                                <TextBlock Text="ENGAGER UN SCOUT" Style="{StaticResource CM.SectionTitle}" />
+                                <ComboBox x:Name="ScoutPicker" Header="Scout" HorizontalAlignment="Stretch" DisplayMemberPath="Label" PlaceholderText="Choisir un scout" />
+                                <TextBox x:Name="MissionBox" Header="Mission" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" MaxLength="1000"
+                                         PlaceholderText="Ex. : suivre les milieux défensifs de moins de 23 ans" />
+                                <TextBox x:Name="TermsBox" Header="Résumé du contrat" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxLength="1000"
+                                         PlaceholderText="Rémunération et conditions négociées sur WhatsApp" />
+                                <TextBox x:Name="WhatsAppBox" Header="Numéro WhatsApp du scout (facultatif)" MaxLength="40" PlaceholderText="+33 6 12 34 56 78" />
+                                <TextBlock Text="La rémunération se négocie sur WhatsApp ; l'application en garde seulement le résumé." Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" />
+                                <Button x:Name="ProposeButton" Content="Envoyer la proposition" Click="OnProposeClick" Style="{StaticResource CM.PrimaryButton}" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </PivotItem>
+        </Pivot>
+
+        <!-- ===================== VUE SCOUT ===================== -->
+        <Pivot Grid.Row="2" x:Name="ScoutPivot" Visibility="Collapsed">
+            <PivotItem x:Name="OffersTab" Header="Propositions &amp; accords">
+                <Border Style="{StaticResource CM.Card}" Padding="12" Margin="0,8,0,0">
+                    <Grid RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="PROPOSITIONS DES MANAGERS" Style="{StaticResource CM.SectionTitle}" />
+                        <ListView Grid.Row="1" x:Name="ScoutEngagementList" SelectionMode="Single" SelectionChanged="OnScoutEngagementSelected">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Padding="0,8" Spacing="2">
+                                        <TextBlock Text="{Binding Header}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Mission}" Style="{StaticResource CM.BodyText}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Terms}" Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+                            <Button x:Name="AcceptButton" Content="Accepter" Click="OnAcceptClick" Style="{StaticResource CM.PrimaryButton}" IsEnabled="False" />
+                            <Button x:Name="DeclineButton" Content="Refuser" Click="OnDeclineClick" IsEnabled="False" />
+                            <Button x:Name="ScoutWhatsAppButton" Content="Discuter sur WhatsApp" Click="OnWhatsAppClick" IsEnabled="False" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </PivotItem>
+
+            <PivotItem x:Name="DossiersTab" Header="Mes dossiers joueurs">
+                <Grid ColumnSpacing="16" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="260" MaxWidth="380" />
+                        <ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource CM.Card}" Padding="12">
+                        <Grid RowSpacing="8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <TextBlock Text="MES DOSSIERS" Style="{StaticResource CM.SectionTitle}" VerticalAlignment="Center" />
+                                <Button x:Name="NewDossierButton" Content="Nouveau" Click="OnNewDossierClick" HorizontalAlignment="Right" />
+                            </Grid>
+                            <ListView Grid.Row="1" x:Name="MyDossierList" SelectionMode="Single" SelectionChanged="OnMyDossierSelected">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Padding="0,8" Spacing="2">
+                                            <TextBlock Text="{Binding Header}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding SubHeader}" Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Badge}" Foreground="{StaticResource CmPrimaryBrush}" FontSize="12" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource CM.Card}" Padding="16">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="EditorPanel" Spacing="10" Padding="0,0,12,0">
+                                <TextBlock x:Name="EditorTitle" Text="NOUVEAU DOSSIER JOUEUR" Style="{StaticResource CM.SectionTitle}" />
+                                <ComboBox x:Name="EngagementPicker" Header="Manager destinataire (accord actif)" HorizontalAlignment="Stretch" DisplayMemberPath="Label" />
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="2*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="PlayerSearchBox" Header="Rechercher" PlaceholderText="Nom ou club" TextChanged="OnPlayerSearchChanged" />
+                                    <ComboBox Grid.Column="1" x:Name="DossierPlayerPicker" Header="Joueur observé" HorizontalAlignment="Stretch"
+                                              DisplayMemberPath="Display" PlaceholderText="Choisir un joueur" SelectionChanged="OnDossierPlayerChanged" />
+                                </Grid>
+                                <TextBox x:Name="DossierTitleBox" Header="Titre du dossier" MaxLength="200" PlaceholderText="Ex. : Milieu box-to-box, prêt pour le haut niveau" />
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <NumberBox x:Name="TechnicalBox" Header="Technique" Minimum="1" Maximum="10" Value="5" SpinButtonPlacementMode="Compact" />
+                                    <NumberBox Grid.Column="1" x:Name="TacticalBox" Header="Tactique" Minimum="1" Maximum="10" Value="5" SpinButtonPlacementMode="Compact" />
+                                    <NumberBox Grid.Column="2" x:Name="PhysicalBox" Header="Physique" Minimum="1" Maximum="10" Value="5" SpinButtonPlacementMode="Compact" />
+                                    <NumberBox Grid.Column="3" x:Name="MentalBox" Header="Mental" Minimum="1" Maximum="10" Value="5" SpinButtonPlacementMode="Compact" />
+                                </Grid>
+                                <TextBlock Text="STATISTIQUES (récupérées depuis l'application)" Style="{StaticResource CM.SectionTitle}" TextWrapping="Wrap" />
+                                <Button x:Name="FetchStatsButton" Content="Récupérer les stats du joueur" Click="OnFetchStatsClick" />
+                                <TextBox x:Name="StatsBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" MaxLength="4000" />
+                                <TextBlock Text="VIDÉOS DU JOUEUR" Style="{StaticResource CM.SectionTitle}" />
+                                <TextBlock x:Name="NoVideoText" Text="Aucune vidéo validée pour ce joueur." Style="{StaticResource CM.MutedText}" />
+                                <ItemsControl x:Name="EditorVideoList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Click="OnOpenVideoClick" Tag="{Binding}" Margin="0,2" HorizontalAlignment="Left">
+                                                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBox x:Name="VideoAnalysisBox" Header="Mon analyse des vidéos" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" MaxLength="4000" />
+                                <Button x:Name="ImproveVideoButton" Content="Améliorer avec l'IA" Click="OnImproveClick" Tag="VideoAnalysisBox" />
+                                <TextBox x:Name="StrengthsBox" Header="Points forts" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxLength="4000" />
+                                <TextBox x:Name="WeaknessesBox" Header="Axes de progrès / critiques" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxLength="4000" />
+                                <TextBox x:Name="SummaryBox" Header="Jugement et avis général" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" MaxLength="4000" />
+                                <Button x:Name="ImproveSummaryButton" Content="Améliorer avec l'IA" Click="OnImproveClick" Tag="SummaryBox" />
+                                <ComboBox x:Name="VerdictPicker" Header="Recommandation" MinWidth="220" />
+                                <ProgressRing x:Name="AiProgress" IsActive="False" Visibility="Collapsed" HorizontalAlignment="Left" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="SaveDraftButton" Content="Enregistrer le brouillon" Click="OnSaveDraftClick" />
+                                    <Button x:Name="SendButton" Content="Envoyer au manager" Click="OnSendClick" Style="{StaticResource CM.PrimaryButton}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </PivotItem>
+        </Pivot>
     </Grid>
 </Page>

@@ -1,4 +1,4 @@
-using Carreer_manager.Auth;
+﻿using Carreer_manager.Auth;
 using Carreer_manager.Auth.Security;
 using Carreer_manager.Contracts;
 using Carreer_manager.Data;
@@ -22,6 +22,7 @@ namespace Carreer_manager
     public partial class App : Application
     {
         private Window? _window;
+        public static Window? MainAppWindow { get; private set; }
 
         public App()
         {
@@ -77,6 +78,15 @@ namespace Carreer_manager
         private static IAiProvider AiProvider { get; } = new OpenRouterAiProvider(new HttpClient(), OpenRouterOptions.FromEnvironment());
         private static IAiOrchestrator AiOrchestrator { get; } = new AiOrchestrator(ManagerAiContextEngine, AiProvider);
         public static ManagerAiAnalysisService ManagerAiAnalysis { get; } = new(SessionService, Users, AiOrchestrator);
+        public static Services.Scouting.ScoutingWorkflowService ScoutingWorkflow { get; } = new(Database.ConnectionFactory, SessionService, Users);
+        public static Services.Scouting.ScoutWritingAssistant ScoutWriting { get; } = new(AiProvider, ScoutingWorkflow);
+        /// <summary>Dossier média : CAREER_MANAGER_MEDIA_ROOT, sinon « Media » à côté de la base.</summary>
+        public static string MediaRoot { get; } =
+            Environment.GetEnvironmentVariable("CAREER_MANAGER_MEDIA_ROOT") is { Length: > 0 } configuredMediaRoot
+                ? configuredMediaRoot
+                : Database.MediaRoot;
+        public static Services.Moderation.PlayerContentService PlayerContent { get; } = new(Database.ConnectionFactory, SessionService, Users, MediaRoot);
+        public static Services.Analysis.CompetitionAnalysisService CompetitionAnalysis { get; } = new(Database.ConnectionFactory);
 
         public static IPlayerRepository Players { get; } = new SqlitePlayerRepository(Database.ConnectionFactory);
         public static ILeagueRepository Leagues { get; } = new SqliteLeagueRepository(Database.ConnectionFactory);
@@ -88,7 +98,7 @@ namespace Carreer_manager
         public static PlayerMediaService PlayerMediaService { get; } = new(
             PlayerMedia,
             PlayerAccess,
-            new PlayerMediaPathPolicy(Environment.GetEnvironmentVariable("CAREER_MANAGER_MEDIA_ROOT")));
+            new PlayerMediaPathPolicy(MediaRoot));
         public static IScoutingReportRepository ScoutingReports { get; } = new SqliteScoutingReportRepository(Database.ConnectionFactory);
         public static IDataAuditTicketRepository AuditTickets { get; } = new SqliteDataAuditTicketRepository(Database.ConnectionFactory);
         public static ISettingsRepository Settings { get; } = new SqliteSettingsRepository(Database.ConnectionFactory);
@@ -119,6 +129,7 @@ namespace Carreer_manager
         {
             Database.Initialize();
             _window = new MainWindow();
+            MainAppWindow = _window;
             if (_window.Content is FrameworkElement root)
             {
                 RootElement = root;

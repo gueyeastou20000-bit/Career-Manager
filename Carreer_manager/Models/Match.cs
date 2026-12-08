@@ -11,7 +11,7 @@ public sealed class Match
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
-    /// <summary>Compétition (table Leagues, module championnats).</summary>
+    /// <summary>Compétition (table Competitions : une ligue pour une saison).</summary>
     public Guid CompetitionId { get; set; }
 
     /// <summary>Saison au format "2025/2026" ou "2026".</summary>

@@ -17,7 +17,7 @@ public static class DemoDatabaseCommand
 {
     private static readonly HashSet<string> SupportedCommands = new(StringComparer.Ordinal)
     {
-        "--init-demo", "--verify", "--create-elcholo", "--reset-demo", "--smoke-manager-ai"
+        "--init-demo", "--verify", "--create-elcholo", "--reset-demo", "--smoke-manager-ai", "--seed-demo-content"
     };
 
     public static bool Handles(string? command) => command is not null && SupportedCommands.Contains(command);
@@ -59,24 +59,38 @@ public static class DemoDatabaseCommand
                     string password = ReadPassword();
                     DemoDatabaseInstallReport report = await installer.InitializeAsync(
                         databasePath, repositoryRoot, password);
-                    PrintReport("Base de dÃ©monstration prÃªte", report);
+                    PrintReport("Base de démonstration prête", report);
                     Console.WriteLine("Comptes: elcholo / elcholo@gmail.com, manager@career-manager.test, admin@career-manager.test, player@career-manager.test et player2@career-manager.test (ainsi que Scout, Analyst, VideoAnalyst, DataModerator et SystemAdmin).");
-                    Console.WriteLine("Le mot de passe est celui saisi lors de l'installation; il n'est jamais affichÃ© ni stockÃ© en clair.");
+                    Console.WriteLine("Le mot de passe est celui saisi lors de l'installation; il n'est jamais affiché ni stocké en clair.");
                     Console.WriteLine("Pour lancer l'application avec cette base: $env:CAREER_MANAGER_DB_PATH = '" + report.DatabasePath + "'");
                     return 0;
                 }
                 case "--verify":
                 {
                     DemoDatabaseInstallReport report = installer.Verify(databasePath, repositoryRoot);
-                    PrintReport("VÃ©rification rÃ©ussie", report);
+                    PrintReport("Vérification réussie", report);
                     return 0;
                 }
                 case "--create-elcholo":
                 {
                     string password = ReadPassword();
                     await installer.EnsureElcholoOnlyAsync(databasePath, password);
-                    Console.WriteLine($"Compte {DemoDatabaseInstaller.ElcholoEmail} vÃ©rifiÃ©/crÃ©Ã© dans la base de dÃ©monstration.");
-                    Console.WriteLine("Le mot de passe n'est ni affichÃ© ni stockÃ© en clair.");
+                    Console.WriteLine($"Compte {DemoDatabaseInstaller.ElcholoEmail} vérifié/créé dans la base de démonstration.");
+                    Console.WriteLine("Le mot de passe n'est ni affiché ni stocké en clair.");
+                    return 0;
+                }
+                case "--seed-demo-content":
+                {
+                    if (!DemoDatabaseInstaller.IsDemoDatabase(databasePath))
+                        throw new InvalidOperationException("--seed-demo-content exige une base de démonstration marquée.");
+                    string password = ReadPassword();
+                    var database = new DatabaseInitializer(databasePath);
+                    database.Initialize();
+                    var content = new DemoContentSeeder(database.ConnectionFactory)
+                        .Run(DemoDatabaseInstaller.VideoDirectoryFor(databasePath), new BcryptPasswordHasher().Hash(password));
+                    Console.WriteLine($"Contenu démo : +{content.PlayersAdded} joueurs, +{content.MatchesAdded} matchs, +{content.EventsAdded} événements, +{content.RatingsAdded} notes, +{content.VideosAdded} vidéos ; effectif minimal {content.MinSquadSize}.");
+                    DemoDatabaseInstallReport report = installer.Verify(databasePath, repositoryRoot);
+                    PrintReport("Vérification réussie", report);
                     return 0;
                 }
                 case "--smoke-manager-ai":
@@ -89,9 +103,9 @@ public static class DemoDatabaseCommand
                 case "--reset-demo":
                 {
                     if (!hasExplicitDatabase)
-                        throw new InvalidOperationException("--reset-demo exige --database explicite et une base portant le marqueur de dÃ©monstration.");
+                        throw new InvalidOperationException("--reset-demo exige --database explicite et une base portant le marqueur de démonstration.");
                     string backup = installer.Reset(databasePath);
-                    Console.WriteLine($"Base de dÃ©monstration supprimÃ©e aprÃ¨s sauvegarde: {backup}");
+                    Console.WriteLine($"Base de démonstration supprimée après sauvegarde: {backup}");
                     return 0;
                 }
                 default:
@@ -100,7 +114,7 @@ public static class DemoDatabaseCommand
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"OpÃ©ration interrompue : {ex.Message}");
+            Console.Error.WriteLine($"Opération interrompue : {ex.Message}");
             return 1;
         }
     }
@@ -173,9 +187,9 @@ public static class DemoDatabaseCommand
         string? fromEnvironment = Environment.GetEnvironmentVariable("CAREER_MANAGER_DEMO_PASSWORD");
         if (!string.IsNullOrEmpty(fromEnvironment)) return fromEnvironment;
         if (Console.IsInputRedirected)
-            throw new InvalidOperationException("DÃ©finissez CAREER_MANAGER_DEMO_PASSWORD ou lancez la commande dans un terminal interactif.");
+            throw new InvalidOperationException("Définissez CAREER_MANAGER_DEMO_PASSWORD ou lancez la commande dans un terminal interactif.");
 
-        Console.Write("Mot de passe commun des comptes de dÃ©monstration (saisie masquÃ©e): ");
+        Console.Write("Mot de passe commun des comptes de démonstration (saisie masquée): ");
         var password = new System.Text.StringBuilder();
         while (true)
         {
@@ -202,21 +216,21 @@ public static class DemoDatabaseCommand
                     return directory.FullName;
             }
         }
-        throw new DirectoryNotFoundException("Racine du dÃ©pÃ´t introuvable; passez --repository-root <chemin>.");
+        throw new DirectoryNotFoundException("Racine du dépôt introuvable; passez --repository-root <chemin>.");
     }
 
     private static void PrintReport(string title, DemoDatabaseInstallReport report)
     {
         Console.WriteLine(title + ".");
         Console.WriteLine($"Base: {report.DatabasePath}");
-        Console.WriteLine($"Version du schÃ©ma: {report.SchemaVersion}");
-        Console.WriteLine($"DonnÃ©es: utilisateurs={report.Users}, ligues={report.Leagues}, compÃ©titions={report.Competitions}, clubs={report.Clubs}, associations compÃ©tition-club={report.CompetitionClubLinks}, joueurs={report.Players}, associations utilisateur-club={report.UserClubLinks}, matchs={report.Matches}, performances={report.Performances}.");
-        if (report.BackupPath is not null) Console.WriteLine($"Sauvegarde prÃ©alable: {report.BackupPath}");
+        Console.WriteLine($"Version du schéma: {report.SchemaVersion}");
+        Console.WriteLine($"Données: utilisateurs={report.Users}, ligues={report.Leagues}, compétitions={report.Competitions}, clubs={report.Clubs}, associations compétition-club={report.CompetitionClubLinks}, joueurs={report.Players}, associations utilisateur-club={report.UserClubLinks}, matchs={report.Matches}, performances={report.Performances}.");
+        if (report.BackupPath is not null) Console.WriteLine($"Sauvegarde préalable: {report.BackupPath}");
     }
 
     private static int UsageError()
     {
-        Console.Error.WriteLine("Usage: --init-demo|--verify|--create-elcholo|--smoke-manager-ai [--database <fichier.sqlite>] [--repository-root <racine>]\n       --reset-demo --database <fichier.sqlite> [--repository-root <racine>]");
+        Console.Error.WriteLine("Usage: --init-demo|--verify|--create-elcholo|--seed-demo-content|--smoke-manager-ai [--database <fichier.sqlite>] [--repository-root <racine>]\n       --reset-demo --database <fichier.sqlite> [--repository-root <racine>]");
         return 2;
     }
 }

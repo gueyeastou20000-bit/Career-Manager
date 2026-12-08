@@ -1,8 +1,9 @@
-using CanonicalUserRole = Carreer_manager.Domain.Enums.UserRole;
+﻿using CanonicalUserRole = Carreer_manager.Domain.Enums.UserRole;
 using LegacyUserRole = Carreer_manager.Enums.UserRole;
 using Carreer_manager.Auth;
 using Carreer_manager.Contracts;
 using Carreer_manager.Contracts.DTOs;
+using Carreer_manager.Models;
 using Carreer_manager.Services.Navigation;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
@@ -32,6 +33,33 @@ public sealed partial class MainWindow : Window
         CanonicalUserRole.VideoAnalyst
     };
 
+    private static readonly Carreer_manager.Models.PlayerLevel[] RegistrationLevels =
+    {
+        Carreer_manager.Models.PlayerLevel.Amateur,
+        Carreer_manager.Models.PlayerLevel.SemiProfessional
+    };
+
+    private static readonly string[] RegistrationPositions =
+        { "Gardien", "Défenseur", "Milieu défensif", "Milieu offensif", "Attaquant" };
+
+    private void RegisterRoleComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (RegisterPlayerPanel is null) return;
+        RegisterPlayerPanel.Visibility = RegisterRoleComboBox.SelectedItem is CanonicalUserRole.Player
+            ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private bool ValidatePlayerRegistration(out DateOnly birthDate)
+    {
+        birthDate = default;
+        string club = RegisterClubTextBox.Text?.Trim() ?? string.Empty;
+        bool valid = club.Length >= 2 && RegisterBirthDatePicker.Date is not null
+            && RegisterLevelComboBox.SelectedIndex >= 0 && RegisterPositionComboBox.SelectedIndex >= 0;
+        if (RegisterBirthDatePicker.Date is DateTimeOffset date) birthDate = DateOnly.FromDateTime(date.Date);
+        SetValidation(RegisterPlayerValidation, valid, "Indiquez votre club, votre poste et votre date de naissance.");
+        return valid;
+    }
+
     private static readonly Regex EmailPattern = new(
         @"^[^@\s]+@[^@\s]+\.[^@\s]+$",
         RegexOptions.CultureInvariant);
@@ -48,6 +76,11 @@ public sealed partial class MainWindow : Window
         _authService = App.AuthService;
         _sessionService = App.SessionService;
         _sessionService.SessionChanged += SessionChanged;
+        RegisterLevelComboBox.ItemsSource = RegistrationLevels.Select(l => l.Label()).ToArray();
+        RegisterLevelComboBox.SelectedIndex = 0;
+        RegisterPositionComboBox.ItemsSource = RegistrationPositions;
+        RegisterPositionComboBox.SelectedIndex = 0;
+        RegisterBirthDatePicker.MaxDate = DateTimeOffset.Now.AddYears(-10);
         RegisterRoleComboBox.ItemsSource = PublicRegistrationRoles;
         RegisterRoleComboBox.SelectedIndex = 0;
 
@@ -247,6 +280,11 @@ public sealed partial class MainWindow : Window
                 RegisterRoleComboBox.SelectedItem, out CanonicalUserRole requestedRole))
             return;
 
+        DateOnly playerBirthDate = default;
+        bool isPlayer = requestedRole == CanonicalUserRole.Player;
+        if (isPlayer && !ValidatePlayerRegistration(out playerBirthDate))
+            return;
+
         _registerInProgress = true;
         RegisterButton.IsEnabled = false;
         RegisterProgressRing.Visibility = Visibility.Visible;
@@ -263,9 +301,20 @@ public sealed partial class MainWindow : Window
                 return;
             }
 
+            if (isPlayer && result.User is not null)
+            {
+                App.PlayerContent.RegisterPlayerProfile(result.User.Id, fullName,
+                    RegistrationLevels[Math.Max(0, RegisterLevelComboBox.SelectedIndex)],
+                    RegisterClubTextBox.Text ?? string.Empty,
+                    RegistrationPositions[Math.Max(0, RegisterPositionComboBox.SelectedIndex)],
+                    playerBirthDate);
+            }
+
             RegisterPasswordBox.Password = string.Empty;
             RegisterConfirmPasswordBox.Password = string.Empty;
-            ShowRegisterMessage("Account created. It is pending validation; return to sign in when it is activated.", true);
+            ShowRegisterMessage(isPlayer
+                ? "Compte créé. Un modérateur doit confirmer votre fiche joueur avant votre première connexion."
+                : "Account created. It is pending validation; return to sign in when it is activated.", true);
         }
         catch
         {

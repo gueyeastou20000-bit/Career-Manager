@@ -24,8 +24,13 @@ public sealed class DemoMatchSeedRunner(DatabaseConnectionFactory factory)
         using var transaction = connection.BeginTransaction();
         try
         {
+            // Les matchs sont rattachés à la compétition « Premier League 2026/2027 » (migration 8).
             Guid leagueId = FindGuid(connection, transaction,
-                "SELECT Id FROM Leagues WHERE Name='Premier League';");
+                """
+                SELECT c.Id FROM Competitions c JOIN Leagues l ON l.Id = c.LeagueId
+                WHERE l.Name = 'Premier League' AND c.Season = '2026/2027'
+                ORDER BY c.IsActive DESC, c.Id LIMIT 1;
+                """);
             Guid liverpoolId = FindClub(connection, transaction, "Liverpool");
             Guid arsenalId = FindClub(connection, transaction, "Arsenal");
             Guid cityId = FindClub(connection, transaction, "Manchester City");
@@ -81,12 +86,65 @@ public sealed class DemoMatchSeedRunner(DatabaseConnectionFactory factory)
                 DuelsWon = 1, DuelsTotal = 1, DistanceKm = 4.8
             });
 
+            // Chronologie cohérente avec le score des deux matchs terminés.
+            // Les buteurs sans fiche de performance restent non renseignés (PlayerId NULL).
+            EnsureTimeline(connection, transaction, LiverpoolArsenalId, new[]
+            {
+                (0, 0, (int?)null, (Guid?)null, (Guid?)null, "Coup d'envoi"),
+                (23, 4, 0, thomasId, null, "But de Thomas Moreau"),
+                (45, 1, null, null, null, "Mi-temps"),
+                (51, 4, 1, null, null, "But d'Arsenal (buteur non renseigné, donnée démo)"),
+                (78, 4, 0, null, thomasId, "But de Liverpool, passe de Thomas Moreau (buteur non renseigné, donnée démo)"),
+                (90, 3, null, null, null, "Fin du match")
+            });
+            EnsureTimeline(connection, transaction, CityNewcastleId, new[]
+            {
+                (0, 0, (int?)null, (Guid?)null, (Guid?)null, "Coup d'envoi"),
+                (45, 1, null, null, null, "Mi-temps"),
+                (64, 4, 0, null, null, "But de Manchester City (buteur non renseigné, donnée démo)"),
+                (90, 3, null, null, null, "Fin du match")
+            });
+
             transaction.Commit();
         }
         catch
         {
             transaction.Rollback();
             throw;
+        }
+    }
+
+    private static void EnsureTimeline(SqliteConnection connection, SqliteTransaction transaction, Guid matchId,
+        (int Minute, int Type, int? Side, Guid? Player, Guid? Related, string Text)[] events)
+    {
+        using (var count = connection.CreateCommand())
+        {
+            count.Transaction = transaction;
+            count.CommandText = "SELECT COUNT(*) FROM MatchEvents WHERE MatchId=$m;";
+            count.Parameters.AddWithValue("$m", matchId.ToString("D"));
+            if (Convert.ToInt64(count.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) > 0) return;
+        }
+
+        int sequence = 0;
+        foreach (var e in events.OrderBy(e => e.Minute))
+        {
+            using var insert = connection.CreateCommand();
+            insert.Transaction = transaction;
+            insert.CommandText = """
+                INSERT INTO MatchEvents(Id, MatchId, Type, Side, PlayerId, RelatedPlayerId, Minute, AddedTime, Sequence, Description, CreatedAt)
+                VALUES($id, $m, $type, $side, $p, $r, $minute, 0, $seq, $text, $now);
+                """;
+            insert.Parameters.AddWithValue("$id", Guid.NewGuid().ToString("D"));
+            insert.Parameters.AddWithValue("$m", matchId.ToString("D"));
+            insert.Parameters.AddWithValue("$type", e.Type);
+            insert.Parameters.AddWithValue("$side", (object?)e.Side ?? DBNull.Value);
+            insert.Parameters.AddWithValue("$p", (object?)e.Player?.ToString("D") ?? DBNull.Value);
+            insert.Parameters.AddWithValue("$r", (object?)e.Related?.ToString("D") ?? DBNull.Value);
+            insert.Parameters.AddWithValue("$minute", e.Minute);
+            insert.Parameters.AddWithValue("$seq", ++sequence);
+            insert.Parameters.AddWithValue("$text", e.Text);
+            insert.Parameters.AddWithValue("$now", DateTimeOffset.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+            insert.ExecuteNonQuery();
         }
     }
 

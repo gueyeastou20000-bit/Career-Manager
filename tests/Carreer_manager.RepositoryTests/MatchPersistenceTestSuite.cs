@@ -1,4 +1,4 @@
-using Carreer_manager.Data;
+﻿using Carreer_manager.Data;
 using Carreer_manager.Data.Migrations;
 using Carreer_manager.Enums;
 using Carreer_manager.Models;
@@ -18,10 +18,10 @@ internal static class MatchPersistenceTestSuite
 
         using var fx = new MatchTestFixture();
 
-        check("[Matchs] Schéma en version 6 (Settings + M4 + Auth/Session + PlayerMedia)", () =>
+        check("[Matchs] Schéma en version 9 (Settings + M4 + Auth/Session + PlayerMedia + Scouting + Intégrité + Index)", () =>
         {
-            True(Convert.ToInt32(fx.Scalar("PRAGMA user_version;")) == 6,
-                "L'initialiseur courant n'a pas appliqué la version 6.");
+            True(Convert.ToInt32(fx.Scalar("PRAGMA user_version;")) == 9,
+                "L'initialiseur courant n'a pas appliqué la version 9.");
             foreach (string table in new[] { "Matches", "UserSessions", "UserClubs", "PlayerMedia", "UserSettings" })
             {
                 long count = Convert.ToInt64(fx.Scalar(
@@ -58,7 +58,7 @@ internal static class MatchPersistenceTestSuite
             True(fx.Matches.Search(new MatchSearchCriteria { ClubId = fx.AwayClubId }).Any(m => m.Id == older.Id), "Filtre club (extérieur).");
             True(fx.Matches.Search(new MatchSearchCriteria
             {
-                CompetitionId = fx.LeagueId,
+                CompetitionId = fx.CompetitionFor("2024/2025"),
                 From = new DateTimeOffset(2024, 9, 1, 0, 0, 0, TimeSpan.Zero),
                 To = new DateTimeOffset(2024, 12, 1, 0, 0, 0, TimeSpan.Zero),
                 Status = MatchStatus.Finished
@@ -171,7 +171,7 @@ internal static class MatchPersistenceTestSuite
 
         check("[Matchs] Lecture seule des compétitions et clubs", () =>
         {
-            True(fx.References.GetCompetition(fx.LeagueId)?.Name == "Ligue Test", "Compétition introuvable.");
+            True(fx.References.GetCompetition(fx.CompetitionId)?.Name == "Ligue Test", "Compétition introuvable.");
             True(fx.References.GetClubs().Count == 2 && fx.References.GetClub(fx.AwayClubId)?.Name == "AS Extérieur", "Clubs incorrects.");
         });
     }

@@ -72,6 +72,8 @@
 				 Link="Development\DemoMatchSeedRunner.cs" />
 		<Compile Include="..\..\tools\CareerManager.DemoSeed\PremierLeagueDemoSeedRunner.cs"
 				 Link="Development\PremierLeagueDemoSeedRunner.cs" />
+		<Compile Include="..\..\tools\CareerManager.DemoSeed\DemoContentSeeder.cs"
+				 Link="Development\DemoContentSeeder.cs" />
 		<Compile Include="..\..\Carreer_manager\Services\ReferenceData\**\*.cs"
 				 Link="ReferenceData\%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>

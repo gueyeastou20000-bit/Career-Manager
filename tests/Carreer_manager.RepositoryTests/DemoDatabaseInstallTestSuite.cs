@@ -1,4 +1,4 @@
-using Carreer_manager.Development;
+﻿using Carreer_manager.Development;
 using Microsoft.Data.Sqlite;
 
 namespace Carreer_manager.RepositoryTests;
@@ -20,21 +20,23 @@ internal static class DemoDatabaseInstallTestSuite
         try
         {
             DemoDatabaseInstallReport first = installer.InitializeAsync(path, root, "DemoSecure2026").GetAwaiter().GetResult();
-            Assert(first.SchemaVersion == 6 && first.Users == 10 && first.Leagues == 1
-                && first.Competitions == 1 && first.Clubs == 20 && first.CompetitionClubLinks == 20
-                && first.Players == 8 && first.UserClubLinks == 16
-                && first.Matches == 3 && first.Performances == 2,
+            // Compte de base (10) + comptes amateur et semi-pro ; effectifs de 20 joueurs par club
+            // et deux saisons complètes (2 × 190 matchs) ajoutés par DemoContentSeeder.
+            Assert(first.SchemaVersion == 9 && first.Users == 12 && first.Leagues == 1
+                && first.Competitions == 3 && first.Clubs == 20 && first.CompetitionClubLinks == 60
+                && first.Players == 402 && first.UserClubLinks == 16
+                && first.Matches == 383 && first.Performances > 2,
                 "Le rapport de première installation ne contient pas les quantités attendues.");
             Assert(DemoDatabaseInstaller.IsDemoDatabase(path), "Le marqueur d'installation démo est absent.");
 
             DemoDatabaseInstallReport verified = installer.Verify(path, root);
-            Assert(verified.Users == 10 && verified.Players == 8 && verified.Matches == 3 && verified.Performances == 2,
+            Assert(verified.Users == 12 && verified.Players == 402 && verified.Matches == 383 && verified.Performances == first.Performances,
                 "La commande de vérification a retourné des quantités incorrectes.");
 
             DemoDatabaseInstallReport second = installer.InitializeAsync(path, root, "DemoSecure2026").GetAwaiter().GetResult();
             Assert(second.BackupPath is not null && File.Exists(second.BackupPath), "La seconde installation n'a pas créé de sauvegarde.");
-            Assert(second.Users == 10 && second.Clubs == 20 && second.Players == 8 && second.UserClubLinks == 16
-                && second.Matches == 3 && second.Performances == 2,
+            Assert(second.Users == 12 && second.Clubs == 20 && second.Players == 402 && second.UserClubLinks == 16
+                && second.Matches == 383 && second.Performances == first.Performances,
                 "La réexécution a créé des doublons ou perdu des associations.");
         }
         finally

@@ -127,8 +127,14 @@ public sealed class MatchService : IMatchService
 
     private void ValidateReferences(Match match, List<string> errors)
     {
-        if (match.CompetitionId != Guid.Empty && _references.GetCompetition(match.CompetitionId) is null)
-            errors.Add("La compétition sélectionnée n'existe pas.");
+        if (match.CompetitionId != Guid.Empty)
+        {
+            var competition = _references.GetCompetition(match.CompetitionId);
+            if (competition is null)
+                errors.Add("La compétition sélectionnée n'existe pas.");
+            else if (!string.IsNullOrWhiteSpace(competition.Season) && match.Season != competition.Season)
+                errors.Add($"La saison doit être celle de la compétition ({competition.Season}).");
+        }
         if (match.HomeClubId != Guid.Empty && _references.GetClub(match.HomeClubId) is null)
             errors.Add("Le club domicile n'existe pas.");
         if (match.AwayClubId != Guid.Empty && _references.GetClub(match.AwayClubId) is null)

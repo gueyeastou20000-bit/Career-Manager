@@ -1,4 +1,4 @@
-using Carreer_manager.Data.Migrations;
+﻿using Carreer_manager.Data.Migrations;
 using Microsoft.Data.Sqlite;
 
 namespace Carreer_manager.Data;
@@ -20,7 +20,8 @@ public sealed class DatabaseInitializer
             string? envPath = Environment.GetEnvironmentVariable("CAREER_MANAGER_DB_PATH");
             if (!string.IsNullOrWhiteSpace(envPath))
             {
-                _databasePath = envPath;
+                // Accepte %LOCALAPPDATA%\... (launchSettings.json partagé entre les membres de l'équipe).
+                _databasePath = Environment.ExpandEnvironmentVariables(envPath);
             }
             else
             {
@@ -53,10 +54,23 @@ public sealed class DatabaseInitializer
                 new MatchPerformanceSchemaMigration(),
                 new AuthSessionSchemaMigration(),
                 new PlayerMediaSchemaMigration(),
-                new EnsureUserSettingsMigration()
+                new EnsureUserSettingsMigration(),
+                new ScoutingWorkflowMigration(),
+                new DataIntegrityMigration(),
+                new PerformanceIndexMigration()
             });
     }
     internal DatabaseConnectionFactory ConnectionFactory => _connectionFactory;
+
+    /// <summary>Chemin complet du fichier SQLite utilisé.</summary>
+    public string DatabasePath => Path.GetFullPath(_databasePath);
+
+    /// <summary>
+    /// Dossier média associé à la base : « Media » à côté du fichier SQLite.
+    /// Les médias y sont référencés par des chemins relatifs, ce qui rend la base
+    /// portable d'un PC à l'autre (avec son dossier Media).
+    /// </summary>
+    public string MediaRoot => Path.Combine(Path.GetDirectoryName(DatabasePath) ?? ".", "Media");
 
     public string ConnectionString => new SqliteConnectionStringBuilder
     {
@@ -75,9 +89,35 @@ public sealed class DatabaseInitializer
         System.Diagnostics.Debug.WriteLine(
             $"[DATABASE] Fichier présent : {File.Exists(connection.DataSource)}");
 
+        BackupBeforeUpgrade(connection);
+
         int version = _migrator.ApplyPendingMigrations(connection);
 
         System.Diagnostics.Debug.WriteLine(
             $"[DATABASE] Initialisation terminée. Version du schéma : {version}");
+    }
+
+    /// <summary>
+    /// Avant de faire évoluer une base existante, en garde une copie cohérente
+    /// à côté du fichier : career_manager.db.avant-v8.bak (une seule fois par version).
+    /// </summary>
+    private void BackupBeforeUpgrade(SqliteConnection connection)
+    {
+        using var read = connection.CreateCommand();
+        read.CommandText = "PRAGMA user_version;";
+        int current = Convert.ToInt32(read.ExecuteScalar());
+        int latest = _migrator.LatestVersion;
+        if (current <= 0 || current >= latest)
+            return;
+
+        string backupPath = $"{DatabasePath}.avant-v{latest}.bak";
+        if (File.Exists(backupPath))
+            return;
+
+        using var backup = connection.CreateCommand();
+        backup.CommandText = "VACUUM INTO $path;";
+        backup.Parameters.AddWithValue("$path", backupPath);
+        backup.ExecuteNonQuery();
+        System.Diagnostics.Debug.WriteLine($"[DATABASE] Sauvegarde avant migration : {backupPath}");
     }
 }

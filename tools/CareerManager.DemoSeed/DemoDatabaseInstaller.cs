@@ -1,4 +1,4 @@
-using Carreer_manager.Auth;
+﻿using Carreer_manager.Auth;
 using Carreer_manager.Auth.Security;
 using Carreer_manager.Data;
 using Carreer_manager.Data.Repositories.SQLite;
@@ -47,6 +47,15 @@ public sealed class DemoDatabaseInstaller
         "antoine_martin.jpg", "emma_dubois.jpg", "hugo_lefevre.jpg", "kevin_dubois.jpg",
         "leo_garcia.jpg", "lucas_bernard.jpg", "malik_petit.jpg", "thomas_moreau.jpg"
     ];
+
+    /// <summary>Dossier des vidéos de démonstration, à côté de la base.</summary>
+    /// <summary>Vidéos de démo : Media\Videos à côté de la base (dossier média de l'application).</summary>
+    public static string VideoDirectoryFor(string databasePath) =>
+        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(databasePath)) ?? ".", "Media", "Videos");
+
+    /// <summary>Ancien emplacement (Videos à côté de la base), repris automatiquement par le seed.</summary>
+    public static string LegacyVideoDirectoryFor(string databasePath) =>
+        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(databasePath)) ?? ".", "Videos");
 
     public static string DefaultDatabasePath
     {
@@ -106,6 +115,7 @@ public sealed class DemoDatabaseInstaller
         await EnsureElcholoAsync(factory, password, cancellationToken);
         await EnsureManagerMembershipsAsync(factory, clubRepository, cancellationToken);
         await EnsurePlayerAccountLinkAsync(factory, playerRepository, cancellationToken);
+        new DemoContentSeeder(factory).Run(VideoDirectoryFor(target), new BcryptPasswordHasher().Hash(password));
 
         return Verify(target, root, backup);
     }
@@ -135,13 +145,13 @@ public sealed class DemoDatabaseInstaller
         using var connection = factory.CreateOpenConnection();
 
         int schemaVersion = ReadInt(connection, "PRAGMA user_version;");
-        Require(schemaVersion == 6, $"Version de schéma attendue: 6; trouvée: {schemaVersion}.");
+        Require(schemaVersion == 9, $"Version de schéma attendue: 9; trouvée: {schemaVersion}.");
         foreach (string table in new[]
         {
             "Users", "UserSessions", "UserClubs", "Leagues", "Competitions", "CompetitionClubs",
             "Clubs", "Players", "ScoutingReports", "Matches", "MatchEvents", "PitchEvents",
             "MatchPerformances", "MatchTeamStats", "PlayerMatchRatings", "PlayerSeasonStats",
-            "PlayerMedia", "DataAuditTickets", "UserSettings"
+            "PlayerMedia", "DataAuditTickets", "UserSettings", "ScoutEngagements", "SubmittedMatches"
         })
             Require(TableExists(connection, table), $"Table requise absente: {table}.");
 
@@ -157,10 +167,12 @@ public sealed class DemoDatabaseInstaller
         int seededAccounts = CountSeededDemoAccounts(connection);
         Require(seededAccounts == 10, $"10 comptes de démonstration attendus; trouvés: {seededAccounts}.");
         Require(leagues == 1, $"1 ligue attendue; trouvée: {leagues}.");
-        Require(competitions == 1, $"1 compétition attendue; trouvée: {competitions}.");
+        Require(competitions >= 1, $"Au moins 1 compétition attendue; trouvée: {competitions}.");
         Require(clubs == 20, $"20 clubs attendus; trouvés: {clubs}.");
-        Require(competitionLinks == 20, $"20 associations compétition-club attendues; trouvées: {competitionLinks}.");
-        Require(players == 8, $"8 joueurs attendus; trouvés: {players}.");
+        Require(competitionLinks >= 20, $"Au moins 20 associations compétition-club attendues; trouvées: {competitionLinks}.");
+        int smallestSquad = ReadInt(connection, "SELECT COALESCE(MIN(n), 0) FROM (SELECT COUNT(p.Id) n FROM Clubs c LEFT JOIN Players p ON p.ClubId = c.Id AND p.Status <> 2 GROUP BY c.Id);");
+        Require(smallestSquad >= DemoContentSeeder.MinimumSquadSize,
+            $"Chaque club doit compter au moins {DemoContentSeeder.MinimumSquadSize} joueurs; plus petit effectif: {smallestSquad}.");
         Require(userClubLinks >= 16, $"Au moins 16 associations utilisateur-club attendues; trouvées: {userClubLinks}.");
         Require(matches >= 3, $"Au moins 3 matchs de démonstration attendus; trouvés: {matches}.");
         Require(performances >= 2, $"Au moins 2 performances de démonstration attendues; trouvées: {performances}.");

@@ -6,7 +6,7 @@
     "Carreer_manager (Unpackaged)": {
       "commandName": "Project",
       "environmentVariables": {
-        "CAREER_MANAGER_DB_PATH": "C:/Users/judef/AppData/Local/CareerManagerDemo/career_manager_demo.db"
+        "CAREER_MANAGER_DB_PATH": "%LOCALAPPDATA%/CareerManagerDemo/career_manager_demo.db"
       }
     }
   }

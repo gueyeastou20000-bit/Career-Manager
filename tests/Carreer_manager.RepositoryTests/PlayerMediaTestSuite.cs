@@ -1,4 +1,4 @@
-using Carreer_manager.Auth;
+﻿using Carreer_manager.Auth;
 using Carreer_manager.Auth.Security;
 using Carreer_manager.Data;
 using Carreer_manager.Data.Migrations;
@@ -19,7 +19,7 @@ internal static class PlayerMediaTestSuite
         {
             using var env = new Fixture();
             env.Database.Initialize();
-            True(Convert.ToInt32(env.Scalar("PRAGMA user_version")) == 6, "Version 6 non appliquée.");
+            True(Convert.ToInt32(env.Scalar("PRAGMA user_version")) == 9, "Version 9 non appliquée.");
             True(Convert.ToInt64(env.Scalar("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='PlayerMedia'")) == 1, "Table média absente.");
         });
 

@@ -47,7 +47,7 @@
                 </Grid.RowDefinitions>
 
                 <ComboBox x:Name="CompetitionFilter" Header="Championnat" HorizontalAlignment="Stretch"
-                          DisplayMemberPath="Name" PlaceholderText="Tous" />
+                          DisplayMemberPath="DisplayName" PlaceholderText="Tous" />
                 <ComboBox x:Name="SeasonFilter" Grid.Column="1" Header="Saison"
                           HorizontalAlignment="Stretch" PlaceholderText="Toutes" />
                 <ComboBox x:Name="ClubFilter" Grid.Column="2" Header="Club" HorizontalAlignment="Stretch"

@@ -1,4 +1,4 @@
-using Carreer_manager.Data.Repositories.Contracts;
+﻿using Carreer_manager.Data.Repositories.Contracts;
 using Carreer_manager.Models;
 
 namespace Carreer_manager.Services.Players;
@@ -25,6 +25,8 @@ public sealed class PlayerMediaService
         return _media.GetByPlayerId(playerId)
             .Select(media =>
             {
+                if (Uri.TryCreate(media.FilePath, UriKind.Absolute, out Uri? link) && link.Scheme == Uri.UriSchemeHttps)
+                    return new PlayerMediaEntry(media, link.AbsoluteUri, true);
                 string resolved = _paths.ResolveStoredPath(media.FilePath, media.MediaType);
                 return new PlayerMediaEntry(media, resolved, File.Exists(resolved));
             })

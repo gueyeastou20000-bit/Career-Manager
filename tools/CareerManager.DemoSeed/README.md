@@ -10,7 +10,23 @@ La base par défaut est séparée de la base personnelle de l’application:
 
 L’installateur refuse le chemin de la base personnelle (`%LOCALAPPDATA%\Carreer_manager\career_manager.db`) et refuse d’écraser un fichier SQLite existant qui ne porte pas son marqueur de base démo. Avant de mettre à jour une base démo déjà installée, il en crée une sauvegarde SQLite cohérente. Les mots de passe sont hachés avec BCrypt; aucun mot de passe en clair n’est enregistré ni affiché.
 
-## Installation
+## Installation automatique au premier build
+
+À la première compilation **Debug** de `Carreer_manager` (Visual Studio ou `dotnet build`), la cible MSBuild `InstallDemoDatabaseOnFirstBuild` lance `tools\CareerManager.DemoSeed\Install-DemoDatabase.ps1` si `%LOCALAPPDATA%\CareerManagerDemo\career_manager_demo.db` n’existe pas encore. Les compilations suivantes ne font rien.
+
+- Mot de passe des comptes de démo : `CAREER_MANAGER_DEMO_PASSWORD` s’il est défini, sinon un mot de passe aléatoire est généré une seule fois dans `%LOCALAPPDATA%\CareerManagerDemo\demo-password.txt` (fichier réservé à ton compte Windows, hors du dépôt, jamais affiché).
+- Désactiver : `dotnet build -p:SkipDemoDatabaseInstall=true` (ou variable d’environnement `SkipDemoDatabaseInstall=true`).
+- Un échec n’arrête pas la compilation : un avertissement s’affiche, et le script peut être relancé à la main :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\CareerManager.DemoSeed\Install-DemoDatabase.ps1
+```
+
+Avec `-Force`, le script relance l’installation sur une base existante (sauvegarde faite avant). Il faut alors le même mot de passe que lors de la première installation.
+
+Le profil Visual Studio « Carreer_manager (Unpackaged) » pointe sur cette base via `%LOCALAPPDATA%`, ce qui fonctionne sur le PC de chaque membre.
+
+## Installation manuelle
 
 Depuis la racine du dépôt, avec le SDK .NET 10:
 

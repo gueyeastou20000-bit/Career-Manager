@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.Sqlite;
+using Microsoft.Data.Sqlite;
 
 namespace Carreer_manager.Data.Migrations;
 
@@ -54,6 +54,9 @@ public sealed class DatabaseMigrator
         _migrations = orderedMigrations;
     }
 
+    /// <summary>Dernière version de schéma connue de l'application.</summary>
+    public int LatestVersion => _migrations[^1].Version;
+
     /// <summary>
     /// Applique toutes les migrations non encore exécutées.
     /// Retourne la version finale du schéma.
@@ -96,16 +99,33 @@ public sealed class DatabaseMigrator
                     $"La version attendue est {currentVersion + 1}.");
             }
 
-            using var transaction = connection.BeginTransaction();
+            // PRAGMA foreign_keys n'a aucun effet à l'intérieur d'une transaction :
+            // il doit être changé avant BeginTransaction.
+            bool foreignKeysOff = migration.RequiresForeignKeysOff;
+            if (foreignKeysOff)
+                ExecutePragma(connection, "PRAGMA foreign_keys = OFF;");
 
-            migration.Up(connection, transaction);
+            try
+            {
+                using var transaction = connection.BeginTransaction();
 
-            using var command = connection.CreateCommand();
-            command.Transaction = transaction;
-            command.CommandText = $"PRAGMA user_version = {migration.Version};";
-            command.ExecuteNonQuery();
+                migration.Up(connection, transaction);
 
-            transaction.Commit();
+                if (foreignKeysOff)
+                    EnsureNoForeignKeyViolation(connection, transaction, migration.Version);
+
+                using var command = connection.CreateCommand();
+                command.Transaction = transaction;
+                command.CommandText = $"PRAGMA user_version = {migration.Version};";
+                command.ExecuteNonQuery();
+
+                transaction.Commit();
+            }
+            finally
+            {
+                if (foreignKeysOff)
+                    ExecutePragma(connection, "PRAGMA foreign_keys = ON;");
+            }
 
             currentVersion = migration.Version;
 
@@ -115,6 +135,28 @@ public sealed class DatabaseMigrator
         }
 
         return currentVersion;
+    }
+
+    private static void ExecutePragma(SqliteConnection connection, string pragma)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = pragma;
+        command.ExecuteNonQuery();
+    }
+
+    private static void EnsureNoForeignKeyViolation(
+        SqliteConnection connection, SqliteTransaction transaction, int version)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "PRAGMA foreign_key_check;";
+        using var reader = command.ExecuteReader();
+        if (reader.Read())
+        {
+            throw new InvalidOperationException(
+                $"La migration {version} laisserait une clé étrangère invalide " +
+                $"(table {reader.GetString(0)}, ligne {reader.GetValue(1)}). Elle a été annulée.");
+        }
     }
 
     private static int ReadDatabaseVersion(SqliteConnection connection)

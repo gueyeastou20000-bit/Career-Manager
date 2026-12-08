@@ -31,7 +31,11 @@ public sealed class NavigationService : INavigationService
                 ["MyStats"] = typeof(PerformanceHistoryPage),
                 ["AuditTickets"] = typeof(AuditTicketsPage),
                 ["UsersRoles"] = typeof(UsersRolesPage),
-                ["AdminAssistant"] = typeof(PlaceholderPage)
+                ["AdminAssistant"] = typeof(PlaceholderPage),
+                ["CompetitionAnalysis"] = typeof(CompetitionAnalysisPage),
+                ["Videos"] = typeof(VideoLibraryPage),
+                ["MyContent"] = typeof(MyContentPage),
+                ["Moderation"] = typeof(ModerationPage)
             };
     }
 

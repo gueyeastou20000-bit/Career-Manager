@@ -6,7 +6,7 @@ using static Carreer_manager.Data.Repositories.SQLite.MatchSqliteValues;
 namespace Carreer_manager.Data.Repositories.SQLite;
 
 /// <summary>
-/// ADAPTATEUR PROVISOIRE, en lecture seule, des tables Leagues et Clubs.
+/// ADAPTATEUR PROVISOIRE, en lecture seule, des tables Competitions (+ Leagues pour le logo) et Clubs.
 /// Ces tables appartiennent aux modules championnats/clubs, qui n'exposent pas
 /// encore de repository. Dès leur publication, remplacer cette classe par un
 /// adaptateur qui délègue à ces repositories, sans changer
@@ -23,10 +23,10 @@ public sealed class SqliteMatchReferenceDataReader : IMatchReferenceDataReader
     }
 
     public IReadOnlyList<CompetitionReference> GetCompetitions() =>
-        QueryCompetitions("ORDER BY Name COLLATE NOCASE", null);
+        QueryCompetitions("ORDER BY c.Name COLLATE NOCASE, c.Season DESC, c.Id", null);
 
     public CompetitionReference? GetCompetition(Guid id) =>
-        QueryCompetitions("WHERE Id = $id", Id(id)).FirstOrDefault();
+        QueryCompetitions("WHERE c.Id = $id", Id(id)).FirstOrDefault();
 
     public IReadOnlyList<ClubReference> GetClubs() =>
         QueryClubs("ORDER BY Name COLLATE NOCASE", null);
@@ -38,7 +38,11 @@ public sealed class SqliteMatchReferenceDataReader : IMatchReferenceDataReader
     {
         using var connection = _connectionFactory.CreateOpenConnection();
         using var command = connection.CreateCommand();
-        command.CommandText = $"SELECT Id, Name, Country, LogoPath FROM Leagues {clause};";
+        command.CommandText = $"""
+            SELECT c.Id, c.Name, COALESCE(NULLIF(c.Country, ''), l.Country, ''), l.LogoPath, c.Season
+            FROM Competitions c LEFT JOIN Leagues l ON l.Id = c.LeagueId
+            {clause};
+            """;
         if (id is not null)
             command.Parameters.AddWithValue("$id", id);
 
@@ -48,7 +52,7 @@ public sealed class SqliteMatchReferenceDataReader : IMatchReferenceDataReader
         {
             list.Add(new CompetitionReference(
                 ReadGuid(r, 0), r.GetString(1), r.GetString(2),
-                r.IsDBNull(3) ? null : r.GetString(3)));
+                r.IsDBNull(3) ? null : r.GetString(3), r.GetString(4)));
         }
         return list;
     }

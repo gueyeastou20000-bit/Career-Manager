@@ -81,6 +81,21 @@ Documentation technique complémentaire :
 - `docs/AI_PROVIDER.md`
 - `docs/AI_PROVIDER_IMPLEMENTATION_NOTES.md`
 
+## Base de données
+
+SQLite, schéma versionné par migrations (`Carreer_manager/Data/Migrations`, version actuelle : **9**). L'application applique les migrations au démarrage et garde une copie `*.avant-vN.bak` de la base avant de la faire évoluer.
+
+La migration 8 (`DataIntegrityMigration`) :
+- rattache les matchs à une compétition (`Competitions`, une ligue pour une saison) au lieu de `Leagues` ;
+- contrôle par déclencheurs les liens sans clé étrangère (`ScoutingReports.EngagementId/ManagerId`, `Players.SubmittedByUserId`, `PlayerMedia.SubmittedByUserId`, `SubmittedMatches.ReviewedByUserId`, `Users.LinkedPlayerId`) ;
+- impose des e-mails uniques sans tenir compte de la casse ;
+- ne stocke plus que l'empreinte SHA-256 des jetons de session et purge les sessions expirées ;
+- permet de supprimer un joueur dont une note a été révisée.
+
+La migration 9 (`PerformanceIndexMigration`) ajoute l'index `IX_PlayerMatchRatings_SupersedesRatingId` : l'écran d'analyse de compétition passe de 15-25 s à moins de 0,1 s sur la base de démo.
+
+Les médias sont rangés dans un dossier `Media` à côté de la base et référencés par des chemins relatifs. La base de démonstration s'installe toute seule à la première compilation : voir `tools/CareerManager.DemoSeed/README.md`.
+
 ## Tests
 
 Les tests du dépôt sont regroupés dans le projet console :
