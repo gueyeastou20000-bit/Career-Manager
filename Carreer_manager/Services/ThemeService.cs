@@ -82,19 +82,23 @@ public sealed class ThemeService
         foreach (var (key, color) in dark ? DarkPalette : LightPalette)
             SetBrush(key, color);
 
-        ApplyAccent(settings.AccentColor);
+        ApplyAccent(settings.AccentColor, dark);
         ApplyFontScale(settings.FontScale);
     }
 
-    private static void ApplyAccent(string accentName)
+    private static void ApplyAccent(string accentName, bool dark)
     {
         if (!Accents.TryGetValue(accentName, out var accent))
             accent = Accents["Green"];
 
         // Les pinceaux « verts » de la marque servent de couleur d'accentuation.
         SetBrush("CM.MoneyGreenBrush", accent.Main);
-        SetBrush("CM.LightGreenBrush", accent.Light);
+        // En thème clair, la teinte claire est illisible sur fond blanc : on prend la teinte foncée.
+        Color readable = dark ? accent.Light : accent.Dark;
+        SetBrush("CM.LightGreenBrush", readable);
         SetBrush("CM.DarkGreenBrush", accent.Dark);
+        SetBrush("CmAccentBrush", readable);
+        SetBrush("CmPrimaryBrush", dark ? accent.Main : accent.Dark);
     }
 
     /// <summary>

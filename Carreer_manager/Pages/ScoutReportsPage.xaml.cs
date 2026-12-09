@@ -27,6 +27,8 @@ public sealed partial class ScoutReportsPage : Page
     private bool _loading;
     private CancellationTokenSource? _searchDelay;
 
+    private bool _isAdmin;
+
     public ScoutReportsPage()
     {
         InitializeComponent();
@@ -52,6 +54,17 @@ public sealed partial class ScoutReportsPage : Page
             ScoutPivot.Visibility = Visibility.Visible;
             LoadScout();
         }
+        else if (actor?.Role is UserRole.Admin or UserRole.SystemAdmin)
+        {
+            _isAdmin = true;
+            SpaceText.Text = "SUPERVISION ADMINISTRATEUR";
+            PageSubtitle.Text = "Vue d'ensemble de tous les dossiers de scouting et de tous les accords managers / scouts.";
+            ReceivedTab.Header = "Tous les dossiers";
+            AgreementsTab.Header = "Tous les accords";
+            ProposeButton.IsEnabled = false;
+            ManagerPivot.Visibility = Visibility.Visible;
+            LoadManager();
+        }
         else
         {
             PageSubtitle.Text = "Les rapports de scouts sont réservés aux managers et aux scouts.";
@@ -71,6 +84,7 @@ public sealed partial class ScoutReportsPage : Page
             else ReceivedList.SelectedIndex = 0;
 
             LoadEngagements(ManagerEngagementList);
+            if (_isAdmin) return; // l'administrateur consulte, il n'engage pas de scout
             ScoutPicker.ItemsSource = App.ScoutingWorkflow.GetScoutDirectory()
                 .Select(s => new ScoutChoice(s.Id, s.HasOpenEngagement ? $"{s.FullName} — accord en cours" : $"{s.FullName} ({s.Email})", !s.HasOpenEngagement))
                 .ToArray();
@@ -87,7 +101,7 @@ public sealed partial class ScoutReportsPage : Page
     private void ShowDetail(ScoutDossier? dossier)
     {
         _selectedReceived = dossier;
-        FeedbackButton.IsEnabled = dossier is not null;
+        FeedbackButton.IsEnabled = dossier is not null && !_isAdmin;
         if (dossier is null)
         {
             DetailTitle.Text = "Aucun dossier sélectionné";

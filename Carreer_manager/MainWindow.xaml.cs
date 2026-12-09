@@ -162,7 +162,19 @@ public sealed partial class MainWindow : Window
 
         UserDto user = _sessionService.CurrentUser!;
         AuthenticatedUserNameText.Text = user.FullName;
-        AuthenticatedUserRoleText.Text = $"Rôle M3 : {user.Role}";
+        AuthenticatedUserRoleText.Text = user.Role switch
+        {
+            CanonicalUserRole.Player => "Joueur",
+            CanonicalUserRole.Scout => "Scout",
+            CanonicalUserRole.Manager => "Manager",
+            CanonicalUserRole.Analyst => "Analyste",
+            CanonicalUserRole.VideoAnalyst => "Analyste vidéo",
+            CanonicalUserRole.DataModerator => "Modérateur de données",
+            CanonicalUserRole.Admin => "Administrateur",
+            CanonicalUserRole.SystemAdmin => "Administrateur système",
+            _ => user.Role.ToString()
+        };
+        UserAvatar.DisplayName = user.FullName;
         System.Diagnostics.Debug.WriteLine($"[DIAG AuthShell] Utilisateur authentifié : {user.FullName} ({user.Role})");
 
         if (TryMapNavigationRole(user.Role, out LegacyUserRole navigationRole))
@@ -177,8 +189,7 @@ public sealed partial class MainWindow : Window
         }
         else
         {
-            // Analyst et Admin n'ont pas encore d'équivalent legacy pour la
-            // navigation. Aucun rôle de substitution ne leur est accordé.
+            // Rôle inconnu : aucun espace de navigation n'est accordé.
             _navigationAvailable = false;
             NavView.Visibility = Visibility.Collapsed;
             _navigationService.ClearMenu();
@@ -451,6 +462,21 @@ public sealed partial class MainWindow : Window
             _navigationService.NavigateTo(routeKey);
     }
 
+    /// <summary>Ouvre un module du menu (sélectionne l'entrée, ce qui déclenche la navigation).</summary>
+    public bool OpenRoute(string routeKey)
+    {
+        foreach (object menuItem in NavView.MenuItems.Concat(NavView.FooterMenuItems))
+        {
+            if (menuItem is NavigationViewItem item && item.Tag is string key &&
+                string.Equals(key, routeKey, StringComparison.OrdinalIgnoreCase))
+            {
+                NavView.SelectedItem = item;
+                return true;
+            }
+        }
+        return _navigationService.NavigateTo(routeKey);
+    }
+
     private void SelectHomeMenuItem()
     {
         foreach (object menuItem in NavView.MenuItems)
@@ -503,9 +529,10 @@ public sealed partial class MainWindow : Window
             CanonicalUserRole.Player => LegacyUserRole.Player,
             CanonicalUserRole.DataModerator => LegacyUserRole.DataModerator,
             CanonicalUserRole.SystemAdmin => LegacyUserRole.SystemAdmin,
-            _ => default
+            CanonicalUserRole.Analyst => LegacyUserRole.Analyst,
+            CanonicalUserRole.Admin => LegacyUserRole.Admin,
+            _ => (LegacyUserRole)(-1)
         };
-        return role is not (CanonicalUserRole.Analyst or CanonicalUserRole.Admin)
-            && Enum.IsDefined(legacy);
+        return Enum.IsDefined(legacy);
     }
 }

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="Carreer_manager.Components.VideoUploadPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StackPanel Spacing="12">
+        <!-- Choix du joueur (staff uniquement) -->
+        <AutoSuggestBox x:Name="PlayerSearch" Header="Joueur" Visibility="Collapsed" QueryIcon="Find"
+                        PlaceholderText="Rechercher le joueur concerné…" DisplayMemberPath="Label"
+                        TextChanged="PlayerSearch_TextChanged" SuggestionChosen="PlayerSearch_SuggestionChosen" />
+
+        <!-- Zone de dépôt -->
+        <Border x:Name="DropZone" AllowDrop="True" DragOver="DropZone_DragOver" DragLeave="DropZone_DragLeave" Drop="DropZone_Drop"
+                CornerRadius="12" BorderThickness="2" BorderBrush="{StaticResource CM.BorderLightBrush}"
+                Background="{StaticResource CM.SurfaceBrush}" Padding="18">
+            <StackPanel Spacing="10" HorizontalAlignment="Center">
+                <FontIcon Glyph="&#xE898;" FontSize="30" Foreground="{StaticResource CmAccentBrush}" />
+                <TextBlock HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" FontWeight="SemiBold"
+                           Text="Glissez une vidéo ici, choisissez un fichier ou collez un lien" />
+                <TextBlock HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource CM.MutedText}"
+                           Text="Fichiers .mp4, .mov, .m4v, .avi, .mkv, .webm, .wmv · Liens YouTube, TikTok, Instagram, Vimeo, Dailymotion, Facebook" />
+                <Button HorizontalAlignment="Center" Click="Browse_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE8E5;" FontSize="14" />
+                        <TextBlock Text="Choisir un fichier…" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <TextBox x:Name="SourceBox" Header="Ou collez un lien" TextChanged="SourceBox_TextChanged"
+                 PlaceholderText="https://www.youtube.com/watch?v=…  ·  https://www.tiktok.com/@joueur/video/…" />
+
+        <!-- Aperçu -->
+        <Border x:Name="PreviewCard" Visibility="Collapsed" CornerRadius="10" Padding="10"
+                Background="{StaticResource CM.SurfaceBrush}" BorderBrush="{StaticResource CM.BorderBrush}" BorderThickness="1">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="160" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid Height="90" CornerRadius="8" Background="{StaticResource CM.CardBrush}">
+                    <FontIcon x:Name="PreviewGlyph" Glyph="&#xE714;" FontSize="28" Opacity="0.6" />
+                    <Image x:Name="PreviewImage" Stretch="UniformToFill" />
+                </Grid>
+                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                    <Border HorizontalAlignment="Left" CornerRadius="10" Padding="8,2" Background="{StaticResource CM.DarkGreenBrush}">
+                        <TextBlock x:Name="PreviewPlatform" FontSize="12" Foreground="White" />
+                    </Border>
+                    <TextBlock x:Name="PreviewTitle" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="PreviewDetail" Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TextBox x:Name="TitleBox" Header="Titre" MaxLength="120" PlaceholderText="Ex. : Temps forts contre l'AS Voisins" />
+        <TextBox x:Name="DescriptionBox" Header="Description (facultatif)" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxLength="500" />
+
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <Button x:Name="SubmitButton" Style="{StaticResource CM.PrimaryButton}" Click="Submit_Click">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE898;" FontSize="14" />
+                    <TextBlock x:Name="SubmitText" Text="Envoyer" />
+                </StackPanel>
+            </Button>
+            <ProgressRing x:Name="Busy" Width="20" Height="20" IsActive="False" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

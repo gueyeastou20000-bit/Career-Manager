@@ -16,6 +16,112 @@ namespace Carreer_manager.Pages
         {
             InitializeComponent();
             Load();
+            LoadAiSettings();
+        }
+
+        // ---------- Intelligence artificielle (réglages de ce PC, enregistrés immédiatement) ----------
+
+        private void LoadAiSettings()
+        {
+            AiModelCombo.ItemsSource = Services.AI.Configuration.AiModelCatalog.Recommended;
+            string? modelId = App.AiSettings.GetModelId() ?? Services.AI.Configuration.AiModelCatalog.DefaultModelId;
+            var match = Services.AI.Configuration.AiModelCatalog.Recommended
+                .FirstOrDefault(m => string.Equals(m.Id, modelId, StringComparison.OrdinalIgnoreCase));
+            if (match is not null) AiModelCombo.SelectedItem = match;
+            else AiModelCombo.Text = modelId;
+            RefreshAiStatus();
+        }
+
+        private void RefreshAiStatus(string? message = null, InfoBarSeverity? severity = null)
+        {
+            string? source = App.AiSettings.KeySource;
+            AiKeyRemoveButton.IsEnabled = source == "fichier chiffré de ce PC";
+            if (message is not null)
+            {
+                AiStatusBar.Severity = severity ?? InfoBarSeverity.Informational;
+                AiStatusBar.Title = string.Empty;
+                AiStatusBar.Message = message;
+                return;
+            }
+            if (source is null)
+            {
+                AiStatusBar.Severity = InfoBarSeverity.Warning;
+                AiStatusBar.Title = "IA non configurée";
+                AiStatusBar.Message = "Collez une clé OpenRouter ci-dessous, ou lancez tools\\Set-AiKey.ps1 une fois sur ce PC.";
+            }
+            else
+            {
+                AiStatusBar.Severity = InfoBarSeverity.Success;
+                AiStatusBar.Title = "IA prête";
+                AiStatusBar.Message = $"Clé {App.AiSettings.GetMaskedKey()} ({source}). Modèle : " +
+                    Services.AI.Configuration.AiModelCatalog.Describe(App.AiSettings.GetModelId() ?? Services.AI.Configuration.AiModelCatalog.DefaultModelId) + ".";
+            }
+        }
+
+        private void AiKeySaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(AiKeyBox.Password))
+                {
+                    RefreshAiStatus("Collez d'abord la clé dans le champ.", InfoBarSeverity.Warning);
+                    return;
+                }
+                App.AiSettings.SaveApiKey(AiKeyBox.Password);
+                AiKeyBox.Password = string.Empty;
+                RefreshAiStatus();
+            }
+            catch (Exception ex)
+            {
+                RefreshAiStatus("Clé non enregistrée : " + ex.Message, InfoBarSeverity.Error);
+            }
+        }
+
+        private void AiKeyRemoveButton_Click(object sender, RoutedEventArgs e)
+        {
+            App.AiSettings.SaveApiKey(null);
+            RefreshAiStatus();
+        }
+
+        private void AiModelSaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            string? id = AiModelCombo.SelectedItem is Services.AI.Configuration.AiModelChoice choice
+                ? choice.Id
+                : AiModelCombo.Text?.Trim();
+            if (!Services.AI.Configuration.AiModelCatalog.IsValidModelId(id))
+            {
+                RefreshAiStatus("Identifiant invalide. Format attendu : fournisseur/modele (ex. anthropic/claude-sonnet-5.5).", InfoBarSeverity.Error);
+                return;
+            }
+            App.AiSettings.SaveModelId(id);
+            RefreshAiStatus();
+        }
+
+        private async void AiTestButton_Click(object sender, RoutedEventArgs e)
+        {
+            AiTestButton.IsEnabled = false;
+            AiTestProgress.IsActive = true;
+            try
+            {
+                var response = await App.AiProvider.SendAsync(new Services.AI.Models.AiChatRequest(
+                    new[] { new Services.AI.Models.AiChatMessage(Services.AI.Models.AiMessageRole.User,
+                        "Réponds seulement : « Connexion OK » suivi du nom de ton modèle.") },
+                    maxTokens: 40));
+                RefreshAiStatus($"Réponse de {response.Model.Id} : {response.Content.Trim()}", InfoBarSeverity.Success);
+            }
+            catch (Services.AI.Abstractions.AiProviderException ex)
+            {
+                RefreshAiStatus(ex.Message, InfoBarSeverity.Error);
+            }
+            catch (Exception)
+            {
+                RefreshAiStatus("Le test a échoué (connexion réseau ?).", InfoBarSeverity.Error);
+            }
+            finally
+            {
+                AiTestProgress.IsActive = false;
+                AiTestButton.IsEnabled = true;
+            }
         }
 
         private void Load()

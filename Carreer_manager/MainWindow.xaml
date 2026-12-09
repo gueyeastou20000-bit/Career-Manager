@@ -41,17 +41,30 @@
             IsPaneOpen="True"
             SelectionChanged="NavView_SelectionChanged">
             <NavigationView.PaneFooter>
-                <StackPanel Padding="12,12,12,16" Spacing="8">
-                    <TextBlock Text="IDENTITE AUTHENTIFIEE" Style="{StaticResource CM.MutedText}" />
-                    <TextBlock x:Name="AuthenticatedUserNameText" TextWrapping="Wrap" />
-                    <TextBlock x:Name="AuthenticatedUserRoleText" TextWrapping="Wrap" Style="{StaticResource CM.MutedText}" />
-                    <Button Content="Se deconnecter" Click="LogoutButton_Click" HorizontalAlignment="Stretch" />
+                <StackPanel Padding="12,12,12,16" Spacing="10">
+                    <Grid ColumnSpacing="10" Padding="10" CornerRadius="10" Background="{StaticResource CM.SurfaceBrush}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <PersonPicture x:Name="UserAvatar" Width="36" Height="36" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="AuthenticatedUserNameText" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="AuthenticatedUserRoleText" TextTrimming="CharacterEllipsis" Style="{StaticResource CM.MutedText}" />
+                        </StackPanel>
+                    </Grid>
+                    <Button Click="LogoutButton_Click" HorizontalAlignment="Stretch">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xF3B1;" FontSize="14" />
+                            <TextBlock Text="Se déconnecter" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </NavigationView.PaneFooter>
             <Frame x:Name="NavFrame" Background="{StaticResource CM.BackgroundBrush}" />
         </NavigationView>
 
-        <!-- Rôles authentifiés sans espace de navigation (Analyst, Admin). -->
+        <!-- Rôle authentifié sans espace de navigation (rôle inconnu). -->
         <Grid x:Name="NoWorkspacePanel" Grid.Row="1" Visibility="Collapsed" Background="{StaticResource CM.BackgroundBrush}">
             <Border Style="{StaticResource CM.Card}" Padding="32" MaxWidth="520" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel Spacing="14">

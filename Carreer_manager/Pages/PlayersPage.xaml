@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="Carreer_manager.Pages.PlayersPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -43,11 +43,21 @@
                     <ListView x:Name="PlayerList" Grid.Row="1" SelectionChanged="PlayerList_SelectionChanged" SelectionMode="Single">
                         <ListView.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Padding="8,6" Spacing="3">
-                                    <TextBlock Text="{Binding FullName}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding PrimaryPosition}" Style="{StaticResource CM.MutedText}" />
-                                    <TextBlock Text="{Binding CurrentClub}" Style="{StaticResource CM.MutedText}" />
-                                </StackPanel>
+                                <Grid Padding="4,8" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <PersonPicture DisplayName="{Binding FullName}" Width="40" Height="40" />
+                                    <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding FullName}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="{Binding PrimaryPosition}" Style="{StaticResource CM.MutedText}" />
+                                            <TextBlock Text="·" Style="{StaticResource CM.MutedText}" />
+                                            <TextBlock Text="{Binding CurrentClub}" Style="{StaticResource CM.MutedText}" Foreground="{StaticResource CmAccentBrush}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
                             </DataTemplate>
                         </ListView.ItemTemplate>
                     </ListView>
@@ -60,6 +70,19 @@
                     <StackPanel Spacing="12">
                         <TextBlock Text="FICHE JOUEUR" Style="{StaticResource CM.MutedText}" />
                         <TextBlock x:Name="DetailName" Text="Sélectionnez un joueur" Style="{StaticResource CM.PageTitle}" TextWrapping="Wrap" />
+                        <StackPanel x:Name="EmptyDetailHint" Spacing="10" Margin="0,24,0,0" HorizontalAlignment="Left">
+                            <FontIcon Glyph="&#xE716;" FontSize="40" HorizontalAlignment="Left" Opacity="0.35" />
+                            <TextBlock Text="Choisissez un joueur dans la liste pour voir son profil, ses statistiques par saison, ses vidéos, et lancer un rapport ou une comparaison par l'IA." Style="{StaticResource CM.MutedText}" TextWrapping="Wrap" MaxWidth="420" HorizontalAlignment="Left" />
+                        </StackPanel>
+                        <StackPanel x:Name="AiActions" Orientation="Horizontal" Spacing="8" Visibility="Collapsed">
+                            <Button Click="AiReport_Click" Style="{StaticResource CM.PrimaryButton}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE945;" FontSize="14" />
+                                    <TextBlock Text="Rapport de scouting IA" />
+                                </StackPanel>
+                            </Button>
+                            <Button Content="Comparer avec…" Click="AiCompare_Click" />
+                        </StackPanel>
                         <InfoBar x:Name="ErrorBar" IsOpen="False" Severity="Error" IsClosable="True" />
                         <Image x:Name="PlayerPortrait" Width="112" Height="112" Stretch="UniformToFill" HorizontalAlignment="Left" Visibility="Collapsed" ImageFailed="PlayerPortrait_ImageFailed" />
                         <Grid x:Name="DetailPanel" Visibility="Collapsed" RowSpacing="8">

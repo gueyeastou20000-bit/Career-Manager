@@ -12,7 +12,13 @@ L’installateur refuse le chemin de la base personnelle (`%LOCALAPPDATA%\Carree
 
 ## Installation automatique au premier build
 
-À la première compilation **Debug** de `Carreer_manager` (Visual Studio ou `dotnet build`), la cible MSBuild `InstallDemoDatabaseOnFirstBuild` lance `tools\CareerManager.DemoSeed\Install-DemoDatabase.ps1` si `%LOCALAPPDATA%\CareerManagerDemo\career_manager_demo.db` n’existe pas encore. Les compilations suivantes ne font rien.
+À la première compilation **Debug** de `Carreer_manager` (Visual Studio ou `dotnet build`), la cible MSBuild `InstallDemoDatabaseOnFirstBuild` lance `tools\CareerManager.DemoSeed\Install-DemoDatabase.ps1` tant que la base de démonstration n’est pas remplie :
+
+- base absente : elle est installée ;
+- base présente mais **sans aucun compte** (par exemple créée vide par l’application) : elle est renommée en `*.vide-<date>.bak`, puis la base complète est installée à sa place ;
+- base présente avec des comptes : rien n’est modifié.
+
+Une fois la base prête, le script écrit le fichier témoin `%LOCALAPPDATA%\CareerManagerDemo\.demo-installee` : les compilations suivantes ne relancent plus le script. Supprime ce fichier pour forcer une nouvelle vérification.
 
 - Mot de passe des comptes de démo : `CAREER_MANAGER_DEMO_PASSWORD` s’il est défini, sinon un mot de passe aléatoire est généré une seule fois dans `%LOCALAPPDATA%\CareerManagerDemo\demo-password.txt` (fichier réservé à ton compte Windows, hors du dépôt, jamais affiché).
 - Désactiver : `dotnet build -p:SkipDemoDatabaseInstall=true` (ou variable d’environnement `SkipDemoDatabaseInstall=true`).

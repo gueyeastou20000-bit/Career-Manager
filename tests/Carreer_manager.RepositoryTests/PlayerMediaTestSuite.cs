@@ -41,9 +41,8 @@ internal static class PlayerMediaTestSuite
 
             env.Session.EndSession();
             _ = env.CreateLoggedInUser(UserRole.Admin);
-            bool adminDenied = false;
-            try { _ = env.Access().SearchAccessiblePlayers(); } catch (UnauthorizedAccessException) { adminDenied = true; }
-            True(adminDenied, "Accès global admin non défini accepté.");
+            // Règle produit : l'administrateur a accès à tous les joueurs, tous clubs confondus.
+            True(env.Access().SearchAccessiblePlayers().Count >= 2, "L'administrateur doit voir les joueurs de tous les clubs.");
         });
 
         check("[Player] joueur limité à LinkedPlayerId et média accessible au Manager affecté", () =>

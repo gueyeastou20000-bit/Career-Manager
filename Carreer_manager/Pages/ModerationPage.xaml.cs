@@ -50,6 +50,9 @@ public sealed partial class ModerationPage : Page
             PlayersTab.Header = $"Fiches joueurs ({players.Count})";
             VideosTab.Header = $"Vidéos ({videos.Count})";
             MatchesTab.Header = $"Matchs déclarés ({matches.Count})";
+            PlayersListEmpty.Visibility = players.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            VideosListEmpty.Visibility = videos.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            MatchesListEmpty.Visibility = matches.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         catch (Exception ex) { Show(InfoBarSeverity.Error, ex.Message); }
     }

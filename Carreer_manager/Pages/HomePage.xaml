@@ -2,14 +2,15 @@
 <Page
     x:Class="Carreer_manager.Pages.HomePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Carreer_manager.Pages">
 
     <ScrollViewer Background="{StaticResource CM.BackgroundBrush}">
         <StackPanel Padding="28,20,28,32" Spacing="24">
 
             <!-- Bannière d'accueil Hero -->
             <Border
-                Height="320"
+                Height="240"
                 Background="{StaticResource CmHeroBrush}"
                 BorderBrush="{StaticResource CmBorderBrush}"
                 BorderThickness="1"
@@ -39,7 +40,7 @@
                 </Grid>
             </Border>
 
-            <!-- Cartes KPI Indicateurs Métiers -->
+            <!-- Indicateurs -->
             <Grid ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -47,88 +48,104 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-
-                <!-- Card 1: Effectif -->
-                <Border Style="{StaticResource CM.Card}" Padding="16">
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="EFFECTIF CLUB" Style="{StaticResource CM.MutedText}" FontSize="11" />
-                        <TextBlock x:Name="SquadCountText" Text="-- Joueurs" FontSize="22" FontWeight="Bold" Foreground="{StaticResource CM.LightGreenBrush}" />
-                        <TextBlock Text="Joueurs dans le périmètre" Style="{StaticResource CM.MutedText}" FontSize="12" />
-                    </StackPanel>
+                <Border Style="{StaticResource CM.Card}" Padding="18">
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <Border Width="44" Height="44" CornerRadius="22" Background="{StaticResource CM.SurfaceBrush}"><FontIcon Glyph="&#xE716;" FontSize="18" Foreground="{StaticResource CmAccentBrush}" /></Border>
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock Text="JOUEURS SUIVIS" Style="{StaticResource CM.MutedText}" FontSize="11" />
+                            <TextBlock x:Name="SquadCountText" Text="--" FontSize="24" FontWeight="Bold" />
+                            <TextBlock x:Name="PrimaryClubText" Text="--" Style="{StaticResource CM.MutedText}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
                 </Border>
-
-                <!-- Card 2: Club Principal -->
-                <Border Grid.Column="1" Style="{StaticResource CM.Card}" Padding="16">
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="CLUB PRINCIPAL" Style="{StaticResource CM.MutedText}" FontSize="11" />
-                        <TextBlock x:Name="PrimaryClubText" Text="--" FontSize="22" FontWeight="Bold" Foreground="{StaticResource CM.TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock x:Name="ClubLocationText" Text="Compétition locale" Style="{StaticResource CM.MutedText}" FontSize="12" />
-                    </StackPanel>
+                <Border Grid.Column="1" Style="{StaticResource CM.Card}" Padding="18">
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <Border Width="44" Height="44" CornerRadius="22" Background="{StaticResource CM.SurfaceBrush}"><FontIcon Glyph="&#xE787;" FontSize="18" Foreground="{StaticResource CmAccentBrush}" /></Border>
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock Text="MATCHS" Style="{StaticResource CM.MutedText}" FontSize="11" />
+                            <TextBlock x:Name="MatchCountText" Text="--" FontSize="24" FontWeight="Bold" />
+                            <TextBlock x:Name="MatchDetailText" Text="" Style="{StaticResource CM.MutedText}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
                 </Border>
-
-                <!-- Card 3: Compétition -->
-                <Border Grid.Column="2" Style="{StaticResource CM.Card}" Padding="16">
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="CHAMPIONNAT" Style="{StaticResource CM.MutedText}" FontSize="11" />
-                        <TextBlock x:Name="CompetitionText" Text="Premier League" FontSize="20" FontWeight="Bold" Foreground="{StaticResource CM.TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="Saison 2026/2027" Style="{StaticResource CM.MutedText}" FontSize="12" />
-                    </StackPanel>
+                <Border Grid.Column="2" Style="{StaticResource CM.Card}" Padding="18">
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <Border Width="44" Height="44" CornerRadius="22" Background="{StaticResource CM.SurfaceBrush}"><FontIcon Glyph="&#xE714;" FontSize="18" Foreground="{StaticResource CmAccentBrush}" /></Border>
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock x:Name="VideoKpiLabel" Text="VIDÉOS" Style="{StaticResource CM.MutedText}" FontSize="11" />
+                            <TextBlock x:Name="VideoCountText" Text="--" FontSize="24" FontWeight="Bold" />
+                            <TextBlock x:Name="VideoDetailText" Text="" Style="{StaticResource CM.MutedText}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
                 </Border>
-
-                <!-- Card 4: Statut -->
-                <Border Grid.Column="3" Style="{StaticResource CM.Card}" Padding="16">
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="PORTRAITS &amp; MÉDIAS" Style="{StaticResource CM.MutedText}" FontSize="11" />
-                        <TextBlock x:Name="MediaStatusText" Text="100% Démo" FontSize="20" FontWeight="Bold" Foreground="{StaticResource CM.WarningBrush}" />
-                        <TextBlock Text="Photos locales reliées" Style="{StaticResource CM.MutedText}" FontSize="12" />
-                    </StackPanel>
+                <Border Grid.Column="3" Style="{StaticResource CM.Card}" Padding="18">
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <Border Width="44" Height="44" CornerRadius="22" Background="{StaticResource CM.SurfaceBrush}"><FontIcon Glyph="&#xE945;" FontSize="18" Foreground="{StaticResource CmAccentBrush}" /></Border>
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock Text="ASSISTANT IA" Style="{StaticResource CM.MutedText}" FontSize="11" />
+                            <TextBlock x:Name="AiStatusText" Text="--" FontSize="20" FontWeight="Bold" />
+                            <TextBlock x:Name="AiModelText" Text="" Style="{StaticResource CM.MutedText}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
                 </Border>
             </Grid>
 
-            <!-- Section Raccourcis de Navigation -->
-            <StackPanel Spacing="12">
-                <TextBlock Text="ACCÈS RAPIDES AUX MODULES" Style="{StaticResource CM.SectionTitle}" />
-                <Grid ColumnSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
 
-                    <Border x:Name="PlayersShortcut" Style="{StaticResource CM.Card}" Padding="16">
-                        <StackPanel Spacing="10">
-                            <TextBlock Text="Effectif &amp; Joueurs" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" />
-                            <TextBlock Text="Consulter les profils, les statistiques et gérer les médias." Style="{StaticResource CM.MutedText}" FontSize="12" TextWrapping="Wrap" MinHeight="36" />
-                            <Button Content="Voir l'effectif" Click="OnGoToPlayersClick" Style="{StaticResource CM.PrimaryButton}" HorizontalAlignment="Stretch" />
-                        </StackPanel>
-                    </Border>
+                <!-- Accès rapides : générés selon le rôle -->
+                <StackPanel Spacing="12">
+                    <TextBlock Text="ACCÈS RAPIDES" Style="{StaticResource CM.SectionTitle}" />
+                    <GridView x:Name="ShortcutGrid" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnShortcutClick">
+                        <GridView.ItemTemplate>
+                            <DataTemplate x:DataType="local:HomeShortcut">
+                                <Grid Width="220" Height="96" Padding="14" ColumnSpacing="12" CornerRadius="12"
+                                      Background="{StaticResource CM.CardBrush}" BorderBrush="{StaticResource CM.BorderBrush}" BorderThickness="1">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <Border Width="38" Height="38" CornerRadius="10" VerticalAlignment="Top" Background="{StaticResource CM.SurfaceBrush}">
+                                        <FontIcon Glyph="{x:Bind Glyph}" FontSize="17" Foreground="{StaticResource CmAccentBrush}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Spacing="3">
+                                        <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{x:Bind Description}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </GridView.ItemTemplate>
+                    </GridView>
+                </StackPanel>
 
-                    <Border x:Name="MatchesShortcut" Grid.Column="1" Style="{StaticResource CM.Card}" Padding="16">
-                        <StackPanel Spacing="10">
-                            <TextBlock Text="Matchs &amp; Calendrier" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" />
-                            <TextBlock Text="Rechercher, créer ou importer les matchs et résultats." Style="{StaticResource CM.MutedText}" FontSize="12" TextWrapping="Wrap" MinHeight="36" />
-                            <Button Content="Voir les matchs" Click="OnGoToMatchesClick" Style="{StaticResource CM.SecondaryButton}" HorizontalAlignment="Stretch" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border x:Name="HistoryShortcut" Grid.Column="2" Style="{StaticResource CM.Card}" Padding="16">
-                        <StackPanel Spacing="10">
-                            <TextBlock Text="Historique &amp; Évolutions" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" />
-                            <TextBlock Text="Analyser les courbes d'évolutions et les notes obtenues." Style="{StaticResource CM.MutedText}" FontSize="12" TextWrapping="Wrap" MinHeight="36" />
-                            <Button Content="Voir les évolutions" Click="OnGoToHistoryClick" Style="{StaticResource CM.SecondaryButton}" HorizontalAlignment="Stretch" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border x:Name="PitchShortcut" Grid.Column="3" Style="{StaticResource CM.Card}" Padding="16">
-                        <StackPanel Spacing="10">
-                            <TextBlock Text="Analyse Tactique" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap" />
-                            <TextBlock Text="Visualiser le terrain tactique et la composition de l'équipe." Style="{StaticResource CM.MutedText}" FontSize="12" TextWrapping="Wrap" MinHeight="36" />
-                            <Button Content="Voir le terrain" Click="OnGoToPitchClick" Style="{StaticResource CM.SecondaryButton}" HorizontalAlignment="Stretch" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
-            </StackPanel>
+                <!-- Derniers matchs -->
+                <Border Grid.Column="1" Style="{StaticResource CM.Card}" Padding="18" VerticalAlignment="Top">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="DERNIERS MATCHS" Style="{StaticResource CM.SectionTitle}" />
+                        <ItemsControl x:Name="RecentMatchesList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="local:HomeMatchLine">
+                                    <Grid Padding="0,8" ColumnSpacing="10" BorderBrush="{StaticResource CM.BorderBrush}" BorderThickness="0,0,0,1">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <StackPanel Spacing="1">
+                                            <TextBlock Text="{x:Bind Teams}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{x:Bind Detail}" FontSize="11" Opacity="0.65" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <Border Grid.Column="1" CornerRadius="8" Padding="10,4" VerticalAlignment="Center" Background="{StaticResource CM.SurfaceBrush}">
+                                            <TextBlock Text="{x:Bind Score}" FontWeight="Bold" Foreground="{StaticResource CM.LightGreenBrush}" />
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="NoMatchText" Text="Aucun match enregistré." Style="{StaticResource CM.MutedText}" Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
+            </Grid>
 
             <!-- Galerie / Liste des Joueurs de l'Effectif -->
             <Border Style="{StaticResource CM.Card}" Padding="20">

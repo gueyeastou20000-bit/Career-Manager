@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
@@ -74,6 +74,10 @@
 				 Link="Development\PremierLeagueDemoSeedRunner.cs" />
 		<Compile Include="..\..\tools\CareerManager.DemoSeed\DemoContentSeeder.cs"
 				 Link="Development\DemoContentSeeder.cs" />
+		<Compile Include="..\..\Carreer_manager\Services\AI\Football\**\*.cs"
+				 Link="AI\Football\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\Carreer_manager\Services\Navigation\AppRoute.cs;..\..\Carreer_manager\Services\Navigation\NavigationCatalog.cs"
+				 Link="Navigation\%(Filename)%(Extension)" />
 		<Compile Include="..\..\Carreer_manager\Services\ReferenceData\**\*.cs"
 				 Link="ReferenceData\%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>

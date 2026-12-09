@@ -8,8 +8,13 @@
 
         powershell -ExecutionPolicy Bypass -File tools\CareerManager.DemoSeed\Install-DemoDatabase.ps1
 
-    - Si la base existe déjà, le script ne fait rien (sauf avec -Force, qui relance
-      l'installation : l'installateur sauvegarde la base avant de la mettre à jour).
+    - Si la base existe déjà et contient des comptes, le script ne fait rien (sauf avec
+      -Force, qui relance l'installation : l'installateur sauvegarde la base avant).
+    - Si la base existe mais ne contient aucun compte (par exemple créée vide par
+      l'application avant l'installation), elle est renommée en *.vide-<date>.bak
+      puis la base de démonstration complète est installée à sa place.
+    - Une fois la base prête, le fichier témoin .demo-installee est écrit à côté :
+      tant qu'il existe, la compilation ne relance plus ce script.
     - Mot de passe des comptes de démo : CAREER_MANAGER_DEMO_PASSWORD s'il est défini ;
       sinon un mot de passe aléatoire est généré une fois et rangé dans
       %LOCALAPPDATA%\CareerManagerDemo\demo-password.txt (lisible par ton seul compte
@@ -27,10 +32,37 @@ $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $toolProject = Join-Path $PSScriptRoot 'CareerManager.DemoSeed.csproj'
 $DatabasePath = [Environment]::ExpandEnvironmentVariables($DatabasePath)
 $demoFolder = Split-Path -Parent $DatabasePath
+$installedMarker = Join-Path $demoFolder '.demo-installee'
 
-if ((Test-Path -LiteralPath $DatabasePath) -and -not $Force) {
-    Write-Host "Career Manager : base de démonstration déjà installée ($DatabasePath)."
-    exit 0
+function Set-InstalledMarker {
+    New-Item -ItemType Directory -Force -Path $demoFolder | Out-Null
+    Set-Content -LiteralPath $installedMarker -Value (Get-Date -Format o) -Encoding UTF8
+}
+
+if (Test-Path -LiteralPath $DatabasePath) {
+    $statusOutput = & dotnet run --project $toolProject -- --status --database $DatabasePath 2>&1
+    $status = $LASTEXITCODE
+    if ($status -eq 0 -and -not $Force) {
+        Set-InstalledMarker
+        Write-Host "Career Manager : base de démonstration déjà installée ($DatabasePath)."
+        exit 0
+    }
+    elseif ($status -eq 3) {
+        # Base créée sans aucun compte : on la met de côté et on installe la base complète.
+        $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+        foreach ($suffix in '', '-wal', '-shm') {
+            $file = "$DatabasePath$suffix"
+            if (Test-Path -LiteralPath $file) {
+                Move-Item -LiteralPath $file -Destination "$DatabasePath.vide-$stamp.bak$suffix"
+            }
+        }
+        Write-Host "Career Manager : la base existante ne contenait aucun compte ; sauvegardée en $DatabasePath.vide-$stamp.bak."
+    }
+    elseif ($status -ne 0) {
+        $statusOutput | ForEach-Object { Write-Host $_ }
+        Write-Warning "Career Manager : impossible de lire l'état de la base ($DatabasePath, code $status)."
+        exit $status
+    }
 }
 
 function New-DemoPassword {
@@ -89,5 +121,6 @@ if ($exitCode -ne 0) {
     Write-Warning "Career Manager : l'installation de la base de démonstration a échoué (code $exitCode). Relance ce script à la main pour voir le détail."
     exit $exitCode
 }
+Set-InstalledMarker
 Write-Host "Career Manager : base de démonstration prête. Comptes : voir tools\CareerManager.DemoSeed\README.md"
 exit 0

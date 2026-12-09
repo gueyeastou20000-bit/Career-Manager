@@ -1,4 +1,4 @@
-using Carreer_manager.Contracts.DTOs;
+﻿using Carreer_manager.Contracts.DTOs;
 using Carreer_manager.Models;
 using Carreer_manager.Services.Media;
 using Microsoft.UI.Xaml;
@@ -39,6 +39,7 @@ public sealed partial class HomePage : Page
         {
             WelcomeTitle.Text = $"Bienvenue, {user.FullName}";
             ApplyRoleLayout(user);
+            LoadSideKpis();
             System.Diagnostics.Debug.WriteLine($"[DIAG HomePage] Utilisateur connecté : Id={user.Id}, Role={user.Role}");
         }
 
@@ -47,8 +48,8 @@ public sealed partial class HomePage : Page
 
         if (!hasScope)
         {
-            SquadCountText.Text = "0 Joueur";
-            PrimaryClubText.Text = "Non associé";
+            SquadCountText.Text = "0";
+            PrimaryClubText.Text = "Aucun périmètre joueur";
             EmptySquadText.Visibility = Visibility.Visible;
             PlayerCardsGrid.ItemsSource = Array.Empty<PlayerCardViewModel>();
             return;
@@ -56,14 +57,9 @@ public sealed partial class HomePage : Page
 
         IReadOnlyList<Player> players = App.PlayerAccess.SearchAccessiblePlayers(limit: 50);
         System.Diagnostics.Debug.WriteLine($"[DIAG HomePage] Nombre de joueurs récupérés : {players.Count}");
-        SquadCountText.Text = players.Count switch
-        {
-            0 => "0 Joueur",
-            1 => "1 Joueur",
-            _ => $"{players.Count} Joueurs"
-        };
+        SquadCountText.Text = players.Count.ToString();
 
-        string primaryClubName = "Arsenal";
+        string primaryClubName = "Tous clubs";
         if (user is not null)
         {
             Guid? primaryClubId = App.Users.GetPrimaryClubId(user.Id);
@@ -72,7 +68,7 @@ public sealed partial class HomePage : Page
                 primaryClubName = club.Name;
             }
         }
-        PrimaryClubText.Text = primaryClubName;
+        PrimaryClubText.Text = "Club : " + primaryClubName;
 
         var cards = players.Select(p => new PlayerCardViewModel(
             p.Id,
@@ -101,18 +97,103 @@ public sealed partial class HomePage : Page
             Carreer_manager.Domain.Enums.UserRole.VideoAnalyst => ("ESPACE ANALYSE VIDÉO", "Analyse des matchs et des actions sur le terrain."),
             Carreer_manager.Domain.Enums.UserRole.DataModerator => ("ESPACE MODÉRATION", "Contrôle qualité des données et suivi des matchs."),
             Carreer_manager.Domain.Enums.UserRole.SystemAdmin => ("ESPACE ADMINISTRATION", "Gestion des utilisateurs, des rôles et des données."),
+            Carreer_manager.Domain.Enums.UserRole.Admin => ("ESPACE ADMINISTRATION", "Gestion des utilisateurs, des rôles et des données."),
+            Carreer_manager.Domain.Enums.UserRole.Analyst => ("ESPACE ANALYSE", "Analyse des matchs, des compétitions et des performances."),
             _ => ("CAREER MANAGER", "Suivi des joueurs et des performances.")
         };
         SpaceLabel.Text = label;
         WelcomeSubtitle.Text = subtitle;
 
-        var keys = MainWindow.TryMapNavigationRole(user.Role, out var navigationRole)
-            ? Services.Navigation.NavigationCatalog.GetRoutesForRole(navigationRole).Select(r => r.Key).ToHashSet(StringComparer.OrdinalIgnoreCase)
-            : new HashSet<string>();
-        PlayersShortcut.Visibility = keys.Contains("Players") ? Visibility.Visible : Visibility.Collapsed;
-        MatchesShortcut.Visibility = keys.Contains("Matches") ? Visibility.Visible : Visibility.Collapsed;
-        HistoryShortcut.Visibility = keys.Contains("PerformanceHistory") ? Visibility.Visible : Visibility.Collapsed;
-        PitchShortcut.Visibility = keys.Contains("PitchMap") ? Visibility.Visible : Visibility.Collapsed;
+        var routes = MainWindow.TryMapNavigationRole(user.Role, out var navigationRole)
+            ? Services.Navigation.NavigationCatalog.GetRoutesForRole(navigationRole)
+            : Array.Empty<Services.Navigation.AppRoute>();
+        ShortcutGrid.ItemsSource = routes
+            .Where(r => r.Key is not ("Home" or "Settings"))
+            .Select(r => new HomeShortcut(r.Key, r.Title, string.IsNullOrEmpty(r.Glyph) ? "\uE73E" : r.Glyph, DescribeRoute(r.Key)))
+            .ToArray();
+    }
+
+    private static string DescribeRoute(string key) => key switch
+    {
+        "Players" => "Profils, statistiques et médias des joueurs.",
+        "Matches" => "Calendrier, résultats, import et notation.",
+        "PerformanceHistory" => "Courbes d'évolution et notes.",
+        "PitchMap" => "Terrain tactique et actions.",
+        "CompetitionAnalysis" => "Classements, forme et tendances.",
+        "Videos" => "Vidéos joueurs, YouTube, TikTok…",
+        "Reports" => "Rapports de scouting et suivis.",
+        "ScoutAssistant" => "Rapports, comparaisons et analyses IA.",
+        "ManagerAssistant" => "Analyse IA de l'effectif.",
+        "MyProfile" => "Votre fiche joueur.",
+        "MyStats" => "Vos statistiques et matchs.",
+        "MyContent" => "Publier vidéos (fichier ou lien) et matchs.",
+        "Moderation" => "Valider vidéos, matchs et profils.",
+        "AuditTickets" => "Contrôle qualité des données.",
+        "UsersRoles" => "Comptes, rôles et accès.",
+        _ => "Ouvrir le module."
+    };
+
+    private void OnShortcutClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is HomeShortcut shortcut && App.MainAppWindow is MainWindow window)
+            window.OpenRoute(shortcut.Key);
+    }
+
+    private void LoadSideKpis()
+    {
+        // Matchs
+        try
+        {
+            var matches = App.Matches.Search(new MatchSearchCriteria());
+            MatchCountText.Text = matches.Count.ToString(System.Globalization.CultureInfo.CurrentCulture);
+            int played = matches.Count(m => m.HomeScore is not null && m.AwayScore is not null);
+            MatchDetailText.Text = $"{played} joués · {matches.Count - played} à venir";
+            var fr = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+            var recent = matches.Take(5).Select(m => new HomeMatchLine(
+                $"{m.HomeTeamName} – {m.AwayTeamName}",
+                $"{m.KickoffAt.ToLocalTime().ToString("d MMM yyyy", fr)}{(string.IsNullOrWhiteSpace(m.Round) ? "" : " · " + m.Round)}",
+                m.HomeScore is int h && m.AwayScore is int a ? $"{h} - {a}" : "à venir")).ToArray();
+            RecentMatchesList.ItemsSource = recent;
+            NoMatchText.Visibility = recent.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+        catch
+        {
+            MatchCountText.Text = "–";
+            NoMatchText.Visibility = Visibility.Visible;
+        }
+
+        // Vidéos : validées pour le staff, en attente pour les modérateurs
+        try
+        {
+            var pending = App.PlayerContent.GetPendingVideos();
+            VideoKpiLabel.Text = "VIDÉOS À VALIDER";
+            VideoCountText.Text = pending.Count.ToString();
+            VideoDetailText.Text = pending.Count == 0 ? "Rien en attente" : "En attente de modération";
+        }
+        catch
+        {
+            try
+            {
+                var videos = App.PlayerContent.SearchVideos(null, null, null);
+                VideoCountText.Text = videos.Count.ToString();
+                int links = videos.Count(v => v.IsLink);
+                VideoDetailText.Text = $"{links} liens en ligne · {videos.Count - links} fichiers";
+            }
+            catch
+            {
+                VideoCountText.Text = "–";
+                VideoDetailText.Text = "Non disponible pour ce rôle";
+            }
+        }
+
+        // IA
+        bool hasKey = App.AiSettings.HasApiKey;
+        string model = App.AiSettings.GetModelId();
+        AiStatusText.Text = hasKey ? "Prête" : "À configurer";
+        AiStatusText.Foreground = (Brush)Application.Current.Resources[hasKey ? "CM.LightGreenBrush" : "CM.WarningBrush"];
+        AiModelText.Text = hasKey
+            ? Services.AI.Configuration.AiModelCatalog.Describe(model) + (Services.AI.Configuration.AiModelCatalog.IsFree(model) ? " (gratuit)" : "")
+            : "Collez votre clé dans le fichier .ai-key";
     }
 
     private void OnGoToPlayersClick(object sender, RoutedEventArgs e) => Frame.Navigate(typeof(PlayersPage));
@@ -135,3 +216,7 @@ public sealed partial class HomePage : Page
         string CurrentClub,
         ImageSource ImageSource);
 }
+
+public sealed record HomeShortcut(string Key, string Title, string Glyph, string Description);
+
+public sealed record HomeMatchLine(string Teams, string Detail, string Score);

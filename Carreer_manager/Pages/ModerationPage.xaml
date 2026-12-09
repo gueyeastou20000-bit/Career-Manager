@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <Page
     x:Class="Carreer_manager.Pages.ModerationPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -41,6 +41,10 @@
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
+                        <StackPanel x:Name="PlayersListEmpty" Visibility="Collapsed" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,60,0,0">
+                            <FontIcon Glyph="&#xE73E;" FontSize="36" Foreground="{StaticResource CmAccentBrush}" />
+                            <TextBlock Text="Tout est à jour : rien à valider pour le moment." Style="{StaticResource CM.MutedText}" HorizontalAlignment="Center" />
+                        </StackPanel>
                         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
                             <Button Content="Valider" Click="OnApproveClick" Tag="Players" Style="{StaticResource CM.PrimaryButton}" />
                             <Button Content="Rejeter" Click="OnRejectClick" Tag="Players" />
@@ -66,6 +70,10 @@
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
+                        <StackPanel x:Name="VideosListEmpty" Visibility="Collapsed" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,60,0,0">
+                            <FontIcon Glyph="&#xE73E;" FontSize="36" Foreground="{StaticResource CmAccentBrush}" />
+                            <TextBlock Text="Tout est à jour : rien à valider pour le moment." Style="{StaticResource CM.MutedText}" HorizontalAlignment="Center" />
+                        </StackPanel>
                         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
                             <Button x:Name="WatchButton" Content="Visionner" Click="OnWatchClick" />
                             <Button Content="Valider" Click="OnApproveClick" Tag="Videos" Style="{StaticResource CM.PrimaryButton}" />
@@ -92,6 +100,10 @@
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
+                        <StackPanel x:Name="MatchesListEmpty" Visibility="Collapsed" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,60,0,0">
+                            <FontIcon Glyph="&#xE73E;" FontSize="36" Foreground="{StaticResource CmAccentBrush}" />
+                            <TextBlock Text="Tout est à jour : rien à valider pour le moment." Style="{StaticResource CM.MutedText}" HorizontalAlignment="Center" />
+                        </StackPanel>
                         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
                             <Button Content="Valider" Click="OnApproveClick" Tag="Matches" Style="{StaticResource CM.PrimaryButton}" />
                             <Button Content="Rejeter" Click="OnRejectClick" Tag="Matches" />

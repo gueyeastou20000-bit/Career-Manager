@@ -26,6 +26,13 @@ namespace Carreer_manager
 
         public App()
         {
+            // Interface entièrement en français (dates, nombres, calendriers).
+            var french = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+            System.Globalization.CultureInfo.DefaultThreadCurrentCulture = french;
+            System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = french;
+            System.Globalization.CultureInfo.CurrentCulture = french;
+            System.Globalization.CultureInfo.CurrentUICulture = french;
+            try { Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = "fr-FR"; } catch { /* non packagé */ }
             InitializeComponent();
             UnhandledException += (_, e) => LogUnhandled("UI", e.Exception);
             AppDomain.CurrentDomain.UnhandledException += (_, e) => LogUnhandled("AppDomain", e.ExceptionObject as Exception);
@@ -75,7 +82,10 @@ namespace Carreer_manager
         private static IAiContextEngine ManagerAiContextEngine { get; } = new AiContextEngine(
             ManagerAiIdentity, new AiAuthorizationService(ManagerAiIdentity), ManagerAiResourceAuthorizer,
             ManagerAiDataProvider, ManagerAiContextPolicy);
-        private static IAiProvider AiProvider { get; } = new OpenRouterAiProvider(new HttpClient(), OpenRouterOptions.FromEnvironment());
+        /// <summary>Clé et modèle IA de ce PC (chiffrés, hors git) : voir Paramètres > Intelligence artificielle.</summary>
+        public static Services.AI.Local.AiLocalSettingsStore AiSettings { get; } = new();
+        public static IAiProvider AiProvider { get; } = new OpenRouterAiProvider(
+            new HttpClient(), OpenRouterOptions.FromEnvironment(), AiSettings.GetApiKey, AiSettings.GetModelId);
         private static IAiOrchestrator AiOrchestrator { get; } = new AiOrchestrator(ManagerAiContextEngine, AiProvider);
         public static ManagerAiAnalysisService ManagerAiAnalysis { get; } = new(SessionService, Users, AiOrchestrator);
         public static Services.Scouting.ScoutingWorkflowService ScoutingWorkflow { get; } = new(Database.ConnectionFactory, SessionService, Users);
@@ -114,12 +124,17 @@ namespace Carreer_manager
         public static IPlayerSeasonStatRepository PlayerSeasonStats { get; } = new SqlitePlayerSeasonStatRepository(Database.ConnectionFactory);
         public static IMatchReferenceDataReader MatchReferenceData { get; } = new SqliteMatchReferenceDataReader(Database.ConnectionFactory);
 
+        /// <summary>Analyses IA (rapport auto, comparaison, matchs, compétition, recrutement, questions libres).</summary>
+        public static Services.AI.Football.FootballAiService FootballAi { get; } = new(
+            AiProvider, SessionService, Players, PlayerSeasonStats, ScoutingReports, Matches, MatchPerformances, Clubs,
+            () => Services.Analysis.CompetitionDigestBuilder.BuildAll(CompetitionAnalysis));
+
         public static IMatchService MatchService { get; } = new MatchService(Matches, MatchReferenceData, PlayerMatchRatings);
         public static IMatchEventService MatchEventService { get; } = new MatchEventService(Matches, MatchEvents, MatchPerformances, Players, MatchService);
         public static IMatchStatisticsService MatchStatisticsService { get; } = new MatchStatisticsService(Matches, MatchPerformances, Players, MatchReferenceData);
 
-        // L'évaluateur M4 reste volontairement indisponible jusqu'à la mission dédiée.
-        public static IMatchEvaluatorProvider MatchEvaluators { get; } = new UnavailableMatchEvaluatorProvider();
+        // L'évaluateur est le compte connecté (Scout, Analyste vidéo ou Manager peuvent noter).
+        public static IMatchEvaluatorProvider MatchEvaluators { get; } = new SessionMatchEvaluatorProvider(SessionService);
         public static IPlayerRatingService PlayerRatingService { get; } = new PlayerRatingService(Matches, MatchPerformances, PlayerMatchRatings, Players, MatchEvaluators);
         public static IMatchAnalysisService MatchAnalysisService { get; } = new MatchAnalysisService(MatchService, MatchPerformances, PitchEvents, MatchEventService, MatchStatisticsService, Players);
         public static IPerformanceHistoryService PerformanceHistoryService { get; } = new PerformanceHistoryService(MatchService, MatchPerformances, PlayerRatingService, Players, PlayerSeasonStats);

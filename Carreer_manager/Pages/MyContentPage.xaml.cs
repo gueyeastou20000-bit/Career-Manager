@@ -4,7 +4,6 @@ using Carreer_manager.Models;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
-using Windows.Storage.Pickers;
 
 namespace Carreer_manager.Pages;
 
@@ -14,7 +13,13 @@ public sealed partial class MyContentPage : Page
 {
     private static readonly CultureInfo Fr = CultureInfo.GetCultureInfo("fr-FR");
 
-    public MyContentPage() => InitializeComponent();
+    public MyContentPage()
+    {
+        InitializeComponent();
+        UploadPanel.StaffMode = false;
+        UploadPanel.Notify += (_, n) => Show(n.Severity, n.Message);
+        UploadPanel.Submitted += (_, _) => Load();
+    }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -29,7 +34,8 @@ public sealed partial class MyContentPage : Page
         {
             var player = App.PlayerContent.GetMyPlayer();
             bool linked = player is not null;
-            SubmitVideoButton.IsEnabled = SubmitMatchButton.IsEnabled = BrowseButton.IsEnabled = linked;
+            SubmitMatchButton.IsEnabled = linked;
+            UploadPanel.SetEnabled(linked);
             if (player is null)
             {
                 ProfileText.Text = "Aucune fiche joueur n'est liée à ce compte.";
@@ -56,38 +62,6 @@ public sealed partial class MyContentPage : Page
             EmptyText.Visibility = items.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         catch (Exception ex) { Show(InfoBarSeverity.Error, ex.Message); }
-    }
-
-    private async void OnBrowseClick(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.VideosLibrary };
-            picker.FileTypeFilter.Add(".mp4");
-            picker.FileTypeFilter.Add(".mov");
-            picker.FileTypeFilter.Add(".wmv");
-            if (App.MainAppWindow is not null)
-                WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(App.MainAppWindow));
-            var file = await picker.PickSingleFileAsync();
-            if (file is not null)
-            {
-                VideoSourceBox.Text = file.Path;
-                if (string.IsNullOrWhiteSpace(VideoTitleBox.Text)) VideoTitleBox.Text = Path.GetFileNameWithoutExtension(file.Path);
-            }
-        }
-        catch (Exception ex) { Show(InfoBarSeverity.Error, $"Sélection impossible : {ex.Message}"); }
-    }
-
-    private void OnSubmitVideoClick(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            App.PlayerContent.SubmitVideo(VideoTitleBox.Text, VideoSourceBox.Text, VideoDescriptionBox.Text);
-            VideoTitleBox.Text = VideoSourceBox.Text = VideoDescriptionBox.Text = string.Empty;
-            Load();
-            Show(InfoBarSeverity.Success, "Vidéo envoyée : elle sera visible après validation par un modérateur.");
-        }
-        catch (Exception ex) { Show(InfoBarSeverity.Warning, ex.Message); }
     }
 
     private void OnSubmitMatchClick(object sender, RoutedEventArgs e)

@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="Carreer_manager.Pages.AiStudioPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{StaticResource CM.BackgroundBrush}" Padding="28,20,28,20" RowSpacing="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- En-tête -->
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="2">
+                <TextBlock Text="CENTRE D'ANALYSE IA" Style="{StaticResource CM.MutedText}" Foreground="{StaticResource CmAccentBrush}" FontWeight="SemiBold" />
+                <TextBlock Text="Votre analyste football, connecté à la base" FontSize="26" FontWeight="SemiBold" />
+            </StackPanel>
+            <Button Grid.Column="1" VerticalAlignment="Center" Click="SettingsButton_Click">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE713;" FontSize="14" />
+                    <TextBlock x:Name="ModelText" Text="Modèle" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Choix de l'outil -->
+        <SelectorBar x:Name="ModeBar" Grid.Row="1" SelectionChanged="ModeBar_SelectionChanged">
+            <SelectorBarItem Tag="Chat" Text="Assistant" IsSelected="True">
+                <SelectorBarItem.Icon><FontIcon Glyph="&#xE8BD;" /></SelectorBarItem.Icon>
+            </SelectorBarItem>
+            <SelectorBarItem Tag="Report" Text="Rapport de scouting">
+                <SelectorBarItem.Icon><FontIcon Glyph="&#xE8A5;" /></SelectorBarItem.Icon>
+            </SelectorBarItem>
+            <SelectorBarItem Tag="Compare" Text="Comparer des joueurs">
+                <SelectorBarItem.Icon><FontIcon Glyph="&#xE9D2;" /></SelectorBarItem.Icon>
+            </SelectorBarItem>
+            <SelectorBarItem Tag="Match" Text="Avant / après match">
+                <SelectorBarItem.Icon><FontIcon Glyph="&#xE787;" /></SelectorBarItem.Icon>
+            </SelectorBarItem>
+            <SelectorBarItem Tag="Competition" Text="Compétition">
+                <SelectorBarItem.Icon><FontIcon Glyph="&#xE9F9;" /></SelectorBarItem.Icon>
+            </SelectorBarItem>
+            <SelectorBarItem Tag="Recruit" Text="Recrutement">
+                <SelectorBarItem.Icon><FontIcon Glyph="&#xE721;" /></SelectorBarItem.Icon>
+            </SelectorBarItem>
+        </SelectorBar>
+
+        <!-- Paramètres de l'outil sélectionné -->
+        <Border Grid.Row="2" Style="{StaticResource CM.Card}" Padding="18">
+            <StackPanel Spacing="12">
+                <TextBlock x:Name="ModeDescription" TextWrapping="Wrap" Foreground="{StaticResource CM.TextSecondaryBrush}" />
+
+                <!-- Assistant -->
+                <StackPanel x:Name="ChatPanel" Spacing="10">
+                    <ItemsControl x:Name="SuggestionList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Button Content="{x:Bind}" Click="Suggestion_Click" FontSize="12" Padding="10,4" CornerRadius="14" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="ChatBox" PlaceholderText="Posez une question : « Qui sont les meilleurs passeurs de moins de 23 ans ? »" KeyDown="ChatBox_KeyDown" MaxLength="2000" />
+                        <Button Grid.Column="1" x:Name="ChatSendButton" Style="{StaticResource AccentButtonStyle}" Click="RunButton_Click">
+                            <FontIcon Glyph="&#xE724;" FontSize="14" />
+                        </Button>
+                        <Button Grid.Column="2" Content="Nouvelle conversation" Click="ClearChat_Click" />
+                    </Grid>
+                </StackPanel>
+
+                <!-- Rapport et comparaison : sélection de joueurs -->
+                <StackPanel x:Name="PlayerPanel" Spacing="10" Visibility="Collapsed">
+                    <AutoSuggestBox x:Name="PlayerSearch" PlaceholderText="Rechercher un joueur (nom, club, poste)…" QueryIcon="Find"
+                                    TextChanged="PlayerSearch_TextChanged" SuggestionChosen="PlayerSearch_SuggestionChosen" DisplayMemberPath="Label" />
+                    <ItemsControl x:Name="SelectedPlayersList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Click="RemovePlayer_Click" Tag="{Binding Id}" Padding="10,4" CornerRadius="14">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Text="{Binding Label}" FontSize="12" />
+                                        <FontIcon Glyph="&#xE711;" FontSize="10" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- Match -->
+                <ComboBox x:Name="MatchCombo" Visibility="Collapsed" HorizontalAlignment="Stretch" PlaceholderText="Choisissez un match" DisplayMemberPath="Label" />
+
+                <!-- Compétition -->
+                <ComboBox x:Name="CompetitionCombo" Visibility="Collapsed" HorizontalAlignment="Stretch" PlaceholderText="Choisissez une compétition" DisplayMemberPath="Label" />
+
+                <!-- Recrutement / point d'attention -->
+                <TextBox x:Name="FocusBox" Visibility="Collapsed" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxLength="2000" />
+
+                <StackPanel x:Name="RunPanel" Orientation="Horizontal" Spacing="12" Visibility="Collapsed">
+                    <Button x:Name="RunButton" Style="{StaticResource AccentButtonStyle}" Click="RunButton_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE945;" FontSize="14" />
+                            <TextBlock x:Name="RunButtonText" Text="Lancer l'analyse" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Résultat -->
+        <Border Grid.Row="3" Style="{StaticResource CM.Card}" Padding="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Padding="18,10" ColumnSpacing="10" BorderBrush="{StaticResource CM.BorderBrush}" BorderThickness="0,0,0,1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ProgressRing x:Name="BusyRing" Width="18" Height="18" IsActive="False" />
+                    <TextBlock Grid.Column="1" x:Name="ResultTitle" Text="Résultat" VerticalAlignment="Center" FontWeight="SemiBold" />
+                    <Button Grid.Column="2" x:Name="CopyButton" Click="CopyButton_Click" IsEnabled="False" ToolTipService.ToolTip="Copier le texte">
+                        <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                    </Button>
+                </Grid>
+                <ScrollViewer x:Name="ResultScroller" Grid.Row="1" Padding="22,12,22,22">
+                    <StackPanel Spacing="10">
+                        <InfoBar x:Name="ErrorBar" IsOpen="False" Severity="Error" IsClosable="True" />
+                        <StackPanel x:Name="ConversationPanel" Spacing="14" />
+                        <RichTextBlock x:Name="ResultText" IsTextSelectionEnabled="True" FontSize="14" />
+                        <TextBlock x:Name="EmptyText" TextWrapping="Wrap" Foreground="{StaticResource CM.TextSecondaryBrush}"
+                                   Text="Les analyses s'appuient uniquement sur les données de Career Manager (statistiques, matchs, rapports). Vérifiez toujours les conclusions avant une décision." />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <Page
     x:Class="Carreer_manager.Pages.UsersRolesPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -44,14 +44,16 @@
                         <DataTemplate>
                             <Grid Padding="0,8" ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Spacing="2">
+                                <PersonPicture DisplayName="{Binding Name}" Width="38" Height="38" />
+                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Text="{Binding Email}" Style="{StaticResource CM.MutedText}" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
-                                <StackPanel Grid.Column="1" Spacing="2" HorizontalAlignment="Right">
+                                <StackPanel Grid.Column="2" Spacing="2" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Role}" HorizontalAlignment="Right" />
                                     <TextBlock Text="{Binding Status}" Style="{StaticResource CM.MutedText}" HorizontalAlignment="Right" />
                                 </StackPanel>

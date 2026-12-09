@@ -42,7 +42,15 @@ Les identifiants sont configurables et peuvent être remplacés par des variable
 
 ### Configuration
 
-La clé API doit être fournie dans la variable d'environnement `OPENROUTER_API_KEY`.
+**Installation de la clé (une fois par PC)**, au choix :
+
+- Paramètres > Intelligence artificielle : coller la clé, choisir le modèle (Claude, GPT, Gemini, Mistral…) et cliquer sur « Tester ».
+- `powershell -ExecutionPolicy Bypass -File tools\Set-AiKey.ps1` (saisie masquée).
+- Déposer la clé dans un fichier `.ai-key` à la racine du dépôt (ignoré par git) : la compilation l'installe automatiquement.
+
+La clé est chiffrée avec DPAPI pour le compte Windows courant dans `%LOCALAPPDATA%\CareerManageri-settings.json`. Elle n'est jamais versionnée : une clé publiée sur GitHub est détectée et révoquée automatiquement. La variable d'environnement `OPENROUTER_API_KEY` reste prioritaire si elle est définie.
+
+Les analyses IA sont regroupées dans le **Centre d'analyse IA** (assistant en langage naturel, rapport de scouting, comparaison de joueurs, avant/après match, compétition, recrutement), accessible aux comptes du staff.
 
 Exemple PowerShell pour la session courante :
 

@@ -1,4 +1,4 @@
-using Carreer_manager.Contracts;
+﻿using Carreer_manager.Contracts;
 using Carreer_manager.Data;
 using Carreer_manager.Data.Repositories.Contracts;
 using Carreer_manager.Domain.Enums;
@@ -32,6 +32,7 @@ public sealed class PlayerAccessService
             if (actor is null) return false;
             return actor.Role switch
             {
+                UserRole.Admin or UserRole.SystemAdmin => true,
                 UserRole.Manager => GetClubIds(actor.Id).Count > 0,
                 UserRole.Player => actor.LinkedPlayerId is Guid playerId && _players.GetById(playerId) is not null,
                 _ => false
@@ -55,6 +56,9 @@ public sealed class PlayerAccessService
                 return Array.Empty<Player>();
             return MatchesFilters(player, name, status, primaryPosition) ? new[] { player } : Array.Empty<Player>();
         }
+
+        if (IsAdmin(actor))
+            return _players.SearchBounded(name, null, status, limit, primaryPosition);
 
         if (actor.Role != UserRole.Manager)
             throw new UnauthorizedAccessException("Ce rôle n'a pas accès à la consultation des joueurs.");
@@ -83,6 +87,8 @@ public sealed class PlayerAccessService
     {
         if (playerId == Guid.Empty) throw new ArgumentException("Identifiant de joueur vide.", nameof(playerId));
         User actor = RequireCurrentActor();
+        if (IsAdmin(actor))
+            return _players.GetById(playerId) ?? throw new KeyNotFoundException("Joueur introuvable.");
         if (actor.Role != UserRole.Manager)
             throw new UnauthorizedAccessException("Seul un Manager affecté au club peut modifier les références médias.");
         Player player = _players.GetById(playerId) ?? throw new KeyNotFoundException("Joueur introuvable.");
@@ -107,8 +113,12 @@ public sealed class PlayerAccessService
         }
     }
 
+    /// <summary>Administrateurs : accès complet à tous les joueurs.</summary>
+    private static bool IsAdmin(User actor) => actor.Role is UserRole.Admin or UserRole.SystemAdmin;
+
     private bool CanView(User actor, Player player) => actor.Role switch
     {
+        UserRole.Admin or UserRole.SystemAdmin => true,
         UserRole.Player => actor.LinkedPlayerId == player.Id,
         UserRole.Manager => player.ClubId is Guid clubId && GetClubIds(actor.Id).Contains(clubId),
         _ => false

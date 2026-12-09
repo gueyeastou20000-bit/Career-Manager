@@ -518,6 +518,7 @@ try
     PerformanceHistoryTestSuite.Run(Check);
     MatchImportTestSuite.Run(Check);
     DataIntegrityTestSuite.Run(Check);
+    FootballAiTestSuite.Run(Check);
 
     Console.WriteLine();
     Console.WriteLine($"Résultat : {passed} réussi(s), {failed} échec(s).");

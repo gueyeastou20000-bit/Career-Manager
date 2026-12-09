@@ -121,6 +121,67 @@
                 </StackPanel>
             </controls:SettingsSection>
 
+            <!-- INTELLIGENCE ARTIFICIELLE -->
+            <controls:SettingsSection Title="Intelligence artificielle">
+                <StackPanel Spacing="18">
+                    <InfoBar
+                        x:Name="AiStatusBar"
+                        IsClosable="False"
+                        IsOpen="True" />
+
+                    <controls:SettingsRow
+                        Title="Clé OpenRouter"
+                        Description="Une seule clé donne accès à Claude, GPT, Gemini, Mistral… Elle est chiffrée pour votre compte Windows et n'est jamais envoyée dans git.">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PasswordBox
+                                x:Name="AiKeyBox"
+                                Width="220"
+                                PlaceholderText="sk-or-..." />
+                            <Button
+                                x:Name="AiKeySaveButton"
+                                Click="AiKeySaveButton_Click"
+                                Content="Enregistrer" />
+                            <Button
+                                x:Name="AiKeyRemoveButton"
+                                Click="AiKeyRemoveButton_Click"
+                                Content="Supprimer" />
+                        </StackPanel>
+                    </controls:SettingsRow>
+
+                    <controls:SettingsRow
+                        Title="Modèle utilisé"
+                        Description="Changez de fournisseur d'IA à tout moment. Vous pouvez aussi saisir n'importe quel identifiant OpenRouter.">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ComboBox
+                                x:Name="AiModelCombo"
+                                Width="260"
+                                IsEditable="True"
+                                DisplayMemberPath="Label" />
+                            <Button
+                                x:Name="AiModelSaveButton"
+                                Click="AiModelSaveButton_Click"
+                                Content="Appliquer" />
+                        </StackPanel>
+                    </controls:SettingsRow>
+
+                    <controls:SettingsRow
+                        Title="Tester la connexion"
+                        Description="Envoie une petite question au modèle choisi.">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ProgressRing
+                                x:Name="AiTestProgress"
+                                Width="20"
+                                Height="20"
+                                IsActive="False" />
+                            <Button
+                                x:Name="AiTestButton"
+                                Click="AiTestButton_Click"
+                                Content="Tester" />
+                        </StackPanel>
+                    </controls:SettingsRow>
+                </StackPanel>
+            </controls:SettingsSection>
+
             <!-- COMPTE -->
             <controls:SettingsSection Title="Compte">
                 <controls:SettingsRow

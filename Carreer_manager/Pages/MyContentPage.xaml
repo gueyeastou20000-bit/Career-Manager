@@ -2,7 +2,8 @@
 <Page
     x:Class="Carreer_manager.Pages.MyContentPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:components="using:Carreer_manager.Components">
 
     <ScrollViewer Background="{StaticResource CM.BackgroundBrush}">
         <StackPanel Padding="28,20,28,32" Spacing="14">
@@ -30,17 +31,7 @@
                 <Border Style="{StaticResource CM.Card}" Padding="16" VerticalAlignment="Top">
                     <StackPanel Spacing="10">
                         <TextBlock Text="PUBLIER UNE VIDÉO" Style="{StaticResource CM.SectionTitle}" />
-                        <TextBox x:Name="VideoTitleBox" Header="Titre" MaxLength="120" PlaceholderText="Ex. : Temps forts contre l'AS Voisins" />
-                        <Grid ColumnSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBox x:Name="VideoSourceBox" Header="Fichier (.mp4, .mov, .wmv) ou lien https" PlaceholderText="https://… ou C:\…\video.mp4" />
-                            <Button Grid.Column="1" x:Name="BrowseButton" Content="Parcourir…" Click="OnBrowseClick" VerticalAlignment="Bottom" />
-                        </Grid>
-                        <TextBox x:Name="VideoDescriptionBox" Header="Description" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxLength="500" />
-                        <Button x:Name="SubmitVideoButton" Content="Envoyer pour validation" Click="OnSubmitVideoClick" Style="{StaticResource CM.PrimaryButton}" />
+                        <components:VideoUploadPanel x:Name="UploadPanel" />
                     </StackPanel>
                 </Border>
 

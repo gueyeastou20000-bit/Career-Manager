@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="Carreer_manager.Pages.MatchesPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -54,8 +54,8 @@
                           DisplayMemberPath="Name" PlaceholderText="Tous" />
                 <TextBox x:Name="TeamFilter" Grid.Column="3" Header="Équipe" PlaceholderText="ex. U19" />
 
-                <CalendarDatePicker x:Name="FromFilter" Grid.Row="1" Header="Du" HorizontalAlignment="Stretch" />
-                <CalendarDatePicker x:Name="ToFilter" Grid.Row="1" Grid.Column="1" Header="Au" HorizontalAlignment="Stretch" />
+                <CalendarDatePicker x:Name="FromFilter" Grid.Row="1" Header="Du" PlaceholderText="Choisir une date" HorizontalAlignment="Stretch" />
+                <CalendarDatePicker x:Name="ToFilter" Grid.Row="1" Grid.Column="1" Header="Au" PlaceholderText="Choisir une date" HorizontalAlignment="Stretch" />
                 <ComboBox x:Name="StatusFilter" Grid.Row="1" Grid.Column="2" Header="État"
                           HorizontalAlignment="Stretch" PlaceholderText="Tous" />
                 <StackPanel Grid.Row="2" Grid.ColumnSpan="4" Orientation="Horizontal" Spacing="8"
@@ -107,6 +107,7 @@
                                            ToolTipService.ToolTip="{x:Bind HomeName}" />
                                 <Grid Grid.Column="1" Width="32" Height="32">
                                     <Ellipse Fill="{StaticResource CM.SurfaceBrush}" />
+                                    <TextBlock Text="{x:Bind HomeInitials}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource CmAccentBrush}" />
                                     <Image Source="{Binding HomeLogoPath}" Stretch="Uniform" />
                                 </Grid>
                             </Grid>
@@ -122,6 +123,7 @@
                                 </Grid.ColumnDefinitions>
                                 <Grid Width="32" Height="32">
                                     <Ellipse Fill="{StaticResource CM.SurfaceBrush}" />
+                                    <TextBlock Text="{x:Bind AwayInitials}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource CmAccentBrush}" />
                                     <Image Source="{Binding AwayLogoPath}" Stretch="Uniform" />
                                 </Grid>
                                 <TextBlock Grid.Column="1" Text="{x:Bind AwayName}" Style="{StaticResource CM.BodyText}"

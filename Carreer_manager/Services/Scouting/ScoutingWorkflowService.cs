@@ -1,4 +1,4 @@
-using UserRole = Carreer_manager.Domain.Enums.UserRole;
+﻿using UserRole = Carreer_manager.Domain.Enums.UserRole;
 using System.Globalization;
 using System.Text;
 using Carreer_manager.Contracts;
@@ -123,8 +123,9 @@ public sealed class ScoutingWorkflowService
 
     public IReadOnlyList<ScoutEngagement> GetMyEngagements()
     {
-        User actor = Require(UserRole.Manager, UserRole.Scout);
+        User actor = Require(UserRole.Manager, UserRole.Scout, UserRole.Admin, UserRole.SystemAdmin);
         string column = actor.Role == UserRole.Manager ? "e.ManagerId" : "e.ScoutId";
+        if (actor.Role is UserRole.Admin or UserRole.SystemAdmin) column = "$actor"; // administrateur : tous les accords
         using var connection = _factory.CreateOpenConnection();
         using var command = connection.CreateCommand();
         command.CommandText = $"""
@@ -222,7 +223,7 @@ public sealed class ScoutingWorkflowService
     /// <summary>Résumé chiffré récupéré automatiquement depuis les données de l'application.</summary>
     public string BuildStatsSnapshot(Guid playerId)
     {
-        Require(UserRole.Scout, UserRole.Manager);
+        Require(UserRole.Scout, UserRole.Manager, UserRole.Admin, UserRole.SystemAdmin);
         using var connection = _factory.CreateOpenConnection();
         var text = new StringBuilder();
         using (var command = connection.CreateCommand())
@@ -272,10 +273,13 @@ public sealed class ScoutingWorkflowService
 
     public IReadOnlyList<ScoutDossier> GetMyDossiers()
     {
-        User actor = Require(UserRole.Scout, UserRole.Manager);
-        string filter = actor.Role == UserRole.Scout
-            ? "r.AuthorId = $actor"
-            : "r.ManagerId = $actor AND r.ReportStatus = 1";
+        User actor = Require(UserRole.Scout, UserRole.Manager, UserRole.Admin, UserRole.SystemAdmin);
+        string filter = actor.Role switch
+        {
+            UserRole.Scout => "r.AuthorId = $actor",
+            UserRole.Admin or UserRole.SystemAdmin => "$actor = $actor", // administrateur : tous les dossiers
+            _ => "r.ManagerId = $actor AND r.ReportStatus = 1"
+        };
         return QueryDossiers(filter, ("$actor", actor.Id.ToString("D")));
     }
 

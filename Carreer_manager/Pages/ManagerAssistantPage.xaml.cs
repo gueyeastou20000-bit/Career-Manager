@@ -33,7 +33,7 @@ public sealed partial class ManagerAssistantPage : Page
                 {
                     "manager_club_scope_missing" => "Aucun club n’est affecté à ce Manager.",
                     "invalid_request" => "Saisissez une question de 1 à 512 caractères.",
-                    "provider_unavailable" => "Le service IA est indisponible. Vérifiez OPENROUTER_API_KEY et la connexion réseau.",
+                    "provider_unavailable" => "Le service IA est indisponible : vérifiez la clé dans Paramètres > Intelligence artificielle et la connexion réseau.",
                     "access_denied" => "La session active ne dispose pas de l’accès Manager requis.",
                     _ => "L’analyse n’a pas pu être produite à partir des données disponibles."
                 };

@@ -1,4 +1,4 @@
-using UserRole = Carreer_manager.Domain.Enums.UserRole;
+﻿using UserRole = Carreer_manager.Domain.Enums.UserRole;
 using System.Globalization;
 using Carreer_manager.Contracts;
 using Carreer_manager.Data;
@@ -19,10 +19,13 @@ public sealed record LinkedPlayerInfo(Guid Id, string FullName, string Club, str
 /// </summary>
 public sealed class PlayerContentService
 {
-    private static readonly HashSet<string> VideoExtensions = new(StringComparer.OrdinalIgnoreCase) { ".mp4", ".mov", ".wmv" };
-    private static readonly UserRole[] ModeratorRoles = { UserRole.DataModerator, UserRole.SystemAdmin };
+    private static readonly HashSet<string> VideoExtensions = new(StringComparer.OrdinalIgnoreCase) { ".mp4", ".mov", ".wmv", ".m4v", ".avi", ".mkv", ".webm" };
+    public static IReadOnlyCollection<string> SupportedVideoExtensions => VideoExtensions;
+    private static readonly UserRole[] StaffVideoRoles =
+        { UserRole.Scout, UserRole.VideoAnalyst, UserRole.Manager, UserRole.Analyst, UserRole.DataModerator, UserRole.Admin, UserRole.SystemAdmin };
+    private static readonly UserRole[] ModeratorRoles = { UserRole.DataModerator, UserRole.Admin, UserRole.SystemAdmin };
     private static readonly UserRole[] VideoLibraryRoles =
-        { UserRole.Scout, UserRole.VideoAnalyst, UserRole.Manager, UserRole.Analyst, UserRole.DataModerator, UserRole.SystemAdmin };
+        { UserRole.Scout, UserRole.VideoAnalyst, UserRole.Manager, UserRole.Analyst, UserRole.DataModerator, UserRole.Admin, UserRole.SystemAdmin };
 
     private readonly DatabaseConnectionFactory _factory;
     private readonly ISessionService _sessions;
@@ -159,16 +162,46 @@ public sealed class PlayerContentService
             ("$u", user.Id.ToString("D")), ("$title", title));
     }
 
+    /// <summary>
+    /// Ajout d'une vidéo par le staff (scout, analyste vidéo, manager…) sur la fiche d'un joueur.
+    /// Le staff étant de confiance, la vidéo est directement visible dans la vidéothèque.
+    /// </summary>
+    public void AddVideoForPlayer(Guid playerId, string title, string source, string? description)
+    {
+        User user = Require(StaffVideoRoles);
+        if (playerId == Guid.Empty) throw new ArgumentException("Choisissez le joueur concerné.");
+        title = Clean(title, 120);
+        if (title.Length == 0) throw new ArgumentException("Donnez un titre à la vidéo.");
+        source = StoreInMediaRoot(NormalizeVideoSource(source));
+        Exec("""
+            INSERT INTO PlayerMedia(Id, PlayerId, FilePath, MediaType, Description, AddedAt, Status, SubmittedByUserId, Title)
+            VALUES($id, $p, $path, 1, $desc, $now, 1, $u, $title);
+            """, ("$id", Guid.NewGuid().ToString("D")), ("$p", playerId.ToString("D")), ("$path", source),
+            ("$desc", (object?)NullIfEmpty(Clean(description, 500)) ?? DBNull.Value), ("$now", Now()),
+            ("$u", user.Id.ToString("D")), ("$title", title));
+    }
+
+    public bool CanAddVideosForPlayers
+    {
+        get
+        {
+            try { Require(StaffVideoRoles); return true; }
+            catch { return false; }
+        }
+    }
+
     public static string NormalizeVideoSource(string source)
     {
-        if (Uri.TryCreate(source, UriKind.Absolute, out Uri? uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp))
+        source = (source ?? string.Empty).Trim().Trim('"');
+        if (source.Length == 0) throw new ArgumentException("Choisissez un fichier vidéo ou collez un lien (YouTube, TikTok…).");
+        if (!Path.IsPathRooted(source))
         {
-            if (uri.Scheme != Uri.UriSchemeHttps) throw new ArgumentException("Utilisez un lien sécurisé (https).");
-            return uri.AbsoluteUri;
+            // Lien en ligne : YouTube, TikTok, Instagram, Vimeo… (http est converti en https).
+            if (Carreer_manager.Services.Players.VideoLinks.TryParse(source, out var link)) return link.Url;
+            throw new ArgumentException("Indiquez un fichier vidéo (.mp4, .mov…) ou un lien (YouTube, TikTok…).");
         }
-        if (!Path.IsPathRooted(source)) throw new ArgumentException("Indiquez un fichier vidéo (.mp4, .mov, .wmv) ou un lien https.");
         string full = Path.GetFullPath(source);
-        if (!VideoExtensions.Contains(Path.GetExtension(full))) throw new ArgumentException("Formats acceptés : .mp4, .mov, .wmv.");
+        if (!VideoExtensions.Contains(Path.GetExtension(full))) throw new ArgumentException("Formats acceptés : " + string.Join(", ", VideoExtensions) + ".");
         if (!File.Exists(full)) throw new FileNotFoundException("Le fichier vidéo est introuvable.", full);
         return full;
     }

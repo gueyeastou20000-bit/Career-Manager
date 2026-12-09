@@ -9,13 +9,16 @@ public static class NavigationCatalog
         UserRole.Scout,
         UserRole.VideoAnalyst,
         UserRole.Manager,
+        UserRole.Analyst,
         UserRole.DataModerator,
+        UserRole.Admin,
         UserRole.SystemAdmin
     };
 
     private static readonly UserRole[] AdminRoles = new UserRole[]
     {
         UserRole.DataModerator,
+        UserRole.Admin,
         UserRole.SystemAdmin
     };
 
@@ -31,7 +34,9 @@ public static class NavigationCatalog
         UserRole.VideoAnalyst,
         UserRole.Manager,
         UserRole.Player,
+        UserRole.Analyst,
         UserRole.DataModerator,
+        UserRole.Admin,
         UserRole.SystemAdmin
     };
 
@@ -47,7 +52,7 @@ public static class NavigationCatalog
         new("CompetitionAnalysis", "Analyse Comp\u00E9tition", "\uE9F9", "Scouting", AllRoles),
         new("Videos", "Vid\u00E9oth\u00E8que Joueurs", "\uE714", "Scouting", StaffRoles),
         new("Reports", "Rapports Scouts", "\uE8A5", "Scouting", new UserRole[] { UserRole.Scout, UserRole.Manager }),
-        new("ScoutAssistant", "Assistant Scout IA", "\uE99A", "Scouting", StaffRoles),
+        new("ScoutAssistant", "Centre d'analyse IA", "\uE945", "Scouting", StaffRoles),
         new("ManagerAssistant", "Analyse IA Manager", "\uE99A", "Scouting", new UserRole[] { UserRole.Manager }),
 
         // Espace Joueur
@@ -59,7 +64,6 @@ public static class NavigationCatalog
         new("Moderation", "Validation des Contenus", "", "Admin", AdminRoles),
         new("AuditTickets", "Contrôle Qualité (QA)", "\uE7BA", "Admin", AdminRoles),
         new("UsersRoles", "Utilisateurs & Rôles", "\uE716", "Admin", AdminRoles),
-        new("AdminAssistant", "Assistant Gestion IA", "\uE90F", "Admin", AdminRoles),
 
         // Paramètres
         new("Settings", "Paramètres", "\uE713", "General", AllRoles)

@@ -215,6 +215,27 @@ public sealed class DemoDatabaseInstaller
         return backup;
     }
 
+    /// <summary>
+    /// État de la base pour l'installation automatique : absente, vide (aucun compte,
+    /// par exemple créée par l'application avant le premier remplissage) ou remplie.
+    /// </summary>
+    public static DemoDatabaseStatus GetStatus(string databasePath)
+    {
+        if (!File.Exists(databasePath)) return DemoDatabaseStatus.Missing;
+        var builder = new SqliteConnectionStringBuilder
+        {
+            DataSource = databasePath,
+            Mode = SqliteOpenMode.ReadOnly,
+            Pooling = false
+        };
+        using var connection = new SqliteConnection(builder.ToString());
+        connection.Open();
+        if (!TableExists(connection, "Users")) return DemoDatabaseStatus.Empty;
+        return ReadInt(connection, "SELECT COUNT(*) FROM Users;") == 0
+            ? DemoDatabaseStatus.Empty
+            : DemoDatabaseStatus.Populated;
+    }
+
     public static bool IsDemoDatabase(string databasePath)
     {
         if (!File.Exists(databasePath)) return false;
@@ -446,4 +467,11 @@ public sealed class DemoDatabaseInstaller
     {
         if (!condition) throw new InvalidDataException(message);
     }
+}
+
+public enum DemoDatabaseStatus
+{
+    Populated = 0,
+    Missing = 2,
+    Empty = 3
 }

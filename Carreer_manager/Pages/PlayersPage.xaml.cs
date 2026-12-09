@@ -1,4 +1,4 @@
-using Carreer_manager.Enums;
+﻿using Carreer_manager.Enums;
 using Carreer_manager.Models;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -52,6 +52,18 @@ public sealed partial class PlayersPage : Page
     }
 
     private void RefreshButton_Click(object sender, RoutedEventArgs e) => LoadPlayers();
+
+    private void AiReport_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedPlayerId is Guid id)
+            Frame.Navigate(typeof(AiStudioPage), new AiStudioRequest("Report", PlayerId: id));
+    }
+
+    private void AiCompare_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedPlayerId is Guid id)
+            Frame.Navigate(typeof(AiStudioPage), new AiStudioRequest("Compare", PlayerId: id));
+    }
 
     private void LoadPlayers()
     {
@@ -176,10 +188,11 @@ public sealed partial class PlayersPage : Page
             PlayerPortrait.Source = EntityImageSource.Player(player.PhotoPath);
             PlayerPortrait.Visibility = Visibility.Visible;
             DetailName.Text = player.FullName;
+            AiActions.Visibility = App.FootballAi.IsAllowed ? Visibility.Visible : Visibility.Collapsed;
             AgeText.Text = $"Poste : {player.PrimaryPosition}";
             BirthText.Text = player.BirthDate == default
                 ? "Date de naissance : non renseignée"
-                : $"Date de naissance : {player.BirthDate:dd/MM/yyyy} Â· {player.CalculateAge()} ans";
+                : $"Date de naissance : {player.BirthDate:dd/MM/yyyy} · {player.CalculateAge()} ans";
             FootText.Text = $"Pied préféré : {player.StrongFoot}";
             ClubText.Text = string.IsNullOrWhiteSpace(player.CurrentClub)
                 ? "Club : non renseigné"
@@ -205,6 +218,7 @@ public sealed partial class PlayersPage : Page
                 StatsEmptyText.Visibility = Visibility.Collapsed;
             }
             DetailPanel.Visibility = Visibility.Visible;
+            EmptyDetailHint.Visibility = Visibility.Collapsed;
             LoadMedia(player.Id);
         }
         catch (Exception ex)
@@ -219,6 +233,7 @@ public sealed partial class PlayersPage : Page
         DetailName.Text = message;
         PlayerPortrait.Visibility = Visibility.Collapsed;
         DetailPanel.Visibility = Visibility.Collapsed;
+        EmptyDetailHint.Visibility = Visibility.Visible;
         SeasonStatsList.ItemsSource = Array.Empty<SeasonStatDisplay>();
         MediaPanel.Visibility = Visibility.Collapsed;
     }
@@ -231,7 +246,8 @@ public sealed partial class PlayersPage : Page
     private void LoadMedia(Guid playerId)
     {
         MediaPanel.Visibility = Visibility.Visible;
-        bool manager = App.SessionService.CurrentRole == Carreer_manager.Domain.Enums.UserRole.Manager
+        bool manager = App.SessionService.CurrentRole is Carreer_manager.Domain.Enums.UserRole.Manager
+                or Carreer_manager.Domain.Enums.UserRole.Admin or Carreer_manager.Domain.Enums.UserRole.SystemAdmin
             && App.PlayerAccess.CanManagePlayer(playerId);
         MediaManagerControls.Visibility = manager ? Visibility.Visible : Visibility.Collapsed;
         MediaGallery.Items.Clear();

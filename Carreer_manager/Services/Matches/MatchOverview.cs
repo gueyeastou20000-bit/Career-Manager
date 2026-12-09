@@ -1,4 +1,4 @@
-using Carreer_manager.Enums;
+﻿using Carreer_manager.Enums;
 using Carreer_manager.Models;
 
 namespace Carreer_manager.Services.Matches;
@@ -30,14 +30,32 @@ public sealed record MatchOverview(
     public string StatusLabel => MatchLabels.Status(Match.Status);
 
     public string DateLabel =>
-        Match.KickoffAt.ToLocalTime().ToString("ddd dd MMM yyyy · HH:mm");
+        Match.KickoffAt.ToLocalTime().ToString("ddd dd MMM yyyy · HH:mm", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"));
+
+    public string HomeInitials => Initials(HomeClub?.Name ?? Match.HomeTeamName);
+
+    public string AwayInitials => Initials(AwayClub?.Name ?? Match.AwayTeamName);
+
+    private static string Initials(string? name)
+    {
+        var words = (name ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Where(w => w.Length > 0 && char.IsLetterOrDigit(w[0])).ToArray();
+        return words.Length switch
+        {
+            0 => "?",
+            1 => words[0][..Math.Min(3, words[0].Length)].ToUpperInvariant(),
+            _ => string.Concat(words.Take(3).Select(w => char.ToUpperInvariant(w[0])))
+        };
+    }
 
     public string GetTeamName(TeamSide side) => side == TeamSide.Home ? HomeName : AwayName;
 
     private static string TeamLabel(string? clubName, string teamName)
     {
         string club = string.IsNullOrWhiteSpace(clubName) ? "Club inconnu" : clubName;
-        return string.IsNullOrWhiteSpace(teamName) || teamName.Equals("Équipe première", StringComparison.OrdinalIgnoreCase)
+        return string.IsNullOrWhiteSpace(teamName)
+            || teamName.Equals("Équipe première", StringComparison.OrdinalIgnoreCase)
+            || teamName.Equals(club, StringComparison.OrdinalIgnoreCase)
             ? club
             : $"{club} ({teamName})";
     }

@@ -20,14 +20,22 @@ public sealed class OpenRouterAiProvider : IAiProvider
 
     private readonly HttpClient _httpClient;
     private readonly OpenRouterOptions _options;
+    private readonly Func<string?> _apiKeyResolver;
+    private readonly Func<string?> _modelOverrideResolver;
 
+    /// <param name="apiKeyResolver">Source de la clé (par défaut : variable OPENROUTER_API_KEY).</param>
+    /// <param name="modelOverrideResolver">Modèle choisi par l'utilisateur ; ignoré s'il est vide ou invalide.</param>
     public OpenRouterAiProvider(
         HttpClient httpClient,
-        OpenRouterOptions options)
+        OpenRouterOptions options,
+        Func<string?>? apiKeyResolver = null,
+        Func<string?>? modelOverrideResolver = null)
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _options.Validate();
+        _apiKeyResolver = apiKeyResolver ?? (static () => Environment.GetEnvironmentVariable("OPENROUTER_API_KEY"));
+        _modelOverrideResolver = modelOverrideResolver ?? (static () => null);
     }
 
     public async Task<AiChatResponse> SendAsync(
@@ -37,15 +45,47 @@ public sealed class OpenRouterAiProvider : IAiProvider
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
 
-        string? apiKey = Environment.GetEnvironmentVariable("OPENROUTER_API_KEY");
+        string? apiKey = _apiKeyResolver();
         if (string.IsNullOrWhiteSpace(apiKey))
         {
             throw new AiProviderException(
                 AiProviderErrorCode.Configuration,
-                "La variable d’environnement OPENROUTER_API_KEY n’est pas configurée.");
+                "Aucune clé OpenRouter n’est configurée (Paramètres > Intelligence artificielle ou OPENROUTER_API_KEY).");
         }
 
         AiModelInfo selectedModel = _options.SelectModel();
+        string? modelOverride = _modelOverrideResolver()?.Trim();
+        if (AiModelCatalog.IsValidModelId(modelOverride))
+            selectedModel = selectedModel with { Id = modelOverride! };
+
+        // Modèles gratuits : quotas serrés. Si l'un est saturé ou indisponible, on bascule
+        // automatiquement sur le suivant (jamais vers un modèle payant).
+        IReadOnlyList<string> candidates = AiModelCatalog.IsFree(selectedModel.Id)
+            ? new[] { selectedModel.Id }.Concat(AiModelCatalog.FreeFallbackIds.Where(id => !string.Equals(id, selectedModel.Id, StringComparison.OrdinalIgnoreCase))).ToArray()
+            : new[] { selectedModel.Id };
+        for (int attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return await SendOnceAsync(request, selectedModel with { Id = candidates[attempt] }, apiKey, cancellationToken).ConfigureAwait(false);
+            }
+            catch (AiProviderException ex) when (attempt + 1 < candidates.Count && IsRetryableOnAnotherModel(ex.ErrorCode))
+            {
+                // Essai suivant.
+            }
+        }
+    }
+
+    private static bool IsRetryableOnAnotherModel(AiProviderErrorCode code) => code is
+        AiProviderErrorCode.RateLimited or AiProviderErrorCode.RemoteServerError or AiProviderErrorCode.ProviderFailure
+        or AiProviderErrorCode.EmptyResponse or AiProviderErrorCode.InvalidResponse;
+
+    private async Task<AiChatResponse> SendOnceAsync(
+        AiChatRequest request,
+        AiModelInfo selectedModel,
+        string apiKey,
+        CancellationToken cancellationToken)
+    {
         var payload = new OpenRouterChatRequest(
             selectedModel.Id,
             request.Messages.Select(static message => new OpenRouterChatMessage(

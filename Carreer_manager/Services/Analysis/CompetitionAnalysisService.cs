@@ -226,3 +226,43 @@ public sealed class CompetitionAnalysisService
         return rows;
     }
 }
+
+/// <summary>Transforme une analyse de compétition en texte compact pour l'IA.</summary>
+public static class CompetitionDigestBuilder
+{
+    public static IReadOnlyList<Services.AI.Football.CompetitionDigest> BuildAll(CompetitionAnalysisService service)
+    {
+        var digests = new List<Services.AI.Football.CompetitionDigest>();
+        foreach (CompetitionOption option in service.GetCompetitions())
+        {
+            string? season = service.GetSeasons(option.Id).FirstOrDefault();
+            if (season is null) continue;
+            digests.Add(Build(option.Name, season, service.Analyze(option.Id, season)));
+        }
+        return digests;
+    }
+
+    public static Services.AI.Football.CompetitionDigest Build(string name, string? season, CompetitionAnalysis a)
+    {
+        var sb = new System.Text.StringBuilder();
+        var o = a.Overview;
+        sb.AppendLine(CultureInfo.InvariantCulture, $"Matchs {o.Matches} | buts {o.Goals} ({o.GoalsPerMatch:0.00}/match) | victoires domicile {o.HomeWins}, nuls {o.Draws}, victoires extérieur {o.AwayWins} | jaunes {o.YellowCards}, rouges {o.RedCards}");
+        if (a.Standings.Count > 0)
+        {
+            sb.AppendLine("Classement : rang|équipe|J|G|N|P|bp|bc|pts");
+            foreach (StandingRow s in a.Standings)
+                sb.AppendLine(CultureInfo.InvariantCulture, $"{s.Rank}|{s.Team}|{s.Played}|{s.Won}|{s.Drawn}|{s.Lost}|{s.GoalsFor}|{s.GoalsAgainst}|{s.Points}");
+        }
+        void Leaders(string title, IReadOnlyList<LeaderRow> rows)
+        {
+            if (rows.Count == 0) return;
+            sb.AppendLine(title + " : " + string.Join("; ", rows.Take(10).Select(r => $"{r.PlayerName} ({r.Team}) {r.Value}")));
+        }
+        Leaders("Buteurs", a.TopScorers);
+        Leaders("Passeurs", a.TopAssists);
+        Leaders("Meilleures notes", a.BestRatings);
+        Leaders("Gardiens", a.Goalkeepers);
+        Leaders("Cartons jaunes", a.YellowCards);
+        return new Services.AI.Football.CompetitionDigest(name, season ?? "toutes saisons", sb.ToString());
+    }
+}

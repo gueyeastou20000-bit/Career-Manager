@@ -22,3 +22,7 @@ Package.appxmanifest
 *.sqlite
 *.sqlite3
 *.log
+
+# --- Cle IA locale (jamais versionnee) ---
+.ai-key
+ai-settings.json

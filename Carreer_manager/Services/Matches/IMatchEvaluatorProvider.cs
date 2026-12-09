@@ -24,3 +24,34 @@ public sealed class UnavailableMatchEvaluatorProvider : IMatchEvaluatorProvider
 {
     public MatchEvaluator? GetCurrentEvaluator() => null;
 }
+
+/// <summary>
+/// Évaluateur issu de la session authentifiée : l'identité et le rôle viennent toujours
+/// du compte connecté (jamais d'un choix fait dans l'écran). Compte inactif ⇒ aucune évaluation.
+/// </summary>
+public sealed class SessionMatchEvaluatorProvider : IMatchEvaluatorProvider
+{
+    private readonly Carreer_manager.Contracts.ISessionService _sessions;
+
+    public SessionMatchEvaluatorProvider(Carreer_manager.Contracts.ISessionService sessions)
+        => _sessions = sessions ?? throw new ArgumentNullException(nameof(sessions));
+
+    public MatchEvaluator? GetCurrentEvaluator()
+    {
+        if (!_sessions.IsAuthenticated || _sessions.CurrentUser is not { IsActive: true } user)
+            return null;
+        UserRole? role = user.Role switch
+        {
+            Carreer_manager.Domain.Enums.UserRole.Scout => UserRole.Scout,
+            Carreer_manager.Domain.Enums.UserRole.VideoAnalyst => UserRole.VideoAnalyst,
+            Carreer_manager.Domain.Enums.UserRole.Manager => UserRole.Manager,
+            Carreer_manager.Domain.Enums.UserRole.Player => UserRole.Player,
+            Carreer_manager.Domain.Enums.UserRole.Analyst => UserRole.Analyst,
+            Carreer_manager.Domain.Enums.UserRole.DataModerator => UserRole.DataModerator,
+            Carreer_manager.Domain.Enums.UserRole.Admin => UserRole.Admin,
+            Carreer_manager.Domain.Enums.UserRole.SystemAdmin => UserRole.SystemAdmin,
+            _ => null
+        };
+        return role is null ? null : new MatchEvaluator(user.Id, role.Value, user.FullName);
+    }
+}

@@ -29,6 +29,12 @@ public sealed partial class MatchDetailPage : Page
             Load(matchId);
     }
 
+    private void OnAiAnalysisClick(object sender, RoutedEventArgs e)
+    {
+        if (_overview is not null)
+            Frame.Navigate(typeof(AiStudioPage), new AiStudioRequest("Match", MatchId: _overview.Match.Id));
+    }
+
     private void Load(Guid matchId)
     {
         _overview = _matches.GetOverview(matchId);

@@ -1,4 +1,4 @@
-using Carreer_manager.Data.Repositories.Contracts;
+﻿using Carreer_manager.Data.Repositories.Contracts;
 using Carreer_manager.Enums;
 using Carreer_manager.Models;
 using Microsoft.Data.Sqlite;
@@ -12,7 +12,7 @@ public sealed class PlayerRatingService : IPlayerRatingService
 {
     /// <summary>Rôles autorisés à évaluer un joueur après un match.</summary>
     public static readonly IReadOnlyList<UserRole> EvaluatorRoles =
-        new[] { UserRole.Scout, UserRole.VideoAnalyst, UserRole.Manager };
+        new[] { UserRole.Scout, UserRole.VideoAnalyst, UserRole.Manager, UserRole.Admin, UserRole.SystemAdmin };
 
     private readonly IMatchRepository _matches;
     private readonly IMatchPerformanceRepository _performances;

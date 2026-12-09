@@ -17,7 +17,7 @@ public static class DemoDatabaseCommand
 {
     private static readonly HashSet<string> SupportedCommands = new(StringComparer.Ordinal)
     {
-        "--init-demo", "--verify", "--create-elcholo", "--reset-demo", "--smoke-manager-ai", "--seed-demo-content"
+        "--init-demo", "--status", "--verify", "--create-elcholo", "--reset-demo", "--smoke-manager-ai", "--seed-demo-content"
     };
 
     public static bool Handles(string? command) => command is not null && SupportedCommands.Contains(command);
@@ -64,6 +64,19 @@ public static class DemoDatabaseCommand
                     Console.WriteLine("Le mot de passe est celui saisi lors de l'installation; il n'est jamais affiché ni stocké en clair.");
                     Console.WriteLine("Pour lancer l'application avec cette base: $env:CAREER_MANAGER_DB_PATH = '" + report.DatabasePath + "'");
                     return 0;
+                }
+                case "--status":
+                {
+                    // Codes de sortie lus par Install-DemoDatabase.ps1 :
+                    // 0 = base présente avec des comptes ; 2 = absente ; 3 = présente mais sans aucun compte (vide).
+                    DemoDatabaseStatus status = DemoDatabaseInstaller.GetStatus(databasePath);
+                    Console.WriteLine(status switch
+                    {
+                        DemoDatabaseStatus.Missing => "absente",
+                        DemoDatabaseStatus.Empty => "présente mais sans aucun compte",
+                        _ => "présente avec des comptes"
+                    });
+                    return (int)status;
                 }
                 case "--verify":
                 {
@@ -230,7 +243,7 @@ public static class DemoDatabaseCommand
 
     private static int UsageError()
     {
-        Console.Error.WriteLine("Usage: --init-demo|--verify|--create-elcholo|--seed-demo-content|--smoke-manager-ai [--database <fichier.sqlite>] [--repository-root <racine>]\n       --reset-demo --database <fichier.sqlite> [--repository-root <racine>]");
+        Console.Error.WriteLine("Usage: --init-demo|--status|--verify|--create-elcholo|--seed-demo-content|--smoke-manager-ai [--database <fichier.sqlite>] [--repository-root <racine>]\n       --reset-demo --database <fichier.sqlite> [--repository-root <racine>]");
         return 2;
     }
 }

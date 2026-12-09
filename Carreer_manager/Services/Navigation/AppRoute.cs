@@ -10,5 +10,11 @@ public sealed record AppRoute(
     IReadOnlyList<UserRole> AllowedRoles
 )
 {
-    public bool IsAccessibleTo(UserRole role) => AllowedRoles.Contains(role);
+    /// <summary>
+    /// Les administrateurs ont accès à tous les modules, sauf l'espace joueur
+    /// (qui suppose une fiche joueur liée au compte) et l'analyse IA d'un club de manager.
+    /// </summary>
+    public bool IsAccessibleTo(UserRole role) =>
+        AllowedRoles.Contains(role)
+        || (role is UserRole.Admin or UserRole.SystemAdmin && Section != "PlayerPortal" && Key != "ManagerAssistant");
 }
